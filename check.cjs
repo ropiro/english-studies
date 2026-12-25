@@ -4,9 +4,11 @@ const fs = require('node:fs'),
   assert = require('node:assert/strict');
 const path = require('node:path');
 const src = (n) => fs.readFileSync(path.join(__dirname, 'docs', n), 'utf8');
-const scripts = [...src('index.html').matchAll(/<script src="([\w.]+)(?:\?v=\d+)?"><\/script>/g)].map(
+const scripts = [...src('index.html').matchAll(/\['([\w.]+\.js)(?:\?v=\d+)?', \(\) =>/g)].map(
   (v) => v[1],
 );
+assert.equal(scripts.length, 33);
+assert.equal(scripts.at(-1), 'study.js');
 const ctx = vm.createContext({});
 for (const file of scripts) {
   const script = new vm.Script(src(file), { filename: file });

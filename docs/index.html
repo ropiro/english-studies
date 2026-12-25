@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="immersion.css?v=4">
 </head>
 <body>
+<div id="preparing" role="status" style="position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#f9f8f3;padding:22px"><div style="width:min(100%,24rem)"><b style="font:540 1.8rem Georgia,serif">English Studies</b><p id="loadText">Открываем учебник…</p><progress id="loadProgress" aria-label="Загрузка уроков" style="width:100%;accent-color:#164f42"></progress><button id="restart" class="btn" type="button" style="display:none" onclick="location.reload()">Попробовать ещё раз</button></div></div>
 <a class="skip" href="#main">К содержанию</a>
 <aside id="side" aria-label="Разделы курса"></aside>
 <button id="veil" aria-label="Скрыть меню" onclick="menu(false)"></button>
@@ -28,38 +29,98 @@
 </div>
 <dialog id="modal" aria-labelledby="modalHeading"><div id="inside"></div></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<noscript>Включите JavaScript в браузере для работы с курсом.</noscript>
-<script src="course.js?v=4"></script>
-<script src="lessons.js"></script>
-<script src="prompts.js?v=4"></script>
-<script src="reading.js"></script>
-<script src="practice.js?v=4"></script>
-<script src="cases.js"></script>
-<script src="drills.js"></script>
-<script src="paths.js?v=4"></script>
-<script src="meaning.js?v=4"></script>
-<script src="seminars.js"></script>
-<script src="recall.js"></script>
-<script src="listening.js"></script>
-<script src="language.js?v=4"></script>
-<script src="academy.js?v=4"></script>
-<script src="grammar.js?v=4"></script>
-<script src="spelling.js?v=4"></script>
-<script src="academic.js?v=4"></script>
-<script src="lexis1.js?v=4"></script>
-<script src="lexis2.js?v=4"></script>
-<script src="lexis3.js?v=4"></script>
-<script src="editing.js?v=4"></script>
-<script src="reader.js?v=4"></script>
-<script src="train.js?v=4"></script>
-<script src="opening.js?v=4"></script>
-<script src="scenes1.js?v=4"></script>
-<script src="scenes2.js?v=4"></script>
-<script src="scenes3.js?v=4"></script>
-<script src="immersion.js?v=4"></script>
-<script src="syntax1.js?v=4"></script>
-<script src="syntax2.js?v=4"></script>
-<script src="syntax3.js?v=4"></script>
-<script src="unpack.js?v=4"></script>
-<script src="study.js?v=4"></script>
+<noscript><style>#preparing{display:none!important}</style>Включите JavaScript в браузере для работы с курсом.</noscript>
+<script>
+// Fetch independent chapters first. Check each export before starting the reader.
+// A cancelled request or a response with an empty body can both leave a missing chapter.
+(async () => {
+  const chapters = [
+    ['course.js?v=4', () => course],
+    ['lessons.js', () => lessons],
+    ['prompts.js?v=4', () => prompts],
+    ['reading.js', () => reading],
+    ['practice.js?v=4', () => tests],
+    ['cases.js', () => cases],
+    ['drills.js', () => drills],
+    ['paths.js?v=4', () => paths],
+    ['meaning.js?v=4', () => meaning],
+    ['seminars.js', () => seminars],
+    ['recall.js', () => recall],
+    ['listening.js', () => listening],
+    ['language.js?v=41', () => readingsOfLanguage],
+    ['academy.js?v=4', () => stageOf],
+    ['grammar.js?v=4', () => grammar],
+    ['spelling.js?v=4', () => spelling],
+    ['academic.js?v=4', () => academic],
+    ['lexis1.js?v=4', () => lexis1],
+    ['lexis2.js?v=4', () => lexis2],
+    ['lexis3.js?v=4', () => lexis3],
+    ['editing.js?v=4', () => editing],
+    ['train.js?v=4', () => exerciseCursor],
+    ['opening.js?v=4', () => openingScene],
+    ['scenes1.js?v=4', () => scenes1],
+    ['scenes2.js?v=4', () => scenes2],
+    ['scenes3.js?v=4', () => scenes3],
+    ['syntax1.js?v=4', () => syntax1],
+    ['syntax2.js?v=4', () => syntax2],
+    ['syntax3.js?v=4', () => syntax3],
+  ];
+  const readerFiles = [
+    ['reader.js?v=4', () => lexis],
+    ['immersion.js?v=4', () => scenes],
+    ['unpack.js?v=4', () => openingSyntax],
+    ['study.js?v=41', () => main.querySelector("h1")],
+  ];
+  const cover = document.getElementById('preparing');
+  const status = document.getElementById('loadText');
+  const meter = document.getElementById('loadProgress');
+  meter.max = chapters.length + readerFiles.length;
+  meter.value = 0;
+  let failed = false;
+  function load([src, ready], retry=0) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const url = new URL(src, location.href);
+      if (retry) url.searchParams.set('retry', retry);
+      script.src = url.href;
+      function recover() {
+        if (failed || retry >= 2) {
+          failed = true;
+          reject(new Error('Missing course resource ' + src));
+          return;
+        }
+        status.textContent = 'Загружаем недостающие материалы…';
+        resolve(load([src, ready], retry + 1));
+      }
+      script.onerror = recover;
+      script.onload = () => {
+        let value;
+        try { value = ready() } catch { recover(); return }
+        if (value == null) { recover(); return }
+        meter.value += 1;
+        resolve();
+      };
+      document.head.appendChild(script);
+    });
+  }
+  async function fetchGroup(queue) {
+    async function worker() {
+      while (queue.length && !failed) await load(queue.shift());
+    }
+    await Promise.all(Array.from({length: Math.min(6, queue.length)}, worker));
+  }
+  try {
+    await fetchGroup(chapters);
+    const start = readerFiles.pop();
+    await fetchGroup(readerFiles);
+    await load(start);
+    cover.remove();
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Не все материалы загрузились. Проверьте подключение и повторите попытку. Повторная загрузка не удалит черновики.';
+    meter.hidden = true;
+    document.getElementById('restart').style.display = 'inline-flex';
+  }
+})();
+</script>
 </body></html>
