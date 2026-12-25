@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 200">
+<defs>
+ <pattern id="ridge" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(29)"><path d="M1 0V4" stroke="#1b433e" stroke-width="1"/></pattern>
+ <pattern id="f" width="3" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H3" stroke="#183c38" stroke-width=".7"/></pattern>
+ <g id="window"><path d="M0 36V8Q0 3 6 0Q12 3 12 8V36Z" fill="#274941"/><path d="M3 36V9q0-4 3-6q3 2 3 6v27M6 4v31M2 14h8m-8 9h8" stroke="#faf7ed" stroke-width=".8"/></g>
+ <g id="column"><path fill="#f8f2de" d="M0 0h13v3l-2 2v38l2 3v3H0v-3l2-3V5L0 3Z"/><path d="M1 4h11M2 43h9M4 5v38m4-38v38m-7 3h11"/></g>
+ <g id="bay"><path fill="#fcf8ea" d="M0 3H40V69H0Z"/><path d="M0 9h40M0 13h40m-40 3h40M0 63h40M0 68h40" /><use href="#window" x="14" y="21"/><path d="M9 58h22M11 20h18M10 19h20"/><use href="#column" x="-4" y="15"/></g>
+ <g id="lantern"><path fill="#f7edd1" d="M-23 0H23L20-4V-9H17V-21L21-24L12-28L9-35Q7-42 1-44H-1Q-7-42-9-35L-12-28L-21-24L-17-21V-9H-20V-4Z"/><path d="M-20-4h40M-17-9h34m-34-12h34m-36-3h38m-32-4h26M0-44V-56M-6-44h12m-5 1-4 15M2-43l4 15"/><path d="M-12-10v-10m8 10v-10m8 10v-10m8 10v-10" stroke-width="3"/></g>
+ <g id="tree"><path d="M-2 0L-1-16C-17-14-25-24-20-33C-31-38-25-52-19-54C-21-61-17-67-11-68C-9-84 10-86 12-69C21-68 25-52 20-48C32-39 24-31 22-29C23-17 9-14 3-15L4 0Z" fill="#234941" stroke="none"/><path d="M1-4L0-64M0-16l-12-16M1-27l14-17M0-39l-15-16M1-53l8-10" stroke="#efe7d2" stroke-width=".9"/><path d="M-18-43l7-1m-6 7 6-2m-5 13 4-5m-4-26 8 3m-7-8 9 2m-3-7 6 3M5-47l10-6m-9 2 9-6M4-23l10-6M6-19l11-6M-5-70l7-4" stroke="#c7ab72" stroke-width="1.5"/></g>
+</defs>
+<circle cx="266" cy="94" r="79" fill="#efd5a1"/>
+<g stroke="#23443f" stroke-width="1.25" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M36 156H400m-385 10h117m187 1h100M7 176h405M31 181h366m-326 6h138m40 0h72" stroke-width="1"/>
+ <path d="M76 157V90l6-3 5-28 4 28 6 3v65M77 106h19M81 93h10M56 157v-25l21-10 42 13v23M324 155V96h52v63M316 100l21-19h24l21 19ZM341 85V69h13v17m-11-16v-6h10v6" stroke="#789187"/>
+ <path d="M78 53q6-1 10 5 1-7 9-10m11 18q7 1 11 6 0-5 8-7m8-24q5 1 8 5 1-6 7-6M358 40q7-4 13 0 1-5 10-8"/>
+ <g transform="translate(222 50)"><use href="#lantern" transform="scale(.77)"/></g>
+ <path d="M147 108Q150 68 184 56Q218 42 259 56Q291 67 294 108Z" fill="#f7ecd5"/>
+ <path d="M222 50C261 52 288 74 291 109H231C231 75 228 54 222 50Z" fill="url(#ridge)" stroke="none"/>
+ <path d="M150 103H292M151 99H291M155 96H289M186 55H257M174 62H269M172 64H271M218 53V97M226 52L228 97M211 55Q195 65 193 97M206 55Q173 74 171 97M201 55Q165 71 161 97M237 55Q251 73 251 97M242 55Q273 74 274 97M246 55Q280 72 283 97"/>
+ <path d="M140 107H301L296 114H144ZM139 109H301M147 115L143 174H296L295 114Z" fill="#faf6e9"/>
+ <use href="#bay" x="146" y="106"/><use href="#bay" x="186" y="106"/><use href="#bay" x="226" y="106"/><use href="#bay" x="266" y="106"/>
+ <path d="M263 114H306V175H263Z" fill="url(#ridge)" stroke="none"/>
+ <use href="#column" x="292" y="121"/>
+ <path d="M52 137H141V175H52ZM303 129H369V175H303Z" fill="#f7efdc"/>
+ <path d="M46 137L68 120H138L143 137ZM299 129L315 115H361L375 129Z" fill="url(#ridge)"/>
+ <path d="M49 138H144M305 132H374M51 142H142M306 135H369"/>
+ <use href="#window" transform="translate(63 145) scale(.8)"/><use href="#window" transform="translate(88 145) scale(.8)"/><use href="#window" transform="translate(115 145) scale(.8)"/><use href="#window" transform="translate(312 138) scale(.8)"/><use href="#window" transform="translate(334 138) scale(.8)"/><use href="#window" transform="translate(354 138) scale(.8)"/>
+ <path d="M121 174H325L320 178H126Z" fill="#203f38"/><path d="M134 182H312M197 186H269M214 191H247"/>
+ <g transform="translate(47 178) scale(.69)"><use href="#tree"/></g><g transform="translate(108 179) scale(.98 1.18)"><use href="#tree"/></g>
+ <g transform="translate(347 179) scale(.76 1.05)"><use href="#tree"/></g><g transform="translate(381 178) scale(.98 1.43)"><use href="#tree"/></g><g transform="translate(407 178) scale(.7 .66)"><use href="#tree"/></g>
+</g></svg>
