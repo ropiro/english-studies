@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Специальные дисциплины · English Studies</title>
+  <meta name="description" content="Чтение литературы, филология, гуманитарные и экономические науки, право, бизнес, устная и письменная речь.">
+  <link rel="stylesheet" href="reader.css">
+  <script defer src="reader.js"></script>
+</head>
+<body data-volume="special">
+  <a class="skip" href="#reading">К тексту</a>
+  <header>
+    <div class="top">
+      <span class="brand" lang="en">English Studies</span>
+      <nav class="switch" aria-label="Разделы курса">
+        <a data-switch href="index.html">Английский язык</a>
+        <span aria-current="page">Специальные дисциплины</span>
+      </nav>
+      {{controls}}
+    </div>
+  </header>
+  <div class="layout">
+    <nav id="contents" aria-label="Содержание дисциплин">{{contents}}</nav>
+    <main id="reading" tabindex="-1">{{chapters}}</main>
+  </div>
+</body>
+</html>
