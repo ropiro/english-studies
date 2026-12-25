@@ -1,5 +1,7 @@
 # English Studies
 
+[Открыть сайт](https://ropiro.github.io/english-studies/) · [Входная диагностика](https://ropiro.github.io/english-studies/#test) · [Программа](https://ropiro.github.io/english-studies/#plan) · [Препромпты](https://ropiro.github.io/english-studies/#prompts)
+
 Английский для учёбы, работы и близких отношений. Стартовая ступень — B1 с повторением основ. Долгосрочный ориентир — C2, академическое письмо и свободное общение в разных ситуациях.
 
 ## С чего начать
@@ -35,4 +37,3 @@
 - [Harvard College Writing Center · Strategies for Essay Writing](https://writingcenter.fas.harvard.edu/sites/g/files/omnuum451/files/2026-04/Strategies%20for%20Essay%20Writing--Complete.pdf)
 
 Программа авторская. Диагностика служит для выбора темы и не устанавливает официальный уровень CEFR.
-
