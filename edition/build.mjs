@@ -1,6 +1,6 @@
 // An explicit, local-only build. No hooks, network access, deployment or docs writes.
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { cpSync, mkdirSync, writeFileSync, realpathSync } from 'node:fs';
+import { join, resolve, dirname, basename, sep } from 'node:path';
 import { root, load, read, volumes } from './source.mjs';
 
 const escape = s => s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -64,7 +64,10 @@ function page(volume) {
 }
 
 if (process.argv.length !== 3) throw Error('Укажите новую папку для сборки.');
-const dest = resolve(process.argv[2]);
+const requested = resolve(process.argv[2]);
+const dest = join(realpathSync(dirname(requested)), basename(requested));
+const live = realpathSync(join(root,'..','docs'));
+if (dest === live || dest.startsWith(live + sep)) throw Error('Для черновика нужна папка за пределами docs.');
 const pages = volumes.map(load).map(v => [v.file,page(v)]);
 mkdirSync(dest, {recursive:false});
 for (const [file,html] of pages) writeFileSync(join(dest,file),html);

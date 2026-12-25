@@ -72,7 +72,7 @@
 
 В слове *reviewers* соединены сведения разного рода. Речь идёт о тех, кто оценивает работу, и таких людей несколько. Смена числа превращает *reviewers* в *reviewer*. Удаление следующей части даёт *review*. Так обнаруживаются два разных отношения между словами.
 
-> Two reviewers disagreed. One reviewer disagreed. Both had reviewed the same manuscript.
+> Two reviewers disagreed about the ending. One reviewer found it convincing. Both had reviewed the same manuscript.
 
 Можно проследить, как один и тот же поступок сначала становится основанием назвать людей рецензентами, а затем получает собственное выражение в глаголе. При этом у существительного есть число, а у глагола — свои грамматические формы.
 

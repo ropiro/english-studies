@@ -29,6 +29,7 @@
   function toggle(open) {
     menu.setAttribute('aria-expanded',String(open));
     contents.classList.toggle('open',open);
+    one('main').inert = open;
     if (open) one('#contents [aria-current]')?.focus({preventScroll:true});
     revealLink();
   }
@@ -63,12 +64,16 @@
   }
   function show(initial) {
     let saved = {};
-    if (initial && !location.hash) {
+    if (initial) {
       try { saved = JSON.parse(get(key)) || {}; } catch {}
     }
     const target = location.hash.slice(1) || saved.id;
     const active = articles.find(a => a.id === target) || articles[0];
     current = active;
+    if (initial && location.hash !== '#' + active.id) {
+      // Keep Back on the restored chapter, even when the incoming URL was bare.
+      try { history.replaceState(null, '', '#' + active.id); } catch {}
+    }
     for (const article of articles) article.hidden = article !== active;
     for (const a of links) {
       if (a.hash.slice(1) === active.id) a.setAttribute('aria-current','location');
@@ -92,6 +97,7 @@
   if ('ResizeObserver' in window) new ResizeObserver(headerHeight).observe(top);
   window.addEventListener('hashchange', () => {
     if (location.hash === '#reading') {
+      toggle(false);
       current.querySelector('h1').focus();
       return;
     }
@@ -99,9 +105,11 @@
   });
   one('.skip').addEventListener('click', e => {
     e.preventDefault();
+    toggle(false);
     current.querySelector('h1').focus();
   });
   window.addEventListener('pagehide', save);
+  window.addEventListener('pageshow', event => { if (event.persisted) toggle(false); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
   one('[data-switch]').addEventListener('click', save);
   show(true);
