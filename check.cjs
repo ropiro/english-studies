@@ -24,8 +24,7 @@ const each = (a, n, f) => {
 const names = new Set();
 each(course, 5, (c, i) => {
   assert.equal(c.level, levels[i]);
-  assert(text(c.project));
-  each(c.criteria, 3, (t) => assert(text(t)));
+  assert(!('project' in c || 'criteria' in c));
   each(c.units, 8, (u) => {
     assert(text(u.goal));
     each(u.topics, 5, (t) => {
@@ -107,19 +106,16 @@ unique(
   40,
 );
 each(paths, 40, (p) => {
-  fields(p, 'problem result test');
+  fields(p, 'problem result');
   strings(p.prerequisites, 2);
-  strings(p.checks, 3);
+  assert(!('test' in p || 'checks' in p));
   each(p.branches, 5, (b) => strings(b, 4));
 });
 unique(
   paths.flatMap((p) => p.branches.flat()),
   800,
 );
-unique(
-  paths.map((p) => p.test),
-  40,
-);
+
 each(recall, 40, (t) => strings(t, 3));
 unique(
   recall.map((r) => r[0]),
@@ -159,8 +155,91 @@ assert.deepEqual([...nav.map(([r]) => r)].sort(), [...bookMarks].sort());
 assert(text(src('college.svg')));
 const fonts = [...src('edition.css').matchAll(/url\((fonts\/[^)]+\.woff2)\)/g)].map((v) => v[1]);
 each(fonts, 4, (f) => assert.equal(src(f).slice(0, 4), 'wOF2'));
+
+const { books, parseItem, matchKey, completedLine, connections, editing, at, validTrainingState } =
+  vm.runInContext(
+    '({books,parseItem,matchKey,completedLine,connections,editing,at,validTrainingState})',
+    ctx,
+  );
+const subjects = books();
+const labels = [],
+  questions = [],
+  chapterNames = [];
+let choiceCount = 0;
+each(subjects, 4, (chapters, t) => {
+  each(chapters, 40, (a, i) => {
+    fields(a, 'title theory contrast task model');
+    chapterNames.push(a.title);
+    assert(a.theory.length > 140, a.title);
+    assert.equal(at(i, t), 'learn/' + i + '/' + t);
+    each(a.items, t === 2 ? 14 : 12, (row, j) => {
+      strings(row, 4);
+      const x = parseItem(i, t, j);
+      const refs = [i, t, j, x.name].join(' · ');
+      labels.push(x.name);
+      questions.push(x.q + ' ' + x.clue);
+      assert.equal(x.q.split('___').length, 2, refs);
+      assert(!x.q.includes('['), refs);
+      assert(
+        x.key.split('|').every((k) => k.trim() && matchKey(k, x.key, t)),
+        refs,
+      );
+      const line = completedLine(x.q, x.key.split('|')[0]);
+      assert(!line.includes('___') && line.length > 2, refs);
+      if (x.opts.length) {
+        choiceCount++;
+        assert.equal(x.opts.filter((o) => matchKey(o, x.key, t)).length, 1, refs);
+        assert(
+          x.opts.every((o) => o.trim() && !/[а-яё]/i.test(o)),
+          refs + ' ' + x.opts,
+        );
+        unique(x.opts, x.opts.length);
+      } else assert(t < 2, refs);
+      assert(
+        validTrainingState('item' + [i, t, j].join('-'), {
+          value: x.key,
+          ok: true,
+          checked: true,
+          retry: false,
+          picked: false,
+        }),
+        refs,
+      );
+    });
+  });
+});
+unique(labels, 2000);
+unique(questions, 2000);
+unique(chapterNames, 160);
+assert.equal(matchKey('i', 'I', 1), false);
+assert.equal(matchKey('you’re', "you're", 1), true);
+assert.equal(matchKey('0', 'Ø', 0), true);
+assert.equal(matchKey('desk', 'desk,', 1), false);
+assert(!validTrainingState('reader', 'learn/40/0'));
+assert(!validTrainingState('item0-1-12', { ok: true }));
+assert(!validTrainingState('item0-3-0', { ok: 'true' }));
+each(connections, 40, ([section, n, purpose]) => {
+  const item = { library: reading, seminars, cases, language: readingsOfLanguage }[section][n];
+  assert(item && text(purpose));
+  assert(text(section === 'library' ? item[3] : item.title));
+});
+each(editing, 40, ([name, task, phrases, idx, corrected, why]) => {
+  assert([name, task, corrected, why].every(text));
+  strings(phrases, 3);
+  assert([0, 1, 2].includes(idx));
+  assert(!phrases.includes(corrected));
+});
+unique(
+  editing.flatMap((a) => a[2]),
+  120,
+);
+assert(!scripts.some((n) => /итогов(ая|ой|ую) (работ|проект)|итоговый проект|#project/iu.test(src(n))));
 console.log(
-  'OK: 40 modules, 200 topics, 800 distinct steps, 40 situations and review tasks, 8 language studies, 10 seminars, 8 external audio tasks, 8 B1 lessons, 88 exercises, 16 diagnostic items, 15 cases, 23 templates, ' +
+  'OK · 40 units, 160 chapters, ' +
+    labels.length +
+    ' unique exercises (' +
+    choiceCount +
+    ' with a choice), 40 editing tasks, 800 prompt steps, 40 conversations, 8 language studies, 10 seminars, 8 external audio tasks, 8 extended B1 lessons, 88 extra exercises, 16 diagnostic items, 15 cases, 23 templates, ' +
     reading.length +
     ' reading/listening guides.',
 );

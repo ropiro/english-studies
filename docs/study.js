@@ -222,7 +222,7 @@ function lesson() {
 <h2>Слова из текста</h2><div class="example">${l.glossary.map(pair).join('')}</div><div class="actions">${go('review', 'Повторить слова', true)}${go('library', 'Книги и лекции', true)}</div>`,
     `<h2>Сначала послушайте</h2><p>${h(l.questions[4].q)}</p><div class="panel">${player(l.listening)}${disclosure('Открыть расшифровку', '<div class="en" lang="en">' + h(l.listening) + '</div>')}</div>${quiz(unit, 4)}
 <div class="box"><h3>Повторите вслух</h3>Выберите две короткие фразы. Сначала повторите их с паузой, затем произнесите в темпе записи. Закройте текст и перескажите сообщение от третьего лица.</div>${audioAssignment(unit)}`,
-    `<h2>Выберите точную формулировку</h2>${[1, 2, 3].map((i) => quiz(unit, i)).join('')}<h2>Впишите пропущенное</h2><p class="small">Проверяется только пропуск. После попытки можно увидеть подсказку и ответ.</p>${drills[unit].map((d, i) => drill(unit, i)).join('')}`,
+    `<div id="extraPractice">${extraExercise(unit)}</div>`,
     `<h2>Письменная работа</h2><p>${h(l.writing)}</p>${note(k, 'Ваш текст', 'Write your first draft…')}<div class="actions"><button class="btn light" onclick="openCoach(${unit},14,'${k}')">${ico('prompt')} Препромпт для разбора</button></div>
 <div class="bar"><h3>Проверьте свой вариант</h3></div>${l.rubric.map((x, i) => tick('rub' + unit + '-' + i, x)).join('')}${disclosure('Сравнить с образцом', '<div class="en" lang="en">' + h(l.model) + '</div>' + player(l.model))}
 <div class="box"><h2>Скажите вслух</h2><p>${h(l.speaking)}</p>${recorder()}<div class="actions"><button class="flat" onclick="openCoach(${unit},9)">Диалог с собеседником ${ico('right')}</button></div></div>
@@ -230,9 +230,22 @@ function lesson() {
   ];
   return `<div class="hero"><div><div class="eyebrow"><span class="tag">B1</span> Урок ${num(unit)} <span class="sub" style="letter-spacing:0;text-transform:none;font-weight:400">${ico('time', 15)} ${l.minutes} мин</span></div><h1>${h(l.title).replace(/ be$/, ' <i>be</i>')}</h1><p>${h(l.subtitle)}</p></div><img src="desk.svg" alt=""></div>
 <nav class="tabs">${parts.map((p, i) => `<a href="#lesson/${unit}/${i}" class="${i === page ? 'on' : ''}">${ico(['book', 'pages', 'head', 'note', 'mic'][i], 17)}${p}</a>`).join('')}</nav>
-<div class="read">${body[page]}<div class="next">${page ? go('lesson/' + unit + '/' + (page - 1), 'Назад', true) : '<a class="flat" href="#test">' + ico('test') + ' Пройти диагностику</a>'}${page < 4 ? go('lesson/' + unit + '/' + (page + 1), parts[page + 1]) : unit < 7 ? go('lesson/' + (unit + 1) + '/0', 'Урок ' + num(unit + 1)) : go('plan/0/project', 'Итоговый проект B1')}</div></div>`;
+<div class="read">${body[page]}<div class="next">${page ? go('lesson/' + unit + '/' + (page - 1), 'Назад', true) : '<a class="flat" href="#test">' + ico('test') + ' Пройти диагностику</a>'}${page < 4 ? go('lesson/' + unit + '/' + (page + 1), parts[page + 1]) : unit < 7 ? go('lesson/' + (unit + 1) + '/0', 'Урок ' + num(unit + 1)) : go(at(8), 'К ступени B1+')}</div></div>`;
 }
 
+function extraExercise(i) {
+  const n = s('extra' + i, 0);
+  return `<div class="exerciseHead"><span class="overline">Дополнительно · ${n + 1} из 9</span><a class="mode" href="#${at(i)}">К учебнику</a></div>
+ <h2>${n < 3 ? 'Выберите точную формулировку' : 'Впишите пропущенное'}</h2>
+ ${n < 3 ? quiz(i, n + 1) : drill(i, n - 3)}
+ <div class="trainingActions"><button type="button" class="flat" onclick="switchExtra(${(n + 8) % 9})">← Предыдущее</button><button type="button" class="btn" onclick="switchExtra(${(n + 1) % 9})">${n === 8 ? 'К первому' : 'Дальше'} →</button></div>`;
+}
+function switchExtra(j) {
+  save('extra' + unit, j);
+  const el = $('#extraPractice');
+  el.innerHTML = extraExercise(unit);
+  el.scrollIntoView({ block: 'start' });
+}
 function quiz(u, i) {
   const x = lessons[u].questions[i],
     k = 'q' + u + '-' + i,
@@ -350,7 +363,7 @@ function diagnosis() {
         'Какие темы повторить?',
         '16 коротких вопросов по восьми темам. Если не уверены, выбирайте «Пока не знаю». Результат покажет пробелы в грамматике, без оценки общего уровня.',
       ) +
-      `<div class="read"><div class="panel"><h3>Как обстоят дела с другими навыками?</h3>Два сообщения, письмо в библиотеку и голосовой ответ другу.<div class="actions">${go('test/0/1', 'Проверить чтение, слух и речь', true)}</div></div><div class="box"><div class="eyebrow">Вопрос ${i + 1} из 16</div><progress value="${i}" max="16"></progress><h3>${h(t.q)}</h3>${t.options.map((v, j) => `<button class="opt" onclick="diagnose(${j})"><span>${'ABC'[j]}</span> ${h(v)}</button>`).join('')}<div class="bar">${i ? '<button class="flat" onclick="diagnose(-1)">← Назад</button>' : ''}${go(s('studyPath', 'study/0/0'), 'К занятиям', true)}</div></div></div>`
+      `<div class="read"><div class="box"><div class="eyebrow">Вопрос ${i + 1} из 16</div><progress value="${i}" max="16"></progress><h3>${h(t.q)}</h3>${t.options.map((v, j) => `<button class="opt" onclick="diagnose(${j})"><span>${'ABC'[j]}</span> ${h(v)}</button>`).join('')}<div class="bar">${i ? '<button class="flat" onclick="diagnose(-1)">← Назад</button>' : ''}${go(storedReader(), 'К занятиям', true)}</div></div>${go('test/0/1', 'Проверить чтение, слух и речь', true)}</div>`
     );
   }
   const scores = areas.map((x, j) => [j, j + 8].filter((n) => a[n] === tests[n].correct).length),
@@ -363,7 +376,7 @@ function diagnosis() {
         ? 'Ответы верны. Проверьте те же навыки в письме и на слух.'
         : 'Сначала разберите темы с двумя ошибками, затем закрепите те, в которых была одна. В каждой строке можно открыть объяснение.',
     ) +
-    `<div class="read"><div class="panel"><h3>${scores[order[0]] === 2 ? 'Следующий шаг — самостоятельный ответ' : 'Начните с темы «' + areas[order[0]] + '»'}</h3>${go(scores[order[0]] === 2 ? 'cases' : 'lesson/' + order[0] + '/0', 'Перейти')}</div>${order.map((j) => `<details class="box"><summary>${scores[j]} / 2 · ${areas[j]}</summary>${[j, j + 8].map((n) => `<p>${h(tests[n].q)}</p><div class="small">Ваш ответ — ${h(tests[n].options[a[n]])}</div><b>${h(tests[n].options[tests[n].correct])}</b><p>${h(tests[n].ex)}</p>`).join('')}${go('lesson/' + j + '/0', 'Разобрать тему', true)}</details>`).join('')}<div class="actions">${go('test/0/1', 'Проверить другие навыки')}<button class="btn light" onclick="save('test',[]);route()">Пройти повторно</button></div></div>`
+    `<div class="read"><div class="panel"><h3>${scores[order[0]] === 2 ? 'Следующий шаг — самостоятельный ответ' : 'Начните с темы «' + areas[order[0]] + '»'}</h3>${go(scores[order[0]] === 2 ? at(0, 3) : at(order[0]), 'Перейти')}</div>${order.map((j) => `<details class="box"><summary>${scores[j]} / 2 · ${areas[j]}</summary>${[j, j + 8].map((n) => `<p>${h(tests[n].q)}</p><div class="small">Ваш ответ — ${h(tests[n].options[a[n]])}</div><b>${h(tests[n].options[tests[n].correct])}</b><p>${h(tests[n].ex)}</p>`).join('')}${go(at(j), 'Открыть правило и практику', true)}</details>`).join('')}<div class="actions">${go('test/0/1', 'Проверить другие навыки')}<button class="btn light" onclick="save('test',[]);route()">Пройти повторно</button></div></div>`
   );
 }
 function diagnose(j) {
@@ -453,16 +466,10 @@ function buildPrompt(id, template, k = '', focus = -1) {
   if (k.startsWith('L')) extra = '\nИсходное задание\n' + lessons[id].writing;
   if (focus >= 0)
     extra += '\nРаботай подробно только с темой ' + (focus + 1) + '. Остальные используй как контекст.';
-  if (template === 3)
-    extra +=
-      '\nОхвати все модули ступени\n' +
-      c.units.map((v) => v.title).join(', ') +
-      '\nПроект\n' +
-      c.project +
-      '\n' +
-      c.criteria.join('\n') +
-      '\n' +
-      projectInputs[Math.floor(id / 8)].join('\n');
+  if (template === 3) {
+    const p = spelling[id];
+    extra += '\nПравописание\n' + [p.title, p.theory, p.contrast, p.task].join('\n');
+  }
   if (template === 9 && lessons[id]) extra += '\nСитуация для диалога\n' + lessons[id].speaking;
   const prior = prev ? prev.title : 'Уточнить базовые пробелы по ходу работы';
   const work = k && s('n:' + k, '').trim() ? '\n\nМоя попытка, только для разбора\n' + st['n:' + k] : '';
@@ -479,7 +486,7 @@ function buildPrompt(id, template, k = '', focus = -1) {
       '\nПредыдущий модуль — ' +
       prior +
       '\nСледующий шаг — ' +
-      (next?.title || c.project),
+      (next?.title || 'Переход к самостоятельному чтению'),
     u.topics
       .map(([t, th, en, q], i) =>
         [i + 1 + '. ' + strands[i] + ' · ' + t, th, 'Пример — ' + en, 'Задание — ' + q].join('\n'),
@@ -554,10 +561,18 @@ function exportPrompts() {
                   paths[i].branches[j].map((e) => '- ' + e).join('\n'),
               )
               .join('\n\n') +
-            '\n\nИтоговое задание — ' +
-            paths[i].test +
             '\n\n' +
-            paths[i].checks.join('\n'),
+            books()
+              .map(
+                (b) =>
+                  '### ' +
+                  b[i].title +
+                  '\n\n' +
+                  b[i].theory +
+                  '\n\n' +
+                  b[i].items.map((q) => '- ' + q[0] + ' — ' + q[1]).join('\n'),
+              )
+              .join('\n\n'),
         )
         .join('\n\n'),
   );
@@ -601,14 +616,16 @@ function entries() {
     add('T' + i, v.title + ' · второй ответ', 'cases/0/' + i);
   });
   reading.forEach((v, i) => add('R' + i, v[3], 'library/0/' + i));
-  course.forEach((v, i) => add('P' + i, 'Проект ' + v.level, 'plan/' + i + '/project'));
+  bookNotes(add);
+  for (const k of Object.keys(st).filter((k) => /^n:[FP]\d+$/.test(k)))
+    add(k.slice(2), 'Архив · ' + k.slice(2), 'notes/archive');
   allUnits.forEach((v, i) =>
     v.topics.forEach((a, j) =>
       add('M' + i + '-' + j, a[0], 'plan/' + Math.floor(i / 8) + '/' + (i % 8) + '/' + j),
     ),
   );
   baseEntries(add);
-  add('baseline', 'Входная работа', 'test/0/1');
+  add('baseline', 'Диагностика', 'test/0/1');
   add('free', 'Свободная запись', 'notes');
   return out;
 }
@@ -621,12 +638,12 @@ function notes() {
       'Тетрадь',
       'Черновики, результаты и отметки хранятся в этом браузере. Чтобы перенести их на другое устройство или сохранить перед очисткой истории, скачайте резервную копию.',
     ) +
-    `<div class="panel"><strong>Шаги · ${Object.keys(st).filter((k) => k.startsWith('micro') && st[k]).length}/800 &nbsp; &nbsp; Модули · ${allUnits.filter((v, i) => st['pass' + i]).length}/40 &nbsp; &nbsp; Семинары · ${seminars.filter((v, i) => st['semDone' + i]).length}/10 &nbsp; &nbsp; Основы B1 · ${completed}/8 &nbsp; &nbsp; Темы · ${Object.keys(st).filter((k) => k.startsWith('topic') && st[k]).length}/200 &nbsp; &nbsp; Ситуации · ${cases.filter((_, i) => st['case' + i]).length}/15</strong>
+    `<div class="panel"><strong>Практика · ${allUnits.reduce((n, _, i) => n + totalSolved(i), 0)} / 2 000 &nbsp; · &nbsp; Карта тем · ${Object.keys(st).filter((k) => k.startsWith('micro') && st[k]).length} / 800 &nbsp; · &nbsp; Основы B1 · ${completed} / 8</strong>
 <div class="actions"><button class="btn" onclick="download('English_Studies_progress.json',JSON.stringify({format:key,progress:st},null,2),'application/json')">${ico('down')} Резервная копия</button><button class="btn light" onclick="exportNotes()">Скачать тексты</button></div>
 ${disclosure('Восстановить из копии', '<p>Выберите ранее сохранённый JSON. Перед заменой текущих записей появится запрос подтверждения.</p><input type="file" accept=".json" aria-label="Копия прогресса" onchange="restore(this)">')}</div>
-${note('free', 'Свободная запись', 'Новые выражения, вопросы к преподавателю…')}<div class="bar"><h2>Сохранённые ответы</h2></div>${
+${archivedNotes()}${note('free', 'Свободная запись', 'Новые выражения, вопросы к преподавателю…')}<div class="bar"><h2>Сохранённые ответы</h2></div>${
       out
-        .filter((x) => x[0] !== 'free')
+        .filter((x) => x[0] !== 'free' && !/^[FP]\d+$/.test(x[0]))
         .map(
           ([k, t, path, v]) =>
             `<a class="row" href="#${path}/note-${k}"><div class="space"><h3>${h(t)}</h3><div class="small">${h(v.slice(0, 170))}${v.length > 170 ? '…' : ''}</div></div>${ico('right')}</a>`,
@@ -652,7 +669,7 @@ async function restore(input) {
     if (format !== key || !progress || Object.getPrototypeOf(progress) !== Object.prototype)
       throw Error();
     for (const [k, v] of Object.entries(progress)) {
-      let ok = false;
+      let ok = validTrainingState(k, v);
       if (k === 'last') ok = typeof v === 'string' && /^lesson\/[0-7]\/[0-4]$/.test(v);
       else if (k === 'studyPath')
         ok = typeof v === 'string' && /^study\/([0-9]|[1-3][0-9])\/[0-3]$/.test(v);
@@ -699,6 +716,7 @@ function results(q) {
   function add(t, label, path, extra = '') {
     all.push([t, label, path, (t + ' ' + label + ' ' + extra).toLowerCase()]);
   }
+  bookSearch(add);
   lessons.forEach((v, i) =>
     add(
       v.title,
@@ -730,7 +748,7 @@ function results(q) {
     add(v.a, v.b, v.seminar === undefined ? 'lesson/' + v.i + '/1' : 'seminars/0/' + v.seminar),
   );
   meaning.forEach((v, i) =>
-    add(v.title, 'Смысл · ' + allUnits[i].title, 'study/' + i + '/0', v.a + ' ' + v.b + ' ' + v.explain),
+    add(v.title, 'Смысл · ' + allUnits[i].title, at(i, 4), v.a + ' ' + v.b + ' ' + v.explain),
   );
   seminars.forEach((v, i) =>
     add(
@@ -745,7 +763,12 @@ function results(q) {
       items.forEach((t) => add(t, 'Шаг · ' + allUnits[i].topics[j][0], modulePath(i) + '/' + j)),
     ),
   );
-  const words = q.toLowerCase().trim().split(/\s+/);
+
+  const words = q
+    .toLowerCase()
+    .trim()
+    .replace(/орфограф[а-яё]*/g, 'правописание')
+    .split(/\s+/);
   $('#results').innerHTML =
     all
       .filter((x) => words.every((w) => x[3].includes(w)))
@@ -768,7 +791,7 @@ route();
 function placement() {
   return (
     title(
-      'Входная работа · B1',
+      'Диагностика · B1',
       'Одна встреча, два сообщения',
       'Сохраните первую попытку. Через несколько модулей выполните похожую задачу с другими условиями и сравните, что теперь удаётся без подсказки.',
     ) +
@@ -778,6 +801,6 @@ function placement() {
 <h2>Ответьте по-английски</h2><p>Напишите в библиотеку 45–70 слов. Объясните, почему нужны изменения, запросите подходящее помещение и уточните время окончания. Затем за 30 секунд расскажите другу, что уже известно и чего вы пока не можете обещать.</p>
 ${note('baseline', 'Письмо и тезисы для разговора')}${recorder()}<div class="bar"><h3>Сравните после попытки</h3></div>${disclosure('Факты и возможный ответ', `<p>В четверг начало перенесли с 18:00 на 18:30. Комната наверху, лифт не работает. Комнату без лестницы нужно запросить до полудня завтра. Окончание встречи неизвестно.</p><div class="en" lang="en">Hi Kate, thanks for letting me know. One of our members is using crutches and can’t manage the stairs. Could you book the room next door for us and confirm that it has step-free access? He needs to leave at seven. What time will the meeting end?</div><p class="en" lang="en">We’re starting at half past six. I’m checking whether we can use a room without stairs. I’ll let you know as soon as I hear back.</p>`)}
 ${['Чтение. Учтены и лестница, и время ухода друга.', 'Слух. Начало встречи и срок звонка записаны точно.', 'Письмо. Библиотека понимает, что нужно подтвердить.', 'Речь. Получилось объяснить ситуацию без чтения с листа.', 'Точность. Новое помещение не названо уже согласованным.'].map((t, i) => tick('base' + i, t)).join('')}
-<div class="actions">${go('study/0/0', 'Первое занятие')}${go('test', 'Грамматика', true)}</div></div>`
+<div class="actions">${go(at(0), 'Первое занятие')}${go('test', 'Грамматика', true)}</div></div>`
   );
 }

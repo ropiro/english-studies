@@ -259,7 +259,7 @@ function languageView() {
  ${v.contexts.map(([t, scene, why, reply], i) => `<section><h2>${'AB'[i]} · ${h(t)}</h2><p>${h(scene)}</p>${disclosure('Как понять и ответить', '<p>' + h(why) + '</p><div class="example">' + (page === 4 ? '<p lang="en" class="en">' + h(reply) + '</p>' : pair([reply, ''])) + '</div>')}</section>`).join('')}
  <section><h2>Как это работает</h2><p>${h(v.idea)}</p>${ext(v.source[1], v.source[0])}</section>
  <section><h2>Ваш ход</h2><p>${h(v.practice)}</p>${page === 4 ? recorder() : ''}${note('J' + page, 'Свой вариант')}${disclosure('Сверить ход мысли', '<p>' + h(v.solution) + '</p>')}</section>
- ${entry('study/' + v.link + '/0', 'Связанный модуль · ' + levels[stageOf(v.link)], allUnits[v.link].title, 'book')}
+ ${entry(at(v.link,4), 'Связанный модуль · ' + levels[stageOf(v.link)], allUnits[v.link].title, 'book')}
  <div class="next">${go('language', 'К списку', true)}${page + 1 < readingsOfLanguage.length ? go('language/0/' + (page + 1), 'Следующий разбор') : go('seminars', 'К семинарам')}</div></div>`
   );
 }
