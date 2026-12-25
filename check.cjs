@@ -3,10 +3,10 @@ const fs = require('node:fs'),
   vm = require('node:vm'),
   assert = require('node:assert/strict');
 const path = require('node:path');
-const src = (n) => fs.readFileSync(path.join(__dirname, 'docs', n), 'utf8');
-const scripts = [...src('index.html').matchAll(/\['([\w.]+\.js)(?:\?v=\d+)?', \(\) =>/g)].map(
-  (v) => v[1],
-);
+const src = (n) => fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, 'docs', n)) ? 'docs' : 'authors/previous', n), 'utf8');
+// Validate earlier materials kept for the editors independently of the public reader.
+const legacyScripts = ["course.js", "lessons.js", "prompts.js", "reading.js", "practice.js", "cases.js", "drills.js", "paths.js", "meaning.js", "seminars.js", "recall.js", "foundations.js", "grammarscope.js", "discourse.js", "language.js", "academy.js", "grammar.js", "spelling.js", "academic.js", "lexis1.js", "lexis2.js", "lexis3.js", "editing.js", "train.js", "opening.js", "scenes1.js", "scenes2.js", "scenes3.js", "syntax1.js", "syntax2.js", "syntax3.js", "reader.js", "immersion.js", "unpack.js", "programme.js", "study.js"];
+const scripts = legacyScripts;
 assert.equal(scripts.length, 36);
 assert.equal(scripts.at(-1), 'study.js');
 const ctx = vm.createContext({});
@@ -335,3 +335,73 @@ console.log(
     comparisons +
     ' paired examples.',
 );
+
+// The published reader is independent of the legacy application and its navigation.
+const liveFiles=[...src('index.html').matchAll(/\['([\w.]+\.js)(?:\?v=\d+)?', \(\) =>/g)].map(v=>v[1]);
+const reader6=vm.createContext({window:{addEventListener(){}},document:{querySelector(){return null}}});
+assert.equal(liveFiles.at(-1),'book.js');
+for(const file of liveFiles){
+ const script=new vm.Script(src(file),{filename:file});
+ if(file!=='book.js')script.runInContext(reader6);
+}
+const inspect=expr=>vm.runInContext(expr,reader6);
+const data=inspect('({sequence,scenes,earPath,transferPath,litPath,seminarAt,pairsAt,contextAt,sequenceView,topicsIn,synthesis,exampleSentence,fields6})');
+assert.equal(new Set(data.sequence.map(d=>d[0])).size,40);
+const publicFiles=liveFiles.map(f=>src(f)).join('\n')+src('index.html');
+assert.doesNotMatch(publicFiles,/пре?промпт|промпт|препромт|промт\b|promptBox|openCoach|buildPrompt/i);
+const corpus=n=>data.scenes[data.sequence[n-1][0]].lines.map(x=>x[0]).join('\n');
+function original(n,t) {
+ assert(t && corpus(n).includes(t), 'Missing quotation in chapter '+n+' — '+t);
+}
+const concepts=new Set(),shown=[],publishedLines=new Set();
+let total=0,returns=0;
+for(let n=1;n<=40;n++){
+ const [id]=data.sequence[n-1];
+ const pair=data.pairsAt(n), mainRead=data.seminarAt(n), wider=data.contextAt(n);
+ assert.equal(pair.length,8);
+ assert.equal(mainRead.length,8);
+ assert.equal(wider.length,3);
+ assert(pair[0]>=1 && (n===1 ? pair[0]===1:pair[0]<n));
+ if(n>1)returns++;
+ original(pair[0],pair[2]); original(n,pair[4]);
+ original(n,mainRead[2]);original(n,wider[1]);original(n,data.earPath[id][0]);
+ assert.equal(data.transferPath[id].length,3);
+ for(const key of data.topicsIn(n))concepts.add(key);
+ const html=data.sequenceView(n);
+ assert.doesNotMatch(html,/undefined|\bNaN\b|___|тестирование уровня|итогов(?:ая работа|ый проект)|промпт|препромт|href="http/iu);
+ assert.equal((html.match(/<h1>/g)||[]).length,1);
+ assert.equal((html.match(/<a href=/g)||[]).length,n===1||n===40?1:2);
+ if(n<40)assert(html.includes('href="#unit/'+(n+1)+'"'));
+ shown.push(...[...html.matchAll(/data-term="([\d.]+)"/g)].map(x=>x[1]));
+ for(const part of data.fields6){
+   for(const row of part[id].items){
+    const sample=data.exampleSentence(row);
+    assert(html.includes(sample));
+    const sentence=sample.match(/class="sample" lang="en">([^<]+)</)[1];
+    assert(!publishedLines.has(sentence),'Duplicate '+sentence);
+    publishedLines.add(sentence);
+   }
+ }
+ total+=html.replace(/<[^>]*>/g,' ').trim().split(/\s+/).length;
+}
+assert.equal(shown.length,192);
+assert.equal(concepts.size,192);
+assert.deepEqual(new Set(shown),concepts);
+assert.equal(publishedLines.size,2000);
+assert.deepEqual(Object.keys(data.synthesis),['6','12','18','24','28','32','40']);
+for(const [last,essay] of Object.entries(data.synthesis)){
+ assert.equal(essay.length,6);
+ const passages=essay.slice(2,5);
+ assert.equal(new Set(passages.map(a=>a[0])).size,3);
+ for(const [from,quote] of passages){assert(from<=+last); original(from,quote);}
+}
+assert.equal(Object.keys(data.litPath).length,16);
+console.log('Reader · '+shown.length+' integrated topics, '+returns+' comparisons across chapters, 7 synthesis essays, 16 literary readings, '+publishedLines.size+' worked examples, '+total+' words including closed explanations.');
+new vm.Script(fs.readFileSync('authors/lesson.js','utf8')).runInContext(reader6);
+let count=0;
+for(let n=1;n<=40;n++)for(const [j,label] of inspect('stepsAt('+n+')').entries()){
+ const draft=inspect('cycleInstruction('+n+','+(j+1)+')');
+ assert(draft.includes(label)&&!draft.includes('undefined'));
+ count++;
+}
+console.log('Repository · '+count+' editorial instructions, excluded from the reader.');

@@ -53,7 +53,7 @@ What day does the archive open? Can visiting students use it? Which files are re
 `),
 chapter(`
 Наблюдение и временный сдвиг
-Прежде чем сообщать об изменении, установите обычный порядок. Our library opens at nine описывает расписание. This week it is opening at ten ограничивает сдвиг во времени. Это различие помогает писать дневник наблюдений. В каждой записи укажите место, период и то, что вы действительно видели. Если вы провели в зале одно утро, ваши записи пока не описывают каждый рабочий день.
+Прежде чем сообщать об изменении, установите обычный порядок. Our library opens at nine описывает расписание. This week it is opening at ten ограничивает сдвиг во времени. Это различие помогает писать дневник наблюдений. В каждой записи укажите место, период и то, что вы действительно видели. Наблюдения за одно утро в читальном зале вряд ли позволяют судить обо всех рабочих днях.
 The hall is empty today сообщает о состоянии. People avoid the hall добавляет повторяемость и мотив. Для второго утверждения понадобится другой материал.
 Заметка наблюдателя. “Usually 12 desks in use by 9. Monday at 9 — 3 desks in use. Road closed this week.” Опишите обычную картину и исключение, оставив причину открытой.
 Usually twelve desks are in use by nine. On Monday only three were in use at that time. The road is closed this week. We do not know if this explains the difference.
