@@ -6,11 +6,12 @@
 <meta name="theme-color" content="#F9F8F3">
 <title>English Studies</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238c362a'/%3E%3Cpath d='M9 16Q20 11 32 19Q44 11 55 16V49Q44 44 32 52Q20 44 9 49ZM32 19V52' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="study.css?v=4">
-<meta name="description" content="Английский B1–C2 для взрослых. Язык общения, занятия по семантике и прагматике, чтение первоисточников, академические семинары и письменная практика.">
-<link rel="stylesheet" href="edition.css?v=4">
-<link rel="stylesheet" href="reader.css?v=4">
-<link rel="stylesheet" href="immersion.css?v=4">
+<link rel="stylesheet" href="study.css?v=5">
+<meta name="description" content="Английский язык для взрослых. Последовательная программа от фонетики и грамматики до анализа текста, перевода и академического письма.">
+<link rel="stylesheet" href="edition.css?v=5">
+<link rel="stylesheet" href="reader.css?v=5">
+<link rel="stylesheet" href="immersion.css?v=5">
+<link rel="stylesheet" href="programme.css?v=5">
 </head>
 <body>
 <div id="preparing" role="status" style="position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#f9f8f3;padding:22px"><div style="width:min(100%,24rem)"><b style="font:540 1.8rem Georgia,serif">English Studies</b><p id="loadText">Открываем учебник…</p><progress id="loadProgress" aria-label="Загрузка уроков" style="width:100%;accent-color:#164f42"></progress><button id="restart" class="btn" type="button" style="display:none" onclick="location.reload()">Попробовать ещё раз</button></div></div>
@@ -21,7 +22,6 @@
 <header>
 <button id="menu" class="icon" onclick="menu(true)" aria-label="Открыть меню" aria-controls="side" aria-expanded="false">☰</button>
 <span id="crumb"></span><span class="space"></span>
-<a class="headerTest" href="#test">Диагностика</a>
 <button class="sub searchBtn" onclick="searchCourse()" aria-label="Поиск по курсу"></button>
 <div class="zoom"><button onclick="zoom(-1)" aria-label="Уменьшить шрифт">А<small>−</small></button><button onclick="zoom(1)" aria-label="Увеличить шрифт">А<small>+</small></button></div>
 </header>
@@ -35,41 +35,44 @@
 // A cancelled request or a response with an empty body can both leave a missing chapter.
 (async () => {
   const chapters = [
-    ['course.js?v=4', () => course],
+    ['course.js?v=5', () => course],
     ['lessons.js', () => lessons],
-    ['prompts.js?v=4', () => prompts],
-    ['reading.js', () => reading],
-    ['practice.js?v=4', () => tests],
+    ['prompts.js?v=5', () => prompts],
+    ['reading.js?v=5', () => reading],
+    ['practice.js?v=5', () => parts],
     ['cases.js', () => cases],
     ['drills.js', () => drills],
-    ['paths.js?v=4', () => paths],
-    ['meaning.js?v=4', () => meaning],
+    ['paths.js?v=5', () => paths],
+    ['meaning.js?v=5', () => meaning],
     ['seminars.js', () => seminars],
     ['recall.js', () => recall],
-    ['listening.js', () => listening],
-    ['language.js?v=41', () => readingsOfLanguage],
-    ['academy.js?v=4', () => stageOf],
-    ['grammar.js?v=4', () => grammar],
-    ['spelling.js?v=4', () => spelling],
-    ['academic.js?v=4', () => academic],
-    ['lexis1.js?v=4', () => lexis1],
-    ['lexis2.js?v=4', () => lexis2],
-    ['lexis3.js?v=4', () => lexis3],
-    ['editing.js?v=4', () => editing],
-    ['train.js?v=4', () => exerciseCursor],
-    ['opening.js?v=4', () => openingScene],
-    ['scenes1.js?v=4', () => scenes1],
-    ['scenes2.js?v=4', () => scenes2],
-    ['scenes3.js?v=4', () => scenes3],
-    ['syntax1.js?v=4', () => syntax1],
-    ['syntax2.js?v=4', () => syntax2],
-    ['syntax3.js?v=4', () => syntax3],
+    ['foundations.js?v=5', () => foundations],
+    ['grammarscope.js?v=5', () => grammarscope],
+    ['discourse.js?v=5', () => discourse],
+    ['language.js?v=5', () => readingsOfLanguage],
+    ['academy.js?v=5', () => stageOf],
+    ['grammar.js?v=5', () => grammar],
+    ['spelling.js?v=5', () => spelling],
+    ['academic.js?v=5', () => academic],
+    ['lexis1.js?v=5', () => lexis1],
+    ['lexis2.js?v=5', () => lexis2],
+    ['lexis3.js?v=5', () => lexis3],
+    ['editing.js?v=5', () => editing],
+    ['train.js?v=5', () => exerciseCursor],
+    ['opening.js?v=5', () => openingScene],
+    ['scenes1.js?v=5', () => scenes1],
+    ['scenes2.js?v=5', () => scenes2],
+    ['scenes3.js?v=5', () => scenes3],
+    ['syntax1.js?v=5', () => syntax1],
+    ['syntax2.js?v=5', () => syntax2],
+    ['syntax3.js?v=5', () => syntax3],
   ];
   const readerFiles = [
-    ['reader.js?v=4', () => lexis],
-    ['immersion.js?v=4', () => scenes],
-    ['unpack.js?v=4', () => openingSyntax],
-    ['study.js?v=41', () => main.querySelector("h1")],
+    ['reader.js?v=5', () => lexis],
+    ['immersion.js?v=5', () => scenes],
+    ['unpack.js?v=5', () => openingSyntax],
+    ['programme.js?v=5', () => outline],
+    ['study.js?v=5', () => main.querySelector("h1")],
   ];
   const cover = document.getElementById('preparing');
   const status = document.getElementById('loadText');

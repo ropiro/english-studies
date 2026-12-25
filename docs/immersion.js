@@ -51,7 +51,7 @@ function stageLinks(i, p) {
 }
 function textHeader(i, p) {
   const v = scenes[i];
-  return `<div class="lessonHeading"><div class="overline"><a href="#plan/${stageOf(i)}">${levels[stageOf(i)]}</a> <span> / </span> Урок ${num(i)} <span> / </span><span class="unitTitle">${h(allUnits[i].title)}</span></div>${textScore(i)}</div>${learningTabs(i, 5)}
+  return `<div class="lessonHeading"><div class="overline"><a href="#texts">Тексты</a> <span> / </span> ${num(i)} <span> / </span><span class="unitTitle">${h(allUnits[i].title)}</span></div>${textScore(i)}</div>${learningTabs(i, 5)}
  <div class="readLayout">
  <section class="primary">
  <div class="formatLine">${ico(v.lines[0][4] ? 'chat' : 'book', 17)} ${h(v.genre)}<span>·</span>${words(v.lines.map((a) => a[0]).join(' '))} ${wordLabel(words(v.lines.map((a) => a[0]).join(' ')))}</div>
@@ -207,7 +207,7 @@ function togglePhrase(i, n, button) {
   const k = savedPhraseKey(i, n);
   save(k, !st[k]);
   button.setAttribute('aria-pressed', String(st[k]));
-  button.textContent = st[k] ? '✓ В повторении' : '+ В повторение';
+  button.textContent = st[k] ? '✓ В тетради' : '+ В тетрадь';
 }
 function readQuestion(i, p) {
   const q = scenes[i].questions[p],
@@ -263,7 +263,7 @@ function lineStudy(i, n, pop = false) {
     ? `<details class="lineGloss"><summary>Ещё в этой реплике · <span lang="en">${h(term)}</span></summary><p>${bilingual(context)}</p><div class="quoteBlock"><div lang="en">${h(example)}</div>${sound(example)}</div></details>`
     : '';
   return `<div class="quoteBlock"><div lang="en">${lineWithMark(l)}</div>${sound(l[0])}</div>
- <div class="wordTools">${sound(l[2], 'Фраза', 0.78)}<button class="flat pinPhrase" aria-pressed="${!!st[k]}" onclick="togglePhrase(${i},${n},this)">${st[k] ? '✓ В повторении' : '+ В повторение'}</button></div>
+ <div class="wordTools">${sound(l[2], 'Фраза', 0.78)}<button class="flat pinPhrase" aria-pressed="${!!st[k]}" onclick="togglePhrase(${i},${n},this)">${st[k] ? '✓ В тетради' : '+ В тетрадь'}</button></div>
  <p class="lineRu">${h(l[1])}</p>
  <div class="lineWhy">${bilingual(l[3])}</div>${glossary}
  ${pop ? '' : `<details class="recallChunk" ontoggle="maskLine(this,${n})"><summary>Восстановить фразу по памяти</summary><p class="small">Восстановите пропуск вслух. Если забыли выражение, прослушайте ещё раз.</p><div class="quoteBlock"><div lang="en">${h(miss)}</div>${sound(l[0])}</div><details><summary>Сверить</summary><p lang="en">${h(l[2])}</p></details></details>`}`;
@@ -331,7 +331,7 @@ function compareWork(i) {
  ${words.map((html, n) => `<div class="pairing"><span>${n ? 'Вариант' : 'В тексте'}</span><div class="quoteBlock"><div lang="en">${html}</div>${sound(n ? b : a)}</div></div>`).join('')}
  ${disclosure('Записать свою версию', note('contrast' + i, 'Моё объяснение'))}
  <details class="explainPair"><summary>Сверить с разбором</summary><div class="lineWhy">${bilingual(why)}</div>
- ${i === 0 ? '<p class="small">Урок 4 возвращается к этой разнице во времени.</p>' + go(at(3), 'Событие и его результат', true) : ''}
+ ${i === 0 ? '<p class="small">Узнайте, как выбор времени меняет смысл.</p>' + go(at(3), 'Событие и его результат', true) : ''}
  </details><div class="questionNext">${go(at(i), 'Грамматика', true)}${go(readAt(i, 5), 'Ответить')}</div>`;
 }
 function changedWork(i) {
@@ -348,10 +348,10 @@ function changedWork(i) {
  ${note(k + 'b', 'Вторая версия', 'Try another way to put it…')}
  <button class="flat" onclick="compareDrafts('${k}')">Сравнить две версии →</button></details>
  <button class="quiet" onclick="passagePrompt()">${ico('prompt', 16)} Препромпт для разбора ответа</button>
- <div class="questionNext">${go(at(i), 'К грамматике')}${i < 39 ? go(readAt(i + 1), 'Другой текст', true) : go('plan/4', 'К программе', true)}</div>`;
+ <div class="questionNext">${go(at(i), 'К грамматике')}${i < 39 ? go(readAt(i + 1), 'Другой текст', true) : go('course', 'К оглавлению', true)}</div>`;
 }
 function readingFoot(i) {
-  return `<div class="chapterKey"><span class="overline">Язык этого урока</span>
+  return `<div class="chapterKey"><span class="overline">Грамматика и лексика текста</span>
  ${books()
    .map(
      (b, t) =>
@@ -396,7 +396,7 @@ function stackedRead() {
 }
 function openStageList() {
   popup(
-    'Урок ' + num(unit),
+    'Текст ' + num(unit),
     `<div class="readList">${[...comprehension, 'Разбор по фразам', 'Как меняется смысл', 'Ответ в новой ситуации'].map((title, j) => entry(readAt(unit, j), 'Текст · ' + num(j), title, 'book')).join('')}${syntaxLink(unit)}${readingFoot(unit)}</div>`,
   );
 }
@@ -458,7 +458,7 @@ function passagePrompt() {
     promptBox(
       [
         prompts.master,
-        levels[stageOf(i)] + ' · ' + v.title,
+        v.title,
         passage(i),
         detail,
         'Один вопрос за реплику. Не показывай ключи и перевод до моей попытки. В конце проверь, переношу ли я эту конструкцию в другой контекст.',
@@ -483,31 +483,18 @@ function savedReadings() {
   );
   return out;
 }
-function readErrors() {
-  return scenes.flatMap((v, i) =>
-    v.questions
-      .map((q, j) => (Number.isInteger(st[readKey(i, j)]) && st[readKey(i, j)] !== q[2] ? [i, j] : null))
-      .filter(Boolean),
-  );
-}
-function readReview() {
-  const pending = readErrors(),
-    bank = savedReadings();
-  return (
-    (pending.length
-      ? `<section class="panel"><h2>Понимание текста</h2>${pending.map(([i, j]) => entry(readAt(i, j), num(i) + ' · ' + comprehension[j], scenes[i].title, 'book')).join('')}</section>`
-      : '') +
-    (bank.length
-      ? `<section class="panel"><h2>Выражения из текстов · ${bank.length}</h2><p class="small">Вспомните пропущенную фразу вслух, затем проверьте себя.</p>
+function phraseBook() {
+  const bank = savedReadings();
+  return bank.length
+    ? `<section class="panel"><h2>Выражения из текстов · ${bank.length}</h2><p class="small">Вспомните пропущенную фразу вслух, затем проверьте себя.</p>
  ${bank
    .map(([i, n]) => {
      const [en, ru, phrase, why] = scenes[i].lines[n];
      return `<div class="savedExpr"><a href="#${readAt(i, 3, n)}">${num(i)} · ${h(scenes[i].title)} ↗</a><p class="en" lang="en">${h(en.replace(phrase, ' ______ '))}</p>
- ${disclosure('Открыть фразу', `<div class="quoteBlock"><div lang="en">${lineWithMark(scenes[i].lines[n])}</div>${sound(en)}</div><p>${h(ru)}</p><p>${h(why)}</p><button class="flat" onclick="save('${savedPhraseKey(i, n)}',false);route()">Убрать из повторения</button>`)}</div>`;
+ ${disclosure('Открыть фразу', `<div class="quoteBlock"><div lang="en">${lineWithMark(scenes[i].lines[n])}</div>${sound(en)}</div><p>${h(ru)}</p><p>${h(why)}</p><button class="flat" onclick="save('${savedPhraseKey(i, n)}',false);route()">Убрать из тетради</button>`)}</div>`;
    })
    .join('')}</section>`
-      : '')
-  );
+    : '';
 }
 function searchScenes(add) {
   scenes.forEach((v, i) => {
@@ -520,7 +507,7 @@ function searchScenes(add) {
 }
 function fromReading(i, t) {
   const v = scenes[i];
-  return `<details class="fromScene"><summary>${ico('book', 16)} В тексте урока · <span lang="en">${h(v.title)}</span></summary>
+  return `<details class="fromScene"><summary>${ico('book', 16)} В контексте · <span lang="en">${h(v.title)}</span></summary>
  <p class="en" lang="en">${h(v.contrast[0])}</p>
  <p class="en" lang="en">${h(v.contrast[1])}</p>
  <p>${bilingual(v.contrast[2])}</p>

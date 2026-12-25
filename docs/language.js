@@ -25,10 +25,6 @@ const readingsOfLanguage = [
     solution:
       'Дома можно ответить “Of course” и включить свет. По телефону мастер проверяет, восстановилось ли питание. Ответ “Yes, it works now” сообщает результат проверки.',
     link: 6,
-    source: [
-      'University of Minnesota · Speech Acts',
-      'https://clac.carla.umn.edu/speechacts/definition.html',
-    ],
   },
   {
     title: 'К кому относится «мы»',
@@ -54,10 +50,6 @@ const readingsOfLanguage = [
     solution:
       'On Tuesday, the editor said he would send it from Manchester on Wednesday. Последнее известное действие — обещание. Фразу “He sent it” пришлось бы подтверждать отдельно.',
     link: 34,
-    source: [
-      'Stanford Encyclopedia of Philosophy · Pragmatics',
-      'https://plato.stanford.edu/entries/pragmatics/',
-    ],
   },
   {
     title: 'Почему «некоторые» иногда означает «не все»',
@@ -83,10 +75,6 @@ const readingsOfLanguage = [
     solution:
       'Seven of the ten families we spoke to said they could come. Three were undecided. We haven’t heard from the other thirty. Здесь есть явный знаменатель. Готовность прийти ещё не гарантирует присутствия.',
     link: 26,
-    source: [
-      'Stanford Encyclopedia of Philosophy · Implicature',
-      'https://plato.stanford.edu/entries/implicature/',
-    ],
   },
   {
     title: 'Что собеседник считает уже известным',
@@ -112,10 +100,6 @@ const readingsOfLanguage = [
     solution:
       'We suggested one alternative, but the date hasn’t changed. Are we talking about the meeting with the editors? Исправлены оба допущения — о состоявшемся переносе и о его повторении.',
     link: 15,
-    source: [
-      'Stanford Encyclopedia of Philosophy · Presupposition',
-      'https://plato.stanford.edu/entries/presupposition/',
-    ],
   },
   {
     title: 'Как голос исправляет собеседника',
@@ -141,10 +125,6 @@ const readingsOfLanguage = [
     solution:
       'В первой записи выделите REPORT, во второй — FRIDAY. Если разницу трудно услышать, добавьте явное противопоставление “the report, not the estimate”, затем попробуйте произнести без него.',
     link: 2,
-    source: [
-      'British Council · Sentence stress',
-      'https://www.teachingenglish.org.uk/professional-development/teachers/teaching-knowledge-database/q-s/sentence-stress',
-    ],
   },
   {
     title: 'Кто исчез из официального письма',
@@ -170,10 +150,6 @@ const readingsOfLanguage = [
     solution:
       'The application was received on Tuesday and returned on Friday. / The committee returned the application on Friday. Первая фраза сохраняет один предмет разговора. Во второй действующее лицо видно сразу.',
     link: 14,
-    source: [
-      'University of Wisconsin–Madison · Active and passive voice',
-      'https://writing.wisc.edu/handbook/grammarandstyle/ccs_activevoice/',
-    ],
   },
   {
     title: 'Как сохранить чужую мысль при переводе',
@@ -199,10 +175,6 @@ const readingsOfLanguage = [
     solution:
       'Для кандидата — “We may be able to move your interview if the panel has a free slot.” Для коллеги — “Could you check whether the panel has another slot? We haven’t confirmed a change.”',
     link: 9,
-    source: [
-      'Council of Europe · Mediation',
-      'https://www.coe.int/en/web/common-european-framework-reference-languages/mediation',
-    ],
   },
   {
     title: 'Как оставить в выводе ровно столько уверенности, сколько есть в данных',
@@ -228,10 +200,6 @@ const readingsOfLanguage = [
     solution:
       'Monthly loans rise by 20%. The increase coincided with the launch of the free programme and longer opening hours, so the contribution of each remains unclear. Выдачи выросли на 150 относительно 750. О числе разных читателей данных нет.',
     link: 27,
-    source: [
-      'University of Manchester · Being cautious',
-      'https://www.phrasebank.manchester.ac.uk/using-cautious-language/',
-    ],
   },
 ];
 
@@ -257,9 +225,9 @@ function languageView() {
     `<div class="focus"><div class="panel">${pair([v.line, ''])}</div>
  <p>Прочитайте обе ситуации. Попробуйте ответить вслух и только потом откройте разбор.</p>
  ${v.contexts.map(([t, scene, why, reply], i) => `<section><h2>${'AB'[i]} · ${h(t)}</h2><p>${h(scene)}</p>${disclosure('Как понять и ответить', '<p>' + h(why) + '</p><div class="example">' + (page === 4 ? '<p lang="en" class="en">' + h(reply) + '</p>' : pair([reply, ''])) + '</div>')}</section>`).join('')}
- <section><h2>Как это работает</h2><p>${h(v.idea)}</p>${ext(v.source[1], v.source[0])}</section>
+ <section><h2>Как это работает</h2><p>${h(v.idea)}</p></section>
  <section><h2>Ваш ход</h2><p>${h(v.practice)}</p>${page === 4 ? recorder() : ''}${note('J' + page, 'Свой вариант')}${disclosure('Сверить ход мысли', '<p>' + h(v.solution) + '</p>')}</section>
- ${entry(at(v.link,4), 'Связанный модуль · ' + levels[stageOf(v.link)], allUnits[v.link].title, 'book')}
+ ${entry(at(v.link, 4), 'По теме', allUnits[v.link].title, 'book')}
  <div class="next">${go('language', 'К списку', true)}${page + 1 < readingsOfLanguage.length ? go('language/0/' + (page + 1), 'Следующий разбор') : go('seminars', 'К семинарам')}</div></div>`
   );
 }
@@ -312,8 +280,4 @@ function support(i) {
     'Перевод и подсказка к форме',
     `<p><b>A</b> · ${h(a)}<br><b>B</b> · ${h(b)}</p><p>${h(comment)}</p>${go('lesson/' + i + '/0', 'Разобрать грамматику', true)}`,
   );
-}
-function audioAssignment(i) {
-  const a = listening[i];
-  return `<section class="panel"><div class="eyebrow">British Council · ${a.level}</div><h3 lang="en">${h(a.title)}</h3><p>${h(a.task)}</p>${ext(a.url, 'Открыть запись и расшифровку')}<p class="small">Сначала прослушайте без текста. Запишите ответ. Затем включите запись ещё раз и проверьте спорное место по расшифровке.</p>${note('B' + i, 'Что удалось услышать')}${disclosure('Сверить с записью', '<p>' + h(a.check) + '</p>')}</section>`;
 }

@@ -7,15 +7,15 @@ const src = (n) => fs.readFileSync(path.join(__dirname, 'docs', n), 'utf8');
 const scripts = [...src('index.html').matchAll(/\['([\w.]+\.js)(?:\?v=\d+)?', \(\) =>/g)].map(
   (v) => v[1],
 );
-assert.equal(scripts.length, 33);
+assert.equal(scripts.length, 36);
 assert.equal(scripts.at(-1), 'study.js');
 const ctx = vm.createContext({});
 for (const file of scripts) {
   const script = new vm.Script(src(file), { filename: file });
   if (file !== 'study.js') script.runInContext(ctx);
 }
-const { course, lessons, prompts, drills, cases, tests, reading, levels } = vm.runInContext(
-  '({course,lessons,prompts,drills,cases,tests,reading,levels})',
+const { course, lessons, prompts, drills, cases, reading } = vm.runInContext(
+  '({course,lessons,prompts,drills,cases,reading})',
   ctx,
 );
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
@@ -25,7 +25,7 @@ const each = (a, n, f) => {
 };
 const names = new Set();
 each(course, 5, (c, i) => {
-  assert.equal(c.level, levels[i]);
+  assert(c.units.length === 8);
   assert(!('project' in c || 'criteria' in c));
   each(c.units, 8, (u) => {
     assert(text(u.goal));
@@ -68,29 +68,14 @@ each(lessons, 8, (l, i) => {
     assert(d.answers.length && d.answers.every(text) && text(d.why));
   });
 });
-each(tests, 16, (t) => assert(t.options[t.correct] && text(t.ex)));
 each(cases, 15, (c) => assert([c.scene, c.input, c.task, c.model, c.why, c.twist].every(text)));
 each(prompts.templates, 23, (t) => assert(t.body.length > 400 && text(t.category) && text(t.summary)));
 reading.forEach((r) => {
-  assert(r.length === 9 && r.slice(1).every(text));
-  assert(new URL(r[4]).protocol === 'https:');
+  assert(r.length === 9 && r.slice(1).every((x, n) => (n === 3 ? x === '' : text(x))));
 });
 assert(text(src('study.css')) && text(src('desk.svg')));
-const {
-  meaning,
-  paths,
-  recall,
-  seminars,
-  readingsOfLanguage,
-  firstSteps,
-  listening,
-  references,
-  nav,
-  bookMarks,
-} = vm.runInContext(
-  '({meaning,paths,recall,seminars,readingsOfLanguage,firstSteps,listening,references,nav,bookMarks})',
-  ctx,
-);
+const { meaning, paths, recall, seminars, readingsOfLanguage, firstSteps, nav, bookMarks } =
+  vm.runInContext('({meaning,paths,recall,seminars,readingsOfLanguage,firstSteps,nav,bookMarks})', ctx);
 const strings = (a, n) => each(a, n, (v) => assert(text(v)));
 const fields = (o, keys) => keys.split(' ').forEach((k) => assert(text(o[k]), k));
 const unique = (a, n) => assert.equal(new Set(a).size, n);
@@ -125,34 +110,23 @@ unique(
 );
 each(seminars, 10, (v, i) => {
   assert.equal(v.level, Math.floor(i / 2));
-  fields(v, 'title field author source url fragment lead text contrast analysis task model discussion');
+  fields(v, 'title field lead text contrast analysis task model discussion');
   assert.notEqual(v.text, v.contrast);
-  link(v.url);
   strings(v.questions, 3);
   strings(v.criteria, 3);
   assert(v.phrases.length >= 5);
   v.phrases.forEach((p) => strings(p, 2));
 });
 unique(
-  seminars.map((s) => s.url),
+  seminars.map((s) => s.title),
   10,
 );
 each(readingsOfLanguage, 8, (v) => {
   fields(v, 'title concept line idea practice solution');
   each(v.contexts, 2, (c) => strings(c, 4));
   assert(meaning[v.link]);
-  link(v.source[1]);
 });
 each(firstSteps, 8, (v) => strings(v, 3));
-each(listening, 8, (v) => {
-  fields(v, 'level title url task check');
-  link(v.url);
-});
-unique(
-  listening.map((s) => s.url),
-  8,
-);
-references.forEach((r) => link(r[2]));
 assert.deepEqual([...nav.map(([r]) => r)].sort(), [...bookMarks].sort());
 assert(text(src('college.svg')));
 const fonts = [...src('edition.css').matchAll(/url\((fonts\/[^)]+\.woff2)\)/g)].map((v) => v[1]);
@@ -241,7 +215,7 @@ console.log(
     labels.length +
     ' unique exercises (' +
     choiceCount +
-    ' with a choice), 40 editing tasks, 800 prompt steps, 40 conversations, 8 language studies, 10 seminars, 8 external audio tasks, 8 extended B1 lessons, 88 extra exercises, 16 diagnostic items, 15 cases, 23 templates, ' +
+    ' with a choice), 40 editing tasks, 800 prompt steps, 40 conversations, 8 language studies, 10 seminars, 8 extended lessons, 88 extra exercises, 15 cases, 23 templates, ' +
     reading.length +
     ' reading/listening guides.',
 );
@@ -316,3 +290,48 @@ console.log(
 const { partsFor, openingPhrases } = vm.runInContext('({partsFor,openingPhrases})', ctx);
 assert.equal(scenes.filter((v, i) => partsFor(i).length > 1).length, 12);
 each(openingPhrases, scenes[0].lines.length, (row) => strings(row, 3));
+
+const { outline, volumes, observations, linkedTitle, topicPath, volumeOf, isTopic } = vm.runInContext(
+  '({outline,volumes,observations,linkedTitle,topicPath,volumeOf,isTopic})',
+  ctx,
+);
+let direct = 0,
+  comparisons = 0;
+unique(
+  outline.flatMap((v) => v.topics.map((t) => t[0])),
+  192,
+);
+each(volumes, 8, ([number, title, aim, start, end], i) => {
+  strings([number, title, aim], 3);
+  assert.equal(start, i === 0 ? 1 : volumes[i - 1][4] + 1);
+  assert.equal(volumeOf(end), i + 1);
+});
+each(outline, 32, (c, i) => {
+  fields(c, 'title aim bridge');
+  assert(volumeOf(i + 1) > 0);
+  each(c.topics, 6, (t, j) => {
+    const path = t[4];
+    strings(t.slice(0, 4), 4);
+    assert(isTopic(topicPath(i + 1, j + 1)));
+    assert(validTrainingState('topicSpot', topicPath(i + 1, j + 1)));
+    if (path) {
+      assert(text(linkedTitle(path)), path);
+      assert(/^(?:learn|read|edit|lesson|language|seminars|cases)\/\d+(?:\/\d+){0,2}$/.test(path), path);
+      direct++;
+    } else {
+      strings(observations[i + 1 + '.' + (j + 1)], 2);
+      comparisons++;
+    }
+  });
+});
+assert(!isTopic('topic/33/1'));
+assert(!bookMarks.some((r) => ['test', 'review', 'retry', 'about'].includes(r)));
+assert(!src('index.html').includes('href="#test"'));
+assert(!/CEFR|[ABC][12]\b|\bhttps?:\/\//.test(JSON.stringify([outline, volumes, prompts.templates])));
+console.log(
+  'OK · 8 parts, 32 chapters, 192 topics, ' +
+    direct +
+    ' related materials, ' +
+    comparisons +
+    ' paired examples.',
+);

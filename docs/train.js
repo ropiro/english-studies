@@ -207,7 +207,7 @@ function exercise() {
      ? `<div class="feedback ${right ? 'good' : res.shown ? '' : 'bad'}">
  <b>${right ? 'Верно.' : res.shown ? 'Вариант ответа — ' + h(key.split('|').join(' / ')) + '.' : res.picked ? 'Подходит «' + h(answer) + '».' : 'Пока не совпало.'}</b>
  ${reveal ? h(why) : !typing ? 'Попробуйте другой вариант или откройте разбор.' : t === 1 && norm(val) === norm(answer) ? 'Проверьте заглавные и строчные буквы.' : t === 1 && val.replace(/[^A-Za-z0-9]/g, '') === answer.replace(/[^A-Za-z0-9]/g, '') ? 'Проверьте пробел, апостроф или знак препинания.' : 'Проверьте форму и вводите только пропущенную часть.'}
- ${res.picked && !right && !res.shown ? '<div class="variants">Ваш выбор — ' + h(val) + '. Пример сохранён для повторения.</div>' : ''}
+ ${res.picked && !right && !res.shown ? '<div class="variants">Ваш выбор — ' + h(val) + '. Пример сохранён в тетради.</div>' : ''}
  ${right && key.includes('|') ? `<div class="variants">Засчитываются · ${h(key.split('|').join(' / '))}</div>` : ''}</div>`
      : ''
  }</div>
@@ -267,10 +267,9 @@ function evaluateItem(v, picked = false) {
     return;
   }
   const [i, t, j] = activeSet(),
-    k = idFor(i, t, j),
-    old = s(k, {});
+    k = idFor(i, t, j);
   const ok = matchKey(v, itemAt(i, t, j)[2], t);
-  const state = { value: v.trim(), ok, picked, checked: true, retry: !ok || (!reviewing && !!old.retry) };
+  const state = { value: v.trim(), ok, picked, checked: true, retry: !ok };
   if (reviewing) retryResult = state;
   save(k, state);
   if (ok && !st['cycle' + i] && !st['memory' + i]) {
@@ -314,7 +313,7 @@ function nextItem() {
   if (reviewing) {
     retryResult = null;
     if (++reviewIndex >= reviewList.length) {
-      location.hash = 'review';
+      location.hash = 'notes';
       return;
     }
     drawExercise(true);
@@ -335,33 +334,6 @@ function toggleListening() {
 function toggleMode() {
   save('typeMode', !st.typeMode);
   drawExercise(true, true);
-}
-function retryView() {
-  reviewList = wrongIds();
-  reviewIndex = 0;
-  if (subId !== null) {
-    const n = reviewList.findIndex(([i, t, j]) => i === unit && t === page && j === exerciseCursor);
-    if (n > 0) reviewList.unshift(reviewList.splice(n, 1)[0]);
-  }
-  if (!reviewList.length)
-    return title('Практика', 'Отложенных заданий нет') + go(storedReader(), 'К уроку');
-  reviewing = true;
-  retryResult = null;
-  return (
-    backToBook() +
-    title(
-      'Повторение',
-      'Работа над ошибками',
-      'Здесь только те примеры, где были ошибки, подсказки или пропуски. Верный ответ убирает пример из очереди.',
-    ) +
-    `<div class="focus"><section id="practice">${exercise()}</section>${go('review', 'Все повторения', true)}</div>`
-  );
-}
-function retryBlock() {
-  const ids = wrongIds();
-  if (!ids.length) return '<p class="small">Ошибки и отложенные примеры попадут сюда автоматически.</p>';
-  return `<div class="panel"><h2>Вернуться к трудным местам</h2>${go('retry', 'Повторить · ' + ids.length)}
- ${disclosure('Выбрать пример', ids.map(([i, t, j]) => entry('retry/' + i + '/' + t + '/' + j, trackNames[t] + ' · ' + num(i), itemAt(i, t, j)[0], 'repeat')).join(''))}</div>`;
 }
 if (typeof document !== 'undefined')
   document.addEventListener('keydown', (e) => {
@@ -403,14 +375,13 @@ function editQueue() {
 function editView() {
   const i = unit,
     [name, brief, phrases, idx, correction, why] = editing[i];
-  const path = at(i, unitTrack(i)),
-    review = page === 1;
+  const path = at(i, unitTrack(i));
   return (
-    `<a class="returnLink" href="#${review ? 'review' : path}">← ${review ? 'К повторению' : 'К уроку ' + num(i) + ' · ' + h(allUnits[i].title)}</a>` +
-    title('Редактура · ' + levels[stageOf(i)] + ' · Урок ' + num(i), h(name)) +
-    `<div class="focus editingTask"><p>${h(brief)}</p><p class="small">Выберите предложение, которое нужно изменить.</p><div id="editing">${editOptions(i, review ? undefined : st['edited' + i])}</div>
- <div class="turns">${go(path, 'К уроку ' + num(i), true)}${review ? go('review', 'К повторению') : i < 39 ? go('edit/' + (i + 1), 'Следующий текст') : go('plan/4', 'К программе')}</div>
- ${disclosure('Другие тексты для правки', editing.map(([title], n) => entry('edit/' + n, levels[stageOf(n)] + ' · ' + num(n), title, 'note')).join(''))}</div>`
+    `<a class="returnLink" href="#${path}">← ${'К тексту ' + num(i) + ' · ' + h(allUnits[i].title)}</a>` +
+    title('Редактура · Текст ' + num(i), h(name)) +
+    `<div class="focus editingTask"><p>${h(brief)}</p><p class="small">Выберите предложение, которое нужно изменить.</p><div id="editing">${editOptions(i, st['edited' + i])}</div>
+ <div class="turns">${go(path, 'К тексту ' + num(i), true)}${i < 39 ? go('edit/' + (i + 1), 'Следующий текст') : go('course', 'К оглавлению')}</div>
+ ${disclosure('Другие тексты для правки', editing.map(([title], n) => entry('edit/' + n, 'Текст ' + num(n), title, 'note')).join(''))}</div>`
   );
 }
 function editOptions(i, selected) {

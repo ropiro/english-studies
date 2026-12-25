@@ -40,37 +40,30 @@ function activeModule() {
       : unit * 8 + page;
   return remembered()[0];
 }
-function sidebar() {
-  const i = activeModule(),
-    l = stageOf(i),
-    step = course[l];
-  const link = (path, icon, label, on = false, amount = 0) =>
-    `<a href="#${path}" class="navrow ${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ico(icon, 19)}${label}${amount ? '<span class="bubble">' + amount + '</span>' : ''}</a>`;
-  const slate = ['library', 'seminars', 'language', 'cases', 'resources', 'prompts', 'about'];
-  const learned = step.units.reduce((n, _, j) => n + totalSolved(l * 8 + j), 0);
-  const max = step.units.reduce((n, _, j) => n + totalIn(l * 8 + j), 0);
-  const left = side.scrollTop;
-  side.innerHTML = `<a class="brand" href="#${storedReader()}">${ico('book', 31)}<span>English Studies</span></a><button class="icon" id="close" onclick="menu(false)" aria-label="Закрыть меню">${ico('close')}</button>
- <nav aria-label="Обучение">${link(storedReader(), 'book', 'Мой урок', ['read', 'learn', 'edit', 'study', 'lesson'].includes(section))}${link('plan/' + l, 'grid', 'Программа', section === 'plan')}${link('review', 'repeat', 'Повторение', section === 'review' || section === 'retry', wrongIds().length + readErrors().length + memoryDue().length + editErrors().length)}${link('notes', 'note', 'Тетрадь', section === 'notes')}</nav>
- <div class="tocBand"><label><span class="group">Ступень</span><select aria-label="Выбрать ступень" onchange="location.hash='plan/'+this.value">${levels.map((a, k) => `<option value="${k}" ${k === l ? 'selected' : ''}>${a} · ${['Основа', 'Связная речь', 'Аргументация', 'Точность', 'Авторский стиль'][k]} </option>`).join('')}</select></label>
- <nav class="chapterNav" aria-label="Модули ступени">${step.units
-   .map((x, j) => {
-     const a = 8 * l + j;
-     return `<a class="${a === i ? 'current' : ''}" href="#${at(a, unitTrack(a))}"><span>${totalSolved(a) === totalIn(a) ? '✓' : num(a)}</span>${h(x.title)}</a>`;
-   })
-   .join('')}</nav>
- <div class="progressSlab"><div class="flex">Практика · ${levels[l]}<span class="space"></span><b>${learned} / ${max}</b></div><progress aria-label="Решено заданий на ступени" max="${max}" value="${learned}"></progress></div></div>
- <nav class="bottom">${link('resources', 'shelf', 'Материалы', slate.includes(section))}${link('test', 'test', 'Диагностика', section === 'test')}</nav>`;
-  side.scrollTop = left;
-}
 function readerRoute(r, i, j, k) {
-  if (!r) [r, i, j, k] = (st.edition4 ? storedReader() : readAt(remembered()[0])).split('/');
+  if (r === 'plan' && (j === undefined || j === 'project')) r = 'course';
+  if (r === 'resources' || r === 'basics') r = 'texts';
+  if (!bookMarks.includes(r) && r !== 'study') r = 'course';
+  if (r === 'topic' && !isTopic('topic/' + i + '/' + j)) r = 'course';
+  if (r === 'chapter' && !(smallNum(i, outline.length + 1) > 0)) r = 'course';
+  if (r === 'part' && !(smallNum(i, volumes.length + 1) > 0)) r = 'course';
+  if (['library', 'cases', 'seminars'].includes(r)) i = '0';
+
+  if (r === 'edit') j = '0';
+  if (r === 'topic' || r === 'chapter' || r === 'part') {
+    section = r;
+    unit = +i;
+    page = r === 'topic' ? +j : 0;
+    subId = null;
+    if (r === 'topic') save('topicSpot', topicPath(unit, page));
+    return;
+  }
   if (r === 'study') {
     r = 'learn';
     j = j === '1' ? '0' : '4';
   }
   if (r === 'plan' && j === 'project') j = undefined;
-  section = bookMarks.includes(r) ? r : 'learn';
+  section = bookMarks.includes(r) ? r : 'course';
   unit = smallNum(
     i,
     {
@@ -98,7 +91,8 @@ function readerRoute(r, i, j, k) {
       plan: 8,
       seminars: seminars.length,
       prompts: prompts.templates.length,
-      retry: 4,
+      cases: cases.length,
+      library: reading.length,
     }[section] || 100,
   );
   subId = j === undefined ? null : page;
@@ -127,11 +121,6 @@ function readerRoute(r, i, j, k) {
   if (section === 'learn' && page !== 4 && /^\d+$/.test(k || ''))
     save('pos' + unit + '-' + page, smallNum(k, books()[page][unit].items.length));
 }
-function backToBook() {
-  const back = storedReader(),
-    [i, t] = remembered();
-  return `<a href="#${back}" class="returnLink">← К уроку ${num(i)} · ${back.startsWith('read/') ? trackNames[5] : trackNames[t]}</a>`;
-}
 function learningTabs(i, t) {
   return `<nav class="subjectTabs" aria-label="Части урока">${[5, 0, 1, 2, 3, 4]
     .map((j) => {
@@ -143,7 +132,7 @@ function learningTabs(i, t) {
 function navigationEnd(i, t) {
   const [nextId, nextT] = t === 4 ? [i + 1, 5] : [i, t + 1];
   const back = t ? at(i, t - 1) : readAt(i);
-  return `<div class="turns"><a class="flat" href="#${back}">← ${t ? trackNames[t - 1] : 'К тексту'}</a>${i === 39 && t === 4 ? go('plan/4', 'К программе') : go(at(nextId, nextT), t === 4 ? 'Урок ' + num(nextId) : trackNames[nextT])}</div>`;
+  return `<div class="turns"><a class="flat" href="#${back}">← ${t ? trackNames[t - 1] : 'К тексту'}</a>${i === 39 && t === 4 ? go('course', 'К оглавлению') : go(at(nextId, nextT), t === 4 ? 'Текст ' + num(nextId) : trackNames[nextT])}</div>`;
 }
 // Each reference is chosen for what it lets the learner do in this lesson.
 const connections = [
@@ -229,7 +218,7 @@ function coachBook(i, t, n) {
     promptBox(
       [
         prompts.master,
-        levels[stageOf(i)] + ' · ' + trackNames[t],
+        trackNames[t],
         a.title,
         a.theory,
         a.contrast,
@@ -278,7 +267,7 @@ function guidance(i, t) {
     i < 8 && t !== 3
       ? entry(
           'lesson/' + i + '/' + [0, 3, 1][t],
-          'Основы B1 · ' + ['Подробный урок', 'Дополнительные задания', 'Чтение и словарь'][t],
+          ['Подробный разбор', 'Дополнительные задания', 'Чтение и словарь'][t],
           lessons[i].title,
           'book',
         )
@@ -286,7 +275,7 @@ function guidance(i, t) {
   return `<div class="footLinks">${basics}${match.map((j) => entry(modulePath(i) + '/' + j, 'План · ' + strands[j], allUnits[i].topics[j][0], 'pages')).join('')}</div>`;
 }
 function lessonHeading(i, t) {
-  return `<div class="lessonHeading"><div class="overline"><a href="#plan/${stageOf(i)}">${levels[stageOf(i)]}</a> <span> / </span> Урок ${num(i)} <span> / </span><span class="unitTitle">${h(allUnits[i].title)}</span></div>
+  return `<div class="lessonHeading"><div class="overline"><a href="#texts">Тексты</a> <span> / </span> ${num(i)} <span> / </span><span class="unitTitle">${h(allUnits[i].title)}</span></div>
  <div class="scoreLabel">${ico('test', 16)} <span id="unitCount">${totalSolved(i)} / ${totalIn(i)}</span></div></div>${learningTabs(i, t)}`;
 }
 function reader() {
@@ -298,7 +287,7 @@ function reader() {
     lessonHeading(i, t) +
     `<div class="readingGrid"><article class="chapterText">
  <h1>${h(a.title)}</h1>
- <div class="quickActions"><button type="button" onclick="jumpToPractice()" class="jump">К практике <span>↓</span></button><a class="quickSub findError" href="#edit/${i}">Найти ошибку</a><button type="button" class="quickSub" onclick="readerList()">${ico('grid', 15)} Все темы</button></div>
+ <div class="quickActions"><button type="button" onclick="jumpToPractice()" class="jump">К практике <span>↓</span></button><a class="quickSub findError" href="#edit/${i}">Найти ошибку</a><button type="button" class="quickSub" onclick="readerList()">${ico('grid', 15)} Все упражнения</button></div>
  ${t === 0 ? syntaxLink(i, 'ruleStructure') : ''}
  <div class="exposition">${a.theory
    .split('\n')
@@ -311,7 +300,7 @@ function reader() {
  <div class="belowPractice"><button class="flat" onclick="window.scrollTo(0,0)">↑ К правилу</button><button type="button" class="flat" onclick="coachBook(${i},${t},placeIn(${i},${t}))">${ico('prompt', 16)} Разобрать в чате</button></div>
  ${longForm(i, t)}
  ${navigationEnd(i, t)}
- <details class="additions"><summary>Углубить тему</summary>${guidance(i, t)}${linkedText(i)}<p class="small">Тексты и данные в упражнениях учебные. Ссылки на реальные источники отмечены отдельно.</p></details>
+ <details class="additions"><summary>Углубить тему</summary>${guidance(i, t)}${linkedText(i)}<p class="small">Тексты и данные в упражнениях учебные.</p></details>
  </article>${panelAside(i, t)}</div>`
   );
 }
@@ -335,86 +324,17 @@ function conversation(i) {
  <button class="flat" onclick="openCoach(${i},14,'${k}')">${ico('prompt', 16)} Препромпт для разбора</button>
  ${disclosure('Ещё одна ситуация', `<p>${h(p.problem)}</p><b>${h(p.result)}</b>${note('O' + i, 'План разговора')}`)}</section>
  <div class="extension">${linkedText(i)}
- ${i < 8 ? entry('lesson/' + i + '/2', 'Аудирование · British Council', listening[i].title, 'head') : entry(modulePath(i) + '/3', 'Речь и слух', allUnits[i].topics[3][0], 'head')}
- </div>${navigationEnd(i, 4)}</article><aside class="outline"><div class="outlineTitle">Из этого урока</div>${books()
+ ${i < 8 ? entry('lesson/' + i + '/2', 'Аудирование', lessons[i].title, 'head') : entry(modulePath(i) + '/3', 'Речь и слух', allUnits[i].topics[3][0], 'head')}
+ </div>${navigationEnd(i, 4)}</article><aside class="outline"><div class="outlineTitle">По этому тексту</div>${books()
    .map((b, t) => `<a class="indexRow" href="#${at(i, t)}"><span>${num(t)}</span>${h(b[i].title)}</a>`)
    .join(
      '',
    )}<div class="outlineTitle spaced">Задача</div><p class="small">${h(p.result)}</p></aside></div>`
   );
 }
-function courseIndex() {
-  const l = course[unit];
-
-  return `<div class="syllabusHead"><div><div class="overline">English Studies · B1–C2</div><h1>Программа</h1><p class="lead">В каждом уроке есть текст для чтения и аудирования, разбор, четыре языковые темы и разговор. Можно начать с любого места.</p></div><img src="college.svg" width="270" height="120" alt=""></div>
- <nav class="tabs levelTabs" aria-label="Ступень">${levels.map((a, i) => `<a href="#plan/${i}" class="${i === unit ? 'on' : ''}">${a}</a>`).join('')}</nav>
- <div class="programTop"><h2>${h(l.title)}</h2><label><select aria-label="Показать темы по предмету" onchange="save('trackView',Number(this.value));route()">${['Все предметы', ...trackNames.slice(0, 4)].map((s, k) => `<option value="${k}" ${k === (st.trackView || 0) ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div>
- <p class="lead">${h(l.goal)}</p>
- <div class="newIndex">${l.units
-   .map((x, j) => {
-     const i = unit * 8 + j,
-       t = st.trackView ? st.trackView - 1 : 0;
-     const partial = !!st.trackView,
-       name = partial ? books()[t][i].title : x.title;
-     return `<article class="moduleIndex"><div class="idNumber">${num(i)}</div><div class="indexInfo">
- <div class="indexLine"><h3><a href="#${partial ? at(i, t) : readAt(i)}">${h(name)} ${ico('right', 19)}</a></h3><small>${partial ? solved(i, t) + ' / ' + books()[t][i].items.length : totalSolved(i) + ' / ' + totalIn(i)}</small></div>
- ${
-   partial
-     ? `<div class="inlineTopics">${books()
-         [t][i].items.map((v, n) => `<a href="#${at(i, t)}/${n}">${h(v[0])}</a>`)
-         .join('')}</div>`
-     : `<a href="#${readAt(i)}" class="sceneIndex">${ico('book', 16)}<span lang="en">${h(scenes[i].title)}</span><small>${h(scenes[i].genre)}</small></a><div class="indexChapters">${books()
-         .map((b, q) => `<a href="#${at(i, q)}"><span>${trackNames[q]}</span>${h(b[i].title)}</a>`)
-         .join(
-           '',
-         )}</div><div class="actionLinks"><a href="#${at(i, 4)}">Речь и чтение →</a><a href="#edit/${i}">Найти ошибку →</a><a href="#${modulePath(i)}">Подробнее о темах →</a></div>`
- }</div></article>`;
-   })
-   .join(
-     '',
-   )}</div>${unit < 4 ? go('plan/' + (unit + 1), 'Следующая ступень · ' + levels[unit + 1]) : go('review', 'Повторение', true)}`;
-}
-function resources() {
-  return (
-    title(
-      'English Studies',
-      'Материалы',
-      'Книги, семинары и разговоры можно открывать прямо в уроках. Здесь они собраны для самостоятельного выбора.',
-    ) +
-    `<div class="readingGrid"><div class="extension">
- ${linkedText(activeModule())}
- ${entry('library', '20 произведений и выступлений', 'Книги и лекции', 'shelf')}
- ${entry('seminars', '10 разборов источников', 'Семинары', 'seminar')}
- ${entry('cases', '15 ситуаций с продолжением', 'Разговоры', 'chat')}
- ${entry('language', '8 наблюдений о контексте', 'Язык и смысл', 'quote')}
- ${entry('basics', '8 подробных уроков с аудированием', 'Основы B1', 'pages')}
- ${entry('prompts/' + activeModule(), '23 шаблона и экспорт в Markdown', 'Препромпты', 'prompt')}
- ${entry('about', 'Методика и источники', 'Как заниматься', 'flag')}
- </div><aside class="outline">${backToBook()}<img width="220" height="170" src="desk.svg" alt=""></aside></div>`
-  );
-}
-function fundamentals() {
-  return (
-    title(
-      'B1',
-      'Основы',
-      'Дополнительные объяснения, тексты и аудирование. После каждого занятия можно сразу вернуться к соответствующему уроку учебника.',
-    ) + lessons.map((a, i) => entry('lesson/' + i + '/0', 'Урок ' + num(i), a.title, 'book')).join('')
-  );
-}
-function recommend() {
-  const a = s('test', []);
-  if (a.length !== 16) return '';
-  const list = areas
-    .map((x, i) => [i, [i, i + 8].filter((n) => a[n] !== tests[n].correct).length])
-    .filter(([i, n]) => n)
-    .sort((a, b) => b[1] - a[1]);
-  return list.length
-    ? `<div class="recommend"><h2>По вашей диагностике</h2>${list.map(([i, n]) => entry(at(i), 'Вернуться к правилу · ' + n + ' из 2 требуют внимания', grammar[i].title, 'book')).join('')}</div>`
-    : '';
-}
 function bookNotes(add) {
   textNotes(add);
+  addTopicNotes(add);
   books().forEach((b, t) =>
     b.forEach((v, i) => {
       for (const suff of ['', 'b'])
@@ -428,11 +348,12 @@ function archivedNotes() {
   return disclosure(
     'Записи из прежней версии · ' + keys.length,
     keys
-      .map((k) => note(k.slice(2), (k[2] === 'F' ? 'Урок ' : 'Ступень ') + num(Number(k.slice(3)))))
+      .map((k) => note(k.slice(2), (k[2] === 'F' ? 'Материал ' : 'Запись ') + num(Number(k.slice(3)))))
       .join(''),
   );
 }
 function validTrainingState(k, v) {
+  if (k === 'topicSpot') return isTopic(v);
   if (readState(k, v)) return true;
   if (/^extra[0-7]$/.test(k)) return Number.isInteger(v) && v >= 0 && v < 9;
   if (/^edited([0-9]|[1-3][0-9])$/.test(k)) return [0, 1, 2].includes(v);
@@ -462,16 +383,11 @@ function validTrainingState(k, v) {
 function bookSearch(add) {
   searchScenes(add);
   editing.forEach(([name, task, phrases], i) =>
-    add(name, 'Редактура · Урок ' + num(i), 'edit/' + i, task + ' ' + phrases.join(' ')),
+    add(name, 'Редактура · Текст ' + num(i), 'edit/' + i, task + ' ' + phrases.join(' ')),
   );
   books().forEach((b, t) =>
     b.forEach((a, i) => {
-      add(
-        a.title,
-        trackNames[t] + ' · ' + levels[stageOf(i)] + ' · Урок ' + num(i),
-        at(i, t),
-        a.theory + ' ' + a.contrast,
-      );
+      add(a.title, trackNames[t] + ' · ' + 'Текст ' + num(i), at(i, t), a.theory + ' ' + a.contrast);
       a.items.forEach(([topic, q, key, why], n) =>
         add(topic, trackNames[t] + ' · ' + a.title, at(i, t) + '/' + n, q + ' ' + why + ' ' + key),
       );
