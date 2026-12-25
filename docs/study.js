@@ -167,6 +167,7 @@ function sound(v, t = '', speed = 1) {
   return `<button type="button" class="${t ? 'btn light' : 'icon'}" aria-label="${t || 'Прослушать пример'}" data-speech="${h(v)}" onclick="speak(this,${speed})">${ico('sound', 18)}${t}</button>`;
 }
 function stopSpeech() {
+  endReadAudio();
   voice = null;
   window.speechSynthesis?.cancel();
   document.querySelectorAll('.playing').forEach((e) => e.classList.remove('playing'));
@@ -548,6 +549,12 @@ function exportPrompts() {
             '\n\n' +
             v.goal +
             '\n\n' +
+            scenes[i].title +
+            '\n\n' +
+            passage(i) +
+            '\n\n' +
+            scenes[i].turn.slice(0, 2).join('\n') +
+            '\n\n' +
             paths[i].problem +
             '\n\n' +
             v.topics
@@ -638,7 +645,7 @@ function notes() {
       'Тетрадь',
       'Черновики, результаты и отметки хранятся в этом браузере. Чтобы перенести их на другое устройство или сохранить перед очисткой истории, скачайте резервную копию.',
     ) +
-    `<div class="panel"><strong>Практика · ${allUnits.reduce((n, _, i) => n + totalSolved(i), 0)} / 2 000 &nbsp; · &nbsp; Карта тем · ${Object.keys(st).filter((k) => k.startsWith('micro') && st[k]).length} / 800 &nbsp; · &nbsp; Основы B1 · ${completed} / 8</strong>
+    `<div class="panel"><strong>Понимание · ${scenes.reduce((n, _, i) => n + readCount(i), 0)} / 120 &nbsp; · &nbsp; Практика · ${allUnits.reduce((n, _, i) => n + totalSolved(i), 0)} / 2 000 &nbsp; · &nbsp; Карта тем · ${Object.keys(st).filter((k) => k.startsWith('micro') && st[k]).length} / 800 &nbsp; · &nbsp; Основы B1 · ${completed} / 8</strong>
 <div class="actions"><button class="btn" onclick="download('English_Studies_progress.json',JSON.stringify({format:key,progress:st},null,2),'application/json')">${ico('down')} Резервная копия</button><button class="btn light" onclick="exportNotes()">Скачать тексты</button></div>
 ${disclosure('Восстановить из копии', '<p>Выберите ранее сохранённый JSON. Перед заменой текущих записей появится запрос подтверждения.</p><input type="file" accept=".json" aria-label="Копия прогресса" onchange="restore(this)">')}</div>
 ${archivedNotes()}${note('free', 'Свободная запись', 'Новые выражения, вопросы к преподавателю…')}<div class="bar"><h2>Сохранённые ответы</h2></div>${
@@ -801,6 +808,6 @@ function placement() {
 <h2>Ответьте по-английски</h2><p>Напишите в библиотеку 45–70 слов. Объясните, почему нужны изменения, запросите подходящее помещение и уточните время окончания. Затем за 30 секунд расскажите другу, что уже известно и чего вы пока не можете обещать.</p>
 ${note('baseline', 'Письмо и тезисы для разговора')}${recorder()}<div class="bar"><h3>Сравните после попытки</h3></div>${disclosure('Факты и возможный ответ', `<p>В четверг начало перенесли с 18:00 на 18:30. Комната наверху, лифт не работает. Комнату без лестницы нужно запросить до полудня завтра. Окончание встречи неизвестно.</p><div class="en" lang="en">Hi Kate, thanks for letting me know. One of our members is using crutches and can’t manage the stairs. Could you book the room next door for us and confirm that it has step-free access? He needs to leave at seven. What time will the meeting end?</div><p class="en" lang="en">We’re starting at half past six. I’m checking whether we can use a room without stairs. I’ll let you know as soon as I hear back.</p>`)}
 ${['Чтение. Учтены и лестница, и время ухода друга.', 'Слух. Начало встречи и срок звонка записаны точно.', 'Письмо. Библиотека понимает, что нужно подтвердить.', 'Речь. Получилось объяснить ситуацию без чтения с листа.', 'Точность. Новое помещение не названо уже согласованным.'].map((t, i) => tick('base' + i, t)).join('')}
-<div class="actions">${go(at(0), 'Первое занятие')}${go('test', 'Грамматика', true)}</div></div>`
+<div class="actions">${go(readAt(0), 'Первое занятие')}${go('test', 'Грамматика', true)}</div></div>`
   );
 }

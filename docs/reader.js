@@ -1,22 +1,30 @@
 'use strict';
 const lexis = [...lexis1, ...lexis2, ...lexis3];
 // A single module index links each chapter, its reading and its exercises.
-const trackNames = ['Грамматика', 'Правописание', 'Лексика', 'Академическое письмо', 'Речь и чтение'];
-const compactNames = ['Грамматика', 'Правописание', 'Лексика', 'Письмо', 'Речь'];
+const trackNames = [
+  'Грамматика',
+  'Правописание',
+  'Лексика',
+  'Академическое письмо',
+  'Речь и чтение',
+  'Текст и разбор',
+];
+const compactNames = ['Грамматика', 'Правописание', 'Лексика', 'Письмо', 'Речь', 'Текст'];
 const books = () => [grammar, spelling, lexis, academic];
-const at = (i, t = 0) => 'learn/' + i + '/' + t;
+const at = (i, t = 0) => (t === 5 ? lastReading(i) : 'learn/' + i + '/' + t);
 const idFor = (i, t, j) => 'item' + i + '-' + t + '-' + j;
 const itemAt = (i, t, j) => books()[t][i].items[j];
 const solved = (i, t) => books()[t][i].items.filter((_, j) => st[idFor(i, t, j)]?.ok).length;
 const totalSolved = (i) => books().reduce((n, b, t) => n + solved(i, t), 0);
 const totalIn = (i) => books().reduce((n, b) => n + b[i].items.length, 0);
 const isSaved = (k) => !!s('n:' + k, '').trim();
-const storedReader = () => s('reader', 'learn/0/0');
+const storedReader = () => s('reader', 'read/0/0');
 const remembered = () => storedReader().split('/').map(Number).slice(1);
 const smallNum = (a, m) => (Number.isInteger(+a) && +a >= 0 && +a < m ? +a : 0);
-const unitTrack = (i) => s('focus' + i, 0);
+const unitTrack = (i) => s('focus' + i, 5);
 function activeModule() {
   if (
+    section === 'read' ||
     section === 'edit' ||
     section === 'learn' ||
     section === 'study' ||
@@ -43,7 +51,7 @@ function sidebar() {
   const max = step.units.reduce((n, _, j) => n + totalIn(l * 8 + j), 0);
   const left = side.scrollTop;
   side.innerHTML = `<a class="brand" href="#${storedReader()}">${ico('book', 31)}<span>English Studies</span></a><button class="icon" id="close" onclick="menu(false)" aria-label="Закрыть меню">${ico('close')}</button>
- <nav aria-label="Обучение">${link(storedReader(), 'book', 'Мой урок', ['learn', 'edit', 'study', 'lesson'].includes(section))}${link('plan/' + l, 'grid', 'Программа', section === 'plan')}${link('review', 'repeat', 'Повторение', section === 'review' || section === 'retry', wrongIds().length + memoryDue().length + editErrors().length)}${link('notes', 'note', 'Тетрадь', section === 'notes')}</nav>
+ <nav aria-label="Обучение">${link(storedReader(), 'book', 'Мой урок', ['read', 'learn', 'edit', 'study', 'lesson'].includes(section))}${link('plan/' + l, 'grid', 'Программа', section === 'plan')}${link('review', 'repeat', 'Повторение', section === 'review' || section === 'retry', wrongIds().length + readErrors().length + memoryDue().length + editErrors().length)}${link('notes', 'note', 'Тетрадь', section === 'notes')}</nav>
  <div class="tocBand"><label><span class="group">Ступень</span><select aria-label="Выбрать ступень" onchange="location.hash='plan/'+this.value">${levels.map((a, k) => `<option value="${k}" ${k === l ? 'selected' : ''}>${a} · ${['Основа', 'Связная речь', 'Аргументация', 'Точность', 'Авторский стиль'][k]} </option>`).join('')}</select></label>
  <nav class="chapterNav" aria-label="Модули ступени">${step.units
    .map((x, j) => {
@@ -56,7 +64,7 @@ function sidebar() {
   side.scrollTop = left;
 }
 function readerRoute(r, i, j, k) {
-  if (!r) [r, i, j] = storedReader().split('/');
+  if (!r) [r, i, j, k] = (st.edition4 ? storedReader() : readAt(remembered()[0])).split('/');
   if (r === 'study') {
     r = 'learn';
     j = j === '1' ? '0' : '4';
@@ -66,6 +74,7 @@ function readerRoute(r, i, j, k) {
   unit = smallNum(
     i,
     {
+      read: 40,
       edit: 40,
       learn: 40,
       study: 40,
@@ -81,6 +90,7 @@ function readerRoute(r, i, j, k) {
   page = smallNum(
     j,
     {
+      read: 7,
       learn: 5,
       study: 3,
       language: readingsOfLanguage.length,
@@ -92,6 +102,14 @@ function readerRoute(r, i, j, k) {
     }[section] || 100,
   );
   subId = j === undefined ? null : page;
+  if (section === 'read') {
+    lineNow = smallNum(k, scenes[unit].lines.length);
+    const link = readAt(unit, page, page === 3 ? lineNow : undefined);
+    save('reader', link);
+    save('textPage' + unit, link);
+    save('focus' + unit, 5);
+    save('edition4', true);
+  }
   if (section === 'learn') {
     save('reader', at(unit, page));
     save('focus' + unit, page);
@@ -112,15 +130,20 @@ function readerRoute(r, i, j, k) {
 function backToBook() {
   const back = storedReader(),
     [i, t] = remembered();
-  return `<a href="#${back}" class="returnLink">← К уроку ${num(i)} · ${trackNames[t]}</a>`;
+  return `<a href="#${back}" class="returnLink">← К уроку ${num(i)} · ${back.startsWith('read/') ? trackNames[5] : trackNames[t]}</a>`;
 }
 function learningTabs(i, t) {
-  return `<nav class="subjectTabs" aria-label="Части урока">${trackNames.map((x, j) => `<a aria-label="${x}" title="${x}" class="${j === t ? 'on' : ''}" href="#${at(i, j)}" ${j === t ? 'aria-current="page"' : ''}><span>${x}</span><b>${compactNames[j]}</b></a>`).join('')}</nav>`;
+  return `<nav class="subjectTabs" aria-label="Части урока">${[5, 0, 1, 2, 3, 4]
+    .map((j) => {
+      const x = trackNames[j];
+      return `<a aria-label="${x}" title="${x}" class="${j === t ? 'on' : ''}" href="#${at(i, j)}" ${j === t ? 'aria-current="page"' : ''}><span>${x}</span><b>${compactNames[j]}</b></a>`;
+    })
+    .join('')}</nav>`;
 }
 function navigationEnd(i, t) {
-  const [nextId, nextT] = t === 4 ? [i + 1, 0] : [i, t + 1];
-  const back = t ? at(i, t - 1) : i ? at(i - 1, 4) : 'plan/0';
-  return `<div class="turns"><a class="flat" href="#${back}">← ${t ? trackNames[t - 1] : i ? 'Предыдущий урок' : 'Программа'}</a>${i === 39 && t === 4 ? go('plan/4', 'К программе') : go(at(nextId, nextT), t === 4 ? 'Урок ' + num(nextId) : trackNames[nextT])}</div>`;
+  const [nextId, nextT] = t === 4 ? [i + 1, 5] : [i, t + 1];
+  const back = t ? at(i, t - 1) : readAt(i);
+  return `<div class="turns"><a class="flat" href="#${back}">← ${t ? trackNames[t - 1] : 'К тексту'}</a>${i === 39 && t === 4 ? go('plan/4', 'К программе') : go(at(nextId, nextT), t === 4 ? 'Урок ' + num(nextId) : trackNames[nextT])}</div>`;
 }
 // Each reference is chosen for what it lets the learner do in this lesson.
 const connections = [
@@ -276,11 +299,13 @@ function reader() {
     `<div class="readingGrid"><article class="chapterText">
  <h1>${h(a.title)}</h1>
  <div class="quickActions"><button type="button" onclick="jumpToPractice()" class="jump">К практике <span>↓</span></button><a class="quickSub findError" href="#edit/${i}">Найти ошибку</a><button type="button" class="quickSub" onclick="readerList()">${ico('grid', 15)} Все темы</button></div>
+ ${t === 0 ? syntaxLink(i, 'ruleStructure') : ''}
  <div class="exposition">${a.theory
    .split('\n')
    .map((s) => '<p>' + bilingual(s) + '</p>')
    .join('')}</div>
  <div class="contrast"><span class="overline">Сравните</span><p>${bilingual(a.contrast)}</p></div>
+ ${t === 0 ? fromReading(i, t) : ''}
  ${i < 8 && t === 0 ? disclosure('Подробнее с переводом и озвучкой', lessons[i].theory.map((x) => `<h3>${h(x.title)}</h3><p>${bilingual(x.body)}</p>${x.examples.map(pair).join('')}`).join('')) : ''}
  <section id="practice"  tabindex="-1" aria-label="Практика по теме">${exercise()}</section>
  <div class="belowPractice"><button class="flat" onclick="window.scrollTo(0,0)">↑ К правилу</button><button type="button" class="flat" onclick="coachBook(${i},${t},placeIn(${i},${t}))">${ico('prompt', 16)} Разобрать в чате</button></div>
@@ -321,7 +346,7 @@ function conversation(i) {
 function courseIndex() {
   const l = course[unit];
 
-  return `<div class="syllabusHead"><div><div class="overline">English Studies · B1–C2</div><h1>Программа</h1><p class="lead">Каждый урок объединяет четыре темы и разговор. Можно идти по порядку или выбрать один предмет.</p></div><img src="college.svg" width="270" height="120" alt=""></div>
+  return `<div class="syllabusHead"><div><div class="overline">English Studies · B1–C2</div><h1>Программа</h1><p class="lead">В каждом уроке есть текст для чтения и аудирования, разбор, четыре языковые темы и разговор. Можно начать с любого места.</p></div><img src="college.svg" width="270" height="120" alt=""></div>
  <nav class="tabs levelTabs" aria-label="Ступень">${levels.map((a, i) => `<a href="#plan/${i}" class="${i === unit ? 'on' : ''}">${a}</a>`).join('')}</nav>
  <div class="programTop"><h2>${h(l.title)}</h2><label><select aria-label="Показать темы по предмету" onchange="save('trackView',Number(this.value));route()">${['Все предметы', ...trackNames.slice(0, 4)].map((s, k) => `<option value="${k}" ${k === (st.trackView || 0) ? 'selected' : ''}>${s}</option>`).join('')}</select></label></div>
  <p class="lead">${h(l.goal)}</p>
@@ -332,13 +357,13 @@ function courseIndex() {
      const partial = !!st.trackView,
        name = partial ? books()[t][i].title : x.title;
      return `<article class="moduleIndex"><div class="idNumber">${num(i)}</div><div class="indexInfo">
- <div class="indexLine"><h3><a href="#${at(i, partial ? t : unitTrack(i))}">${h(name)} ${ico('right', 19)}</a></h3><small>${partial ? solved(i, t) + ' / ' + books()[t][i].items.length : totalSolved(i) + ' / ' + totalIn(i)}</small></div>
+ <div class="indexLine"><h3><a href="#${partial ? at(i, t) : readAt(i)}">${h(name)} ${ico('right', 19)}</a></h3><small>${partial ? solved(i, t) + ' / ' + books()[t][i].items.length : totalSolved(i) + ' / ' + totalIn(i)}</small></div>
  ${
    partial
      ? `<div class="inlineTopics">${books()
          [t][i].items.map((v, n) => `<a href="#${at(i, t)}/${n}">${h(v[0])}</a>`)
          .join('')}</div>`
-     : `<div class="indexChapters">${books()
+     : `<a href="#${readAt(i)}" class="sceneIndex">${ico('book', 16)}<span lang="en">${h(scenes[i].title)}</span><small>${h(scenes[i].genre)}</small></a><div class="indexChapters">${books()
          .map((b, q) => `<a href="#${at(i, q)}"><span>${trackNames[q]}</span>${h(b[i].title)}</a>`)
          .join(
            '',
@@ -389,6 +414,7 @@ function recommend() {
     : '';
 }
 function bookNotes(add) {
+  textNotes(add);
   books().forEach((b, t) =>
     b.forEach((v, i) => {
       for (const suff of ['', 'b'])
@@ -407,12 +433,14 @@ function archivedNotes() {
   );
 }
 function validTrainingState(k, v) {
+  if (readState(k, v)) return true;
   if (/^extra[0-7]$/.test(k)) return Number.isInteger(v) && v >= 0 && v < 9;
   if (/^edited([0-9]|[1-3][0-9])$/.test(k)) return [0, 1, 2].includes(v);
   if (/^fix([0-9]|[1-3][0-9])$/.test(k)) return typeof v === 'boolean';
   if (k === 'reader') return typeof v === 'string' && /^learn\/([0-9]|[1-3][0-9])\/[0-4]$/.test(v);
   if (k === 'listenMode' || k === 'typeMode' || /^cycle\d+$/.test(k)) return typeof v === 'boolean';
-  if (k === 'trackView' || /^focus\d+$/.test(k)) return Number.isInteger(v) && v >= 0 && v < 5;
+  if (/^focus\d+$/.test(k)) return Number.isInteger(v) && v >= 0 && v <= 5;
+  if (k === 'trackView') return Number.isInteger(v) && v >= 0 && v < 5;
   if (/^pos([0-9]|[1-3][0-9])-[0-3]$/.test(k))
     return Number.isInteger(v) && v >= 0 && v < (k.endsWith('-2') ? 14 : 12);
   if (/^item([0-9]|[1-3][0-9])-[0-3]-(\d|1[0-3])$/.test(k)) {
@@ -432,6 +460,7 @@ function validTrainingState(k, v) {
   return false;
 }
 function bookSearch(add) {
+  searchScenes(add);
   editing.forEach(([name, task, phrases], i) =>
     add(name, 'Редактура · Урок ' + num(i), 'edit/' + i, task + ' ' + phrases.join(' ')),
   );

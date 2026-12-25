@@ -3,6 +3,7 @@
 const stageOf = (i) => Math.floor(i / 8),
   modulePath = (i) => 'plan/' + stageOf(i) + '/' + (i % 8);
 const nav = [
+  ['read', 'book', 'Текст и разбор'],
   ['learn', 'book', 'Мой урок'],
   ['resources', 'shelf', 'Материалы'],
   ['basics', 'pages', 'Основы B1'],
@@ -35,8 +36,9 @@ function route() {
   const here = nav.find((x) => x[0] === section)[2];
   const current = activeModule();
   $('#crumb').innerHTML =
-    `<a href="#${storedReader()}" class="mobileLogo">English Studies</a><a href="#plan/${stageOf(current)}" class="trail">Программа</a><span class="trail">/</span><b>${section === 'learn' ? levels[stageOf(unit)] + ' · ' + course[stageOf(unit)].title : here}</b>`;
+    `<a href="#${storedReader()}" class="mobileLogo">English Studies</a><a href="#plan/${stageOf(current)}" class="trail">Программа</a><span class="trail">/</span><b>${['read', 'learn'].includes(section) ? levels[stageOf(unit)] + ' · ' + course[stageOf(unit)].title : here}</b>`;
   const views = {
+    read: sceneView,
     learn: reader,
     edit: editView,
     retry: retryView,
@@ -80,6 +82,7 @@ function route() {
     }
   }
   if (section === 'learn' && page !== 4 && /^\d+$/.test(k || '')) jumpToPractice();
+  if (section === 'read' && stackedRead() && page > 0) scrollToReadTask();
   const target = location.hash.split('/').find((v) => /^note-[A-Za-z0-9-]+$/.test(v));
   if (target) {
     const field = document.querySelector('[data-note="' + target.slice(5) + '"]');
@@ -136,7 +139,7 @@ function plan() {
   return (
     `<a class="flat" href="#plan/${unit}">← Программа ${l.level}</a>` +
     title(l.level + ' · Модуль ' + num(id), h(u.title), h(u.goal)) +
-    `<div class="focus"><div class="panel"><div class="eyebrow">Ситуация</div><p>${h(p.problem)}</p><h3>${h(p.result)}</h3>${disclosure('Проверьте, что уже знакомо', list(p.prerequisites))}<div class="actions">${go(at(id), 'Открыть урок')}${id < 8 ? go('lesson/' + id + '/0', 'Основы B1', true) : ''}</div></div>
+    `<div class="focus"><div class="panel"><div class="eyebrow">Ситуация</div><p>${h(p.problem)}</p><h3>${h(p.result)}</h3>${disclosure('Проверьте, что уже знакомо', list(p.prerequisites))}<div class="actions">${go(readAt(id), 'Открыть урок')}${id < 8 ? go('lesson/' + id + '/0', 'Основы B1', true) : ''}</div></div>
  <div class="bar"><h2>Пять тем · 20 шагов</h2></div>
  <p class="small">Это план углублённой работы. Разберите пример, попробуйте выполнить каждый шаг и отметьте то, что получается самостоятельно. По кнопке рядом с шагом можно собрать подробное занятие для чата.</p>
  ${u.topics
@@ -318,7 +321,7 @@ function reviewPage() {
       'Повторение',
       'Сначала вернитесь к пропускам и ошибкам. Слова и ситуации повторяйте с перерывами.',
     ) +
-    `<div class="focus">${retryBlock()}${editQueue()}${memoryPanel()}${pastAttempts()}<div class="bar"><h2>Слова из занятий</h2></div>
+    `<div class="focus">${readReview()}${retryBlock()}${editQueue()}${memoryPanel()}${pastAttempts()}<div class="bar"><h2>Слова из занятий</h2></div>
  <div class="panel"><div class="eyebrow">Доступно сейчас · ${active.length}</div>${x ? `<div class="word">${h(x.b)}</div><button class="btn" id="reveal" onclick="this.hidden=true;$('#flip').hidden=false">Показать ответ</button><div id="flip" hidden><div class="pair">${sound(x.a)}<div class="en" lang="en">${h(x.a)}</div></div><a class="flat" href="#${x.seminar === undefined ? 'lesson/' + x.i + '/1' : 'seminars/0/' + x.seminar}">Вернуться к тексту →</a><div class="actions"><button class="btn light" onclick="rate('${x.k}',false)">Ещё раз</button><button class="btn" onclick="rate('${x.k}',true)">Получилось</button></div></div>` : `<h3>На сегодня всё</h3>${later.length ? 'Следующее повторение — ' + formatReview(Math.min(...later.map((v) => st[v.k].at))) : ''}`}</div>
  <p class="small">Новые слова появляются после чтения урока или семинара. Интервалы после удачных попыток — 1, 3, 7, 14 и 30 дней. Сложные выражения вернутся через 10 минут.</p>
  ${disclosure('Словарь всех занятий', lessons.map((l, i) => '<h3 style="margin-top:24px">' + num(i) + ' · ' + h(l.title) + '</h3><div class="example">' + l.glossary.map(pair).join('') + '</div>').join('') + seminars.map((v, i) => '<h3 style="margin-top:24px">Семинар ' + num(i) + ' · ' + h(v.title) + '</h3><div class="example">' + v.phrases.map(pair).join('') + '</div>').join(''))}
@@ -327,6 +330,25 @@ function reviewPage() {
   );
 }
 const references = [
+  [
+    'Понимание и письмо',
+    'Cambridge · Empower B1, Unit 1',
+    'https://assets.cambridge.org/97811089/61462/excerpt/9781108961462_excerpt.pdf',
+    'В занятии 1D письмо сначала читают для понимания ситуации, затем проверяют детали и готовят собственный ответ. Вернитесь к тексту, прежде чем писать.',
+  ],
+  [
+    'Академическое чтение',
+    'Cambridge · Unlock 3, Unit 1',
+    'https://assets.cambridge.org/97810097/97528/excerpt/9781009797528_excerpt.pdf',
+    'Посмотрите задания после первого эссе в открытом фрагменте. Выделите основную мысль каждого абзаца, проверьте выводы и найдите иные выражения того же смысла.',
+  ],
+  [
+    'Грамматика в ситуации',
+    'Raymond Murphy · English Grammar in Use, Unit 1',
+    'https://assets.cambridge.org/97811085/86627/excerpt/9781108586627_excerpt.pdf',
+    'Сначала разберитесь, что происходит в сцене. Затем сравните две близкие формы и решите, какое прочтение допускает каждая.',
+  ],
+
   [
     'Письмо и орфография',
     'Council of Europe · CEFR Companion Volume',
@@ -425,9 +447,13 @@ function guide() {
       'Как заниматься',
       'Учебник можно проходить по порядку или открыть ровно тот вопрос, который возник в работе.',
     ) +
-    `<div class="focus"><section><h2>Начните с одного правила</h2><p>Если сомневаетесь, с чего начать, пройдите короткую диагностику. В её результатах есть ссылки на конкретные темы. Если уже знаете, что вызывает вопросы, откройте программу и выберите нужный предмет.</p>
- <div class="actions">${go('learn/0/0', 'Первый урок')}${go('test', 'Диагностика', true)}</div></section>
+    `<div class="focus"><section><h2>Начните с текста</h2><p>Если сомневаетесь, с чего начать, пройдите короткую диагностику. В её результатах есть ссылки на конкретные темы. Если уже знаете, что вызывает вопросы, откройте программу и выберите нужный предмет.</p>
+ <div class="actions">${go('read/0/0', 'Первый урок')}${go('test', 'Диагностика', true)}</div></section>
  <section><h2>Как устроен урок</h2>
+<p>Если хотите начать на слух, скройте текст. В диалогах нажмите «По ролям», выберите собеседника и произнесите свою реплику до сверки. Для монологов и статей есть «Пересказ на слух». Слушайте по абзацу, чтобы удержать мысль и основания для неё. Скорость речи можно изменить. Доступные голоса зависят от устройства.</p>
+<p>Прочитайте или послушайте текст целиком. Сформулируйте общую мысль, потом проверьте детали и вывод, который собеседник оставил за кадром. Нажмите на реплику, чтобы получить её перевод и разбор. Можно сохранить выражение для повторения. Знакомые английские слова часто складываются в неожиданный смысл.</p>
+<p>В «Сравнить» меняется формулировка. Сначала решите, как это повлияет на смысл. В «Ответить» появляется новая реплика или другой источник. Отреагируйте устно или письменно, сравните с образцом и вернитесь к языку, которого не хватило. На телефоне переключайтесь между частями через «Этапы».</p>
+<p>Подход опирается на открытые фрагменты Cambridge University Press &amp; Assessment. Тексты и упражнения написаны специально для English Studies. Ссылки на образцы учебников есть в разделе методики ниже.</p>
  <p>Прочитайте правило и пару примеров. Попробуйте несколько заданий. Нажмите на нужный ответ или введите пропущенную часть самостоятельно. В правописании важен регистр. В лексике можно включить «На слух» и восстановить выражение по записи синтезатора речи. По ссылке «Найти ошибку» в каждом уроке доступен небольшой текст. Нажмите на предложение, которое требует правки. Кнопка «Отложить» переносит пример в повторение. Если ответ отличается от ключа, это повод сравнить варианты. Все возможные формулировки английского языка в ключ не входят.</p>
  <p>Переключайтесь между грамматикой, правописанием, лексикой и академическим письмом. В разделе «Речь и чтение» попробуйте выразить мысль самостоятельно. Дальше можно открыть связанный текст. Все переходы свободны, черновики сохраняются по мере ввода. Проверка открытых текстов и разговорной речи остаётся за вами или преподавателем.</p></section>
  <section><h2>Что даёт второй язык</h2><p>Попробуйте объяснить одну идею по-русски и по-английски. Где пришлось назвать действующее лицо, точнее указать время или отделить просьбу от требования? Сравнивайте версии по тому, что в них узнаёт адресат. Можно начать со знакомого языка, чтобы сохранить сложность мысли, и постепенно сокращать эту опору.</p><div class="actions">${go('language', 'Язык и смысл', true)}${ext('https://www.coe.int/en/web/common-european-framework-reference-languages/plurilingualism-and-pluriculturalism', 'Council of Europe · Plurilingualism')}</div></section>

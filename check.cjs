@@ -243,3 +243,74 @@ console.log(
     reading.length +
     ' reading/listening guides.',
 );
+
+// Keep quotations, prompts and learner progress aligned with the actual passages.
+const { scenes, structures, sourceOfSyntax, readAt, analysedSentence } = vm.runInContext(
+  '({scenes,structures,sourceOfSyntax,readAt,analysedSentence})',
+  ctx,
+);
+let fragments = 0,
+  pieces = 0;
+unique(
+  scenes.map((x) => x.title),
+  40,
+);
+unique(
+  scenes.flatMap((x) => x.questions.map((q) => q[0])),
+  120,
+);
+assert.equal(structures.length, 40);
+each(scenes, 40, (v, i) => {
+  fields(v, 'title genre brief');
+  assert(v.lines.length >= 4 && v.lines.length <= 9);
+  v.lines.forEach((l, n) => {
+    assert([4, 5].includes(l.length));
+    strings(l, l.length);
+    assert(l[0].includes(l[2]), 'Missing quote ' + i + '-' + n);
+    assert(validTrainingState('reader', readAt(i, 3, n)));
+    assert(validTrainingState('savedLine' + i + '-' + n, true));
+    fragments++;
+  });
+  for (let step = 0; step < 7; step++) assert(validTrainingState('textPage' + i, readAt(i, step)));
+  each(v.questions, 3, ([q, choices, correct, evidence], j) => {
+    assert(text(q));
+    each(choices, 3, (choice) => strings(choice, 2));
+    unique(
+      choices.map((c) => c[0]),
+      3,
+    );
+    assert(
+      Number.isInteger(correct) && choices[correct] && Number.isInteger(evidence) && v.lines[evidence],
+    );
+    assert(validTrainingState('readPick' + i + '-' + j, correct));
+  });
+  strings(v.contrast, 3);
+  assert(
+    v.lines.some((l) => l[0].includes(v.contrast[0])),
+    'Quote in contrast ' + i,
+  );
+  strings(v.turn, 4);
+  const [q, bits, task, answer, noteText] = structures[i];
+  strings([q, task, answer, noteText], 4);
+  assert(bits.length >= 3 && bits.length <= 6);
+  bits.forEach((bit) => strings(bit, 3));
+  assert(
+    sourceOfSyntax(i) >= 0 && v.lines[sourceOfSyntax(i)][0].includes(analysedSentence(i)),
+    'Syntax example ' + i,
+  );
+  pieces += bits.length;
+});
+assert(!validTrainingState('reader', 'read/0/7'));
+assert(!validTrainingState('textPage1', 'read/2/0'));
+assert(!validTrainingState('savedLine0-8', true));
+console.log(
+  'OK · 40 original passages, ' +
+    fragments +
+    ' annotated fragments, 120 comprehension questions, 360 rationales, ' +
+    pieces +
+    ' syntax segments, 40 minimal contrasts, 40 responses.',
+);
+
+const { partsFor, openingPhrases } = vm.runInContext('({partsFor,openingPhrases})', ctx);
+assert.equal(scenes.filter((v, i) => partsFor(i).length > 1).length, 12);
+each(openingPhrases, scenes[0].lines.length, (row) => strings(row, 3));
