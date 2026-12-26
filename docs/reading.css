@@ -300,3 +300,73 @@
 @media print {
  .essay .contrast {display:none!important}
 }
+
+/* Course entry and study goals */
+.course-start {
+  display:grid;grid-template-columns:var(--left-col) minmax(0,1fr);column-gap:var(--gap);
+  padding:clamp(1.35rem,3vw,3rem) var(--gutter);border-block:1px solid #d5d3d0;
+  line-height:1.55;letter-spacing:-.009em;
+}
+.course-start h2:not(.discipline) {font-size:clamp(1.54rem,2.1vw,2.05rem);line-height:1.17;font-weight:700}
+.course-start p {margin:.75rem 0 1.15rem;max-width:65ch}
+.first-step p {max-width:42ch}
+.first-step .begin {padding:.78rem 1.1rem;display:inline-flex;align-items:center;gap:1.25em;background:#1a1816;color:white;font-weight:700}
+.first-step .begin:hover {text-decoration:none;background:#383531}
+.first-step .begin span {font-size:1.24em;line-height:1}
+#last-read {margin-top:1.55rem;max-width:38ch}
+#last-read span {font-size:.865rem;color:#484540;display:block;margin-bottom:.3rem}
+#last-read a,.theory-back a {text-decoration:underline;text-underline-offset:.2em}
+.course-plan {max-width:48rem}
+.course-plan details {border-block-start:1px solid #c8c6c3}
+.course-plan summary {font-weight:700;min-height:44px;padding-block:.85rem}
+.course-plan summary::before,.course-plan summary::after {top:50%;right:.2em}
+.course-plan details+details {border-block-end:1px solid #c8c6c3}
+.course-plan ol {list-style:none;padding:0;margin:.25rem 0 1.5rem}
+.course-plan li strong,.course-plan dt {display:block;font-weight:700}
+.course-plan li+li,.course-plan dt:not(:first-child) {margin-top:.95em}
+.course-plan dd {margin:0}
+.course-plan p.availability {font-size:.91em;line-height:1.5;color:#53504d;margin-bottom:0}
+.section-goal {padding-block:0 .9rem;max-width:61ch;font-size:1.03em;line-height:1.5}
+.section-goal small {display:block;font-size:.81em;margin-bottom:.9em}
+.section-goal p {margin:.28em 0}
+@media (max-width:760px){
+ .course-start {display:block;padding-block:1.2rem 1rem;font-size:1rem}
+ .course-start h2:not(.discipline) {font-size:1.53rem}
+ .course-start .course-plan h2:not(.discipline) {font-size:1.21rem;letter-spacing:-.02em}
+ .course-start .course-plan {margin-top:1.8rem}
+ .course-start p {margin:.55rem 0 1rem}
+ .course-plan summary{font-size:.94rem}
+ #last-read{margin-top:1rem}
+ .section-goal {padding-top:.6rem}
+}
+.reading-context {font-size:.9rem;line-height:1.38;color:#575450;margin:0 0 .76rem;letter-spacing:0}
+.reading-context b {font-weight:700;color:var(--ink)}
+.theory-back {font-size:.95rem;margin-bottom:1.6rem}
+.essay .guide {margin:1.7em 0;padding-left:1em;border-left:4px solid var(--paper);line-height:1.55;break-inside:avoid}
+.essay .guide .cue {display:block;font-size:.88em;font-weight:700;letter-spacing:.002em;margin-bottom:.38em}
+.essay .guide p {margin:0}
+.essay .guide.aim {margin-top:0;padding:0;border:0}
+.essay .guide.note {border-color:var(--ink)}
+.essay .guide.remember .cue {width:fit-content;background:var(--paper);padding:.03em .32em}
+.essay .guide.reference {border-left:1px solid #aaa49d;font-size:.94em;color:#484540}
+.essay .guide.use {border:0;padding:0}
+.essay .guide.use .cue {text-decoration:underline;text-decoration-color:#8e8882;text-underline-offset:.23em}
+.essay .guide.outcome {padding:1.2em 0 0;border-left:none;border-top:4px solid var(--paper)}
+.essay .passage .focus {margin:-.63em 0 1.5em;padding-bottom:1em;border-bottom:1px solid #ccc9c4;font-size:.96em;line-height:1.52;color:#484440}
+.essay .passage .focus+h4 {margin-top:1.25em}
+.essay .guide p>strong {font-weight:700}
+.essay .passage h4 {scroll-margin-top:var(--offset)}
+@media(max-width:930px){
+ .reading-context {font-size:.85rem}
+ .essay .guide {margin-block:1.45em}
+ .essay .guide.aim {margin-top:0}
+}
+@media print {
+ .course-start .begin,#last-read,.theory-back {display:none!important}
+ .essay .guide {color:var(--ink);border-color:#666}
+ .essay .guide .cue {break-after:avoid}
+}
+
+
+.chapter-list .section-jump.minor {margin-left:1.55rem;font-size:.94em}
+.essay .passage h4:focus {outline:none}

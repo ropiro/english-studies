@@ -7,6 +7,29 @@ const reading=(()=>{
   const title=document.title;
   const preference='english.reading.sidebar.hidden';
   const aliases=JSON.parse(host.dataset.aliases);
+  const bookmark='english.reading.last-section';
+  const position=document.getElementById('last-read');
+  let saved=null;
+  function showBookmark(node){
+    if(!node||!host.contains(node)||!node.matches('.edition,.passage,.passage h4[id]'))return;
+    const chapter=node.closest('.edition');
+    const label=node.matches('h4')?node.textContent:node.querySelector('h2,h3').textContent;
+    const link=position.querySelector('a');
+    link.href='#'+node.id;
+    link.textContent=label+' →';
+    position.querySelector('span').textContent='Продолжить · '+(chapter.dataset.kind==='read'?'Теория':'Разборы');
+    position.hidden=node.id==='read-english';
+  }
+  try{
+    saved=localStorage.getItem(bookmark);
+    if(saved)showBookmark(document.getElementById(saved));
+  }catch{}
+  function remember(node){
+    if(node.id===saved)return;
+    saved=node.id;
+    try{localStorage.setItem(bookmark,saved);}catch{}
+    showBookmark(node);
+  }
   let collapsed=false;
   try {collapsed=localStorage.getItem(preference)==='yes';} catch {}
   function fit(){
@@ -35,12 +58,14 @@ const reading=(()=>{
   compact.addEventListener('change',fit);
   function mark() {
     if (!active || host.hidden) return;
-    const sections=Array.from(active.querySelectorAll('.passage'));
-    const top=compact.matches?165:collapsed?145:112;
+    const sections=Array.from(active.querySelectorAll('.passage,.passage h4[id]'));
+    const top=Math.ceil(parseFloat(getComputedStyle(active).scrollMarginTop))+10;
     const visible=sections.filter(section=>section.getBoundingClientRect().top<=top);
     const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? sections.at(-1) : visible.at(-1);
+    remember(target||active);
     const prev=active.querySelector('[aria-current="location"]');
-    const next=target&&active.querySelector('a[href="#'+target.id+'"]');
+    const current=visible.findLast(el=>el.matches('.passage,[data-major]'));
+    const next=current&&active.querySelector('a[href="#'+current.id+'"]');
     if(prev===next)return;
     prev?.removeAttribute('aria-current');
     next?.setAttribute('aria-current','location');
@@ -133,12 +158,12 @@ const reading=(()=>{
     sheets.hidden=Boolean(active);
     if(!active){document.title=title;return false;}
     active.hidden=false;
-    document.title=active.querySelector('h2').textContent+' · English';
+    document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
     fit();
-    const section=target.closest('.passage');
+    const section=target.closest('.passage h4[id],.passage');
     if(section)section.scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
-    if(focus)(section?.querySelector('h3')||active.querySelector('h2')).focus({preventScroll:true});
+    if(focus)(section?.matches('h4')?section:section?.querySelector('h3')||active.querySelector('h2')).focus({preventScroll:true});
     if(typeof IntersectionObserver!=='undefined'){
       observer=new IntersectionObserver(mark,{rootMargin:'-20% 0px -65% 0px'});
       active.querySelectorAll('.passage').forEach(s=>observer.observe(s));

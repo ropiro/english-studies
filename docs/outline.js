@@ -3,7 +3,7 @@
 const byId = id => document.getElementById(id);
 const back = byId('back');
 if (back) {
-  if (/^#(?:part|chapter|unit|section|read|notes)-[a-z0-9-]+$/.test(location.hash)) back.hash = location.hash;
+  if (/^#(?:part|chapter|unit|section|read|analysis|notes)-[a-z0-9-]+$/.test(location.hash)) back.hash = location.hash;
 } else {
   startOutline();
 }
@@ -91,6 +91,7 @@ function startOutline() {
   }
 
   sheets.addEventListener('click', event => {
+    if(!event.target.closest('.sheet'))return;
     const button = event.target.closest('button');
     if (button) {
       const sheet = button.closest('.sheet');
@@ -129,7 +130,7 @@ function startOutline() {
         id:chapter.id, title:chapter.querySelector('h4').textContent,
         sections:Array.from(chapter.querySelectorAll('.sub'), section => ({
           id:section.id, title:section.querySelector('summary').textContent,
-          topics:Array.from(section.querySelectorAll('li'), li => li.textContent)
+          topics:Array.from(section.querySelectorAll('li'), li => ({name:li.textContent,theory:li.dataset.theory}))
         }))
       }))
     }));
@@ -156,12 +157,12 @@ function startOutline() {
       heading.append(searchLink(link, chapter.title));
       block.append(heading);
       for (const section of chapter.sections) {
-        const topics = section.topics.filter(matches);
+        const topics = section.topics.filter(t=>matches(t.name));
         if (!topics.length && !matches(section.title)) continue;
         const path = (byId('read-'+section.id)?'#read-':'#') + section.id;
         const item = node('div', 'hit');
         item.append(searchLink(path, section.title));
-        for (const t of topics) item.append(searchLink(path, t, 'topic'));
+        for (const t of topics) item.append(searchLink(t.theory?'#'+t.theory:path, t.name, 'topic'));
         block.append(item);
       }
       if (block.childElementCount > 1 || matches(chapter.title)) group.append(block);

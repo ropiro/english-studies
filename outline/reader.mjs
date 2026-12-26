@@ -1,3 +1,4 @@
+import {cues} from './learning.mjs';
 import {alphabet,glyphs,letterTracks,letterComparison} from './alphabet.mjs';
 import fs from 'node:fs';
 import {strict as assert} from 'node:assert';
@@ -7,6 +8,7 @@ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>',
 const prose=s=>escape(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
 export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
+export const analysis=id=>new URL('analyses/'+id+'.md',import.meta.url);
 export const tracks=Object.values(audioSets).flatMap(set=>set.lines.map(row=>row[0]+'.mp3')).concat(letterTracks).sort();
 
 function comparison(id) {
@@ -36,18 +38,43 @@ function table(group){
   });
   return `<table><thead><tr>${head}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
+// Only major topics inside this otherwise very long section need separate menu entries.
+const topics=new Map([
+  ['Определители и их совместимость','determiners'],
+  ['Артикли и отсутствие артикля','articles'],
+  ['Указательные формы и местоимения','pronouns'],
+  ['Предлоги и предложные отношения','prepositions'],
+  ['Сочинение, подчинение и союзы','conjunctions'],
+  ['Вспомогательные и смысловые глаголы','auxiliaries']
+]);
 function render(md,sections,version){
+  const anchors=new Set();
+  function heading(name){
+    const sec=sections[next-1];
+    if(!sec)return `<h4>${prose(name)}</h4>`;
+    let h=0;
+    for(const c of name)h=(Math.imul(h,31)+c.codePointAt(0))>>>0;
+    const topic=sec.key==='read-section-category-f6k76e' && topics.get(name);
+    const id=topic?'read-category-'+topic:sec.key+'-'+h.toString(36);
+    assert(!anchors.has(id),id);
+    anchors.add(id);
+    return `<h4 id="${id}" tabindex="-1"${topic?' data-major="true"':''}>${prose(name)}</h4>`;
+  }
   const lines=md.split(/\r?\n/), out=[];
   let i=0, next=0;
   while(i<lines.length){
     const l=lines[i++].trimEnd();
     if(!l) continue;
-    if(l.startsWith('## ')){
+    const cue=l.match(/^:::(aim|note|reference|remember|use|outcome) (.+)$/);
+    if(cue){
+      const [,kind,meaning]=cue;
+      out.push(`<div class="guide ${kind}"><strong class="cue">${cues[kind]}</strong><p>${prose(meaning)}</p></div>`);
+    }else if(l.startsWith('## ')){
       const sec=sections[next++];
       assert.equal(l.slice(3).trim(),sec?.title,'Missing or unexpected heading '+l);
       if(next>1)out.push('</section>');
-      out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>`);
-    }else if(l.startsWith('### '))out.push(`<h4>${prose(l.slice(4))}</h4>`);
+      out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>${sec.focus?`<p class="focus">${prose(sec.focus)}</p>`:''}`);
+    }else if(l.startsWith('### '))out.push(heading(l.slice(4)));
     else if(l===':::alphabet')out.push(alphabet(version));
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
     else if(l===':::glyphs')out.push(glyphs());
@@ -70,36 +97,99 @@ function render(md,sections,version){
   return out.join('\n')+'</section>';
 }
 
+// An analysis can be entered from the last theory chapter in its sequence.
+// Program and search links always lead to the theory.
 export function printBook(parts,version,anchors,available){
   const chain=parts.flatMap(part=>part.chapters);
-  return parts.flatMap((part,partIndex)=>part.chapters.filter(c=>available.has(c.id)).map(c=>{
-    const md=fs.readFileSync(manuscript(c.id),'utf8');
-    const sections=c.subsections.map(s=>({title:s.title,key:'read-'+anchors.get(s)}));
-    const items=part.chapters.map(target=>{
-      const same=c===target;
-      const path=available.has(target.id)?'read':'chapter';
-      const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
-      return link+(same?sections.map(s=>`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`).join(''):'');
-    });
-    const pos=chain.indexOf(c);
-    const after=chain[pos+1];
-    const end=part.chapters.at(-1)===c;
-    const next=after&&(available.has(after.id)?[end?'Следующий раздел · '+escape(parts[partIndex+1].title):'Следующая глава','read-'+after.id,after.title]:
-         end?['Следующий раздел','part-'+parts[partIndex+1].id,parts[partIndex+1].title]:
-             ['Дальше в программе','chapter-'+after.id,after.title]);
-    const content=render(md,sections,version);
-    const navId='contents-'+c.id;
-    return `<div class="edition" id="read-${c.id}" data-chapter="${pos+1}" data-part="${part.id}" hidden>
-    <nav class="chapters-nav" aria-label="${escape(part.title)}">
-      <div class="nav-options">
-        <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
-        <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
-      </div>
-      <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${items.join('')}</div></details>
-    </nav>
-    <article class="essay"><h2 tabindex="-1">${escape(c.title)}</h2>
-    ${content}
-    ${next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${next[0]}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:''}</article>
-   </div>`;
-  })).join('\n');
+  const blocks=courseBlocks(parts,available);
+  const focus=JSON.parse(fs.readFileSync(new URL('focus.json',import.meta.url),'utf8'));
+  const markup=[];
+  const sides=['read','analysis'];
+  const slug=(kind,x)=>kind+'-'+x.id;
+
+  for(const block of blocks){
+    for(const kind of sides){
+      const theory=kind==='read';
+      for(const c of block){
+        const part=parts.find(p=>p.chapters.includes(c));
+        const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
+        if(theory){
+          assert(md.startsWith(':::aim '),c.id+' requires a purpose');
+          assert(md.split('\n').at(-1).startsWith(':::outcome '),c.id+' requires a conclusion');
+          for(const cue of ['aim','outcome'])assert.equal((md.match(new RegExp('^:::'+cue+' ','gm'))||[]).length,1);
+          assert(!/^:::(?:switch|listen|letters|glyphs)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
+          assert.equal(focus[c.id].length,c.subsections.length,c.id+' topic scope');
+        }
+        const keys=c.subsections.map((s,i)=>({
+          title:s.title,key:kind+'-'+anchors.get(s),focus:theory?focus[c.id][i]:null
+        }));
+        const content=render(md,keys,version);
+        function sectionLink(s){
+          const links=[`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`];
+          if(s.key==='read-section-category-f6k76e'){
+            for(const [title,topic] of topics){
+              const key='read-category-'+topic;
+              assert(content.includes('id="'+key+'"'),title+' needs a heading');
+              links.push(`<a class="section-jump minor" href="#${key}">${escape(title)}</a>`);
+            }
+          }
+          return links.join('');
+        }
+        const items=part.chapters.filter(t=>theory||block.includes(t)).map(target=>{
+          const same=c===target;
+          const path=available.has(target.id)?kind:'chapter';
+          const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
+          return link+(same?keys.map(sectionLink).join(''):'');
+        });
+        const pos=chain.indexOf(c), after=chain[pos+1], last=c===block.at(-1);
+        let next;
+        if(!last){
+          const step=block[block.indexOf(c)+1], other=parts.find(p=>p.chapters.includes(step));
+          const label=theory?(other===part?'Следующая глава':'Следующий раздел · '+other.title):'Следующий разбор';
+          next=[label,slug(kind,step),step.title];
+        } else if(theory){
+          next=[block.length===1?'После теории главы':'После теории двух разделов',slug('analysis',block[0]),block.length===1?'Перейти к разбору материала':'Перейти к разборам по порядку'];
+        } else if(after){
+          const following=parts.find(p=>p.chapters.includes(after));
+          next=following===part?['Дальше в программе','chapter-'+after.id,after.title]:
+            ['Следующий раздел программы','part-'+following.id,following.title];
+        }
+        const navId='contents-'+(theory?c.id:slug(kind,c));
+        const context=theory?'Теория':'Разборы после теории';
+        markup.push(`<div class="edition" id="${slug(kind,c)}" data-kind="${kind}" data-chapter="${pos+1}" data-part="${part.id}" hidden>
+          <nav class="chapters-nav" aria-label="${escape(part.title)}">
+            <div class="nav-options">
+              <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
+              <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
+            </div>
+            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${items.join('')}</div></details>
+          </nav>
+          <article class="essay">
+          <div class="reading-context"><b>${context}</b> · ${escape(part.title)}</div>
+          <h2 tabindex="-1">${escape(c.title)}</h2>
+          ${theory?'':`<div class="theory-back"><a href="#read-${c.id}">К теории главы</a></div>`}
+          ${content}
+          ${next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:''}</article>
+         </div>`);
+      }
+    }
+  }
+  return markup.join('\n');
+}
+
+function courseBlocks(parts,available){
+  const groups=[];
+  // The two foundational sections supply each other's prerequisites.
+  const foundations=parts.slice(0,2).flatMap(p=>p.chapters);
+  assert(foundations.every(c=>available.has(c.id)));
+  groups.push(foundations);
+  for(const part of parts.slice(2)){
+    let current=[];
+    for(const c of part.chapters){
+      if(available.has(c.id))current.push(c);
+      else if(current.length){groups.push(current);current=[];}
+    }
+    if(current.length)groups.push(current);
+  }
+  return groups;
 }
