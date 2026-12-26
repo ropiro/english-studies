@@ -1,0 +1,166 @@
+[
+  {
+    "id": "foundations",
+    "title": "Английский язык и его устройство",
+    "blocks": [
+      "language",
+      "units"
+    ]
+  },
+  {
+    "id": "speech",
+    "title": "Звучание и понимание речи на слух",
+    "blocks": [
+      "sounds",
+      "rhythm",
+      "prosody",
+      "listening"
+    ]
+  },
+  {
+    "id": "orthography",
+    "title": "Чтение слова и орфография",
+    "blocks": [
+      "script",
+      "spelling",
+      "morphemes"
+    ]
+  },
+  {
+    "id": "vocabulary",
+    "title": "Значение и образование слов",
+    "blocks": [
+      "lexicon",
+      "formation",
+      "families"
+    ]
+  },
+  {
+    "id": "nominals",
+    "title": "Предмет, признак и количество",
+    "blocks": [
+      "nouns",
+      "determiners",
+      "quantifiers",
+      "description"
+    ]
+  },
+  {
+    "id": "simple",
+    "title": "Грамматика простого предложения",
+    "blocks": [
+      "sentence",
+      "relations",
+      "clause",
+      "utterance"
+    ]
+  },
+  {
+    "id": "verbs",
+    "title": "Время, вид, модальность и залог",
+    "blocks": [
+      "time",
+      "past",
+      "future-time",
+      "modal",
+      "passive"
+    ]
+  },
+  {
+    "id": "complex",
+    "title": "Сложное предложение и зависимые конструкции",
+    "blocks": [
+      "structure",
+      "relative",
+      "govern",
+      "circumstances",
+      "conditional",
+      "reporting-speech"
+    ]
+  },
+  {
+    "id": "writing-system",
+    "title": "Письменная норма и пунктуация",
+    "blocks": [
+      "word-boundaries",
+      "written-forms",
+      "punctuation-system",
+      "quotation"
+    ]
+  },
+  {
+    "id": "usage-lexicon",
+    "title": "Лексика и фразеология в употреблении",
+    "blocks": [
+      "patterns",
+      "phraseology",
+      "physical",
+      "thought",
+      "action",
+      "evidence"
+    ]
+  },
+  {
+    "id": "interpretation",
+    "title": "Смысл высказывания и контекст",
+    "blocks": [
+      "information-flow",
+      "meaning"
+    ]
+  },
+  {
+    "id": "speech-dialogue",
+    "title": "Разговор, выступление и медиаречь",
+    "blocks": [
+      "spoken",
+      "interaction",
+      "audiovisual"
+    ]
+  },
+  {
+    "id": "reading-text",
+    "title": "Строение текста и чтение",
+    "blocks": [
+      "discourse",
+      "reading",
+      "documents",
+      "registers",
+      "public-meaning"
+    ]
+  },
+  {
+    "id": "variation",
+    "title": "История языка и современное разнообразие",
+    "blocks": [
+      "change",
+      "historical-spelling",
+      "usage"
+    ]
+  },
+  {
+    "id": "languages",
+    "title": "Английский и русский в передаче смысла",
+    "blocks": [
+      "contrast",
+      "mediation"
+    ]
+  },
+  {
+    "id": "academic-language",
+    "title": "Язык научного рассуждения",
+    "blocks": [
+      "concepts",
+      "academic",
+      "stance",
+      "argument"
+    ]
+  },
+  {
+    "id": "academic-discourse",
+    "title": "Академическое чтение и устная речь",
+    "blocks": [
+      "academic-reading",
+      "sources"
+    ]
+  }
+]

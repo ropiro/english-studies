@@ -2,6 +2,7 @@
 import fs from 'node:fs';
 import { strict as assert } from 'node:assert';
 const data = JSON.parse(fs.readFileSync(new URL('program.json', import.meta.url), 'utf8'));
+const divisions=JSON.parse(fs.readFileSync(new URL('divisions.json',import.meta.url),'utf8'));
 const dest = new URL('../docs/', import.meta.url);
 const ids = new Set(), checking = process.argv.includes('--check');
 function verify(item, field) {
@@ -34,79 +35,94 @@ function count(n,one,few,many){
 }
 const chapters=data.flatMap(p=>p.chapters);
 const subs=chapters.flatMap(c=>c.subsections);
+assert.deepEqual(divisions.flatMap(d=>d.blocks),data.map(p=>p.id),'Each block belongs to exactly one division in reading order');
 const totals=[
-  count(data.length,'раздел','раздела','разделов'),
+  count(divisions.length,'раздел','раздела','разделов'),
+  count(data.length,'блок','блока','блоков'),
   count(chapters.length,'глава','главы','глав'),
   count(subs.length,'подраздел','подраздела','подразделов'),
   count(subs.reduce((n,s)=>n+s.topics.length,0),'тема','темы','тем')
 ];
-const index=[],body=[];
-for(const [i,p] of data.entries()){
+const index=[],body=[],blocks=new Map();
+const roman=n=>{
+  let result='';
+  for (const [value,name] of [[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']])
+    while (n>=value){ result+=name; n-=value; }
+  return result;
+};
+const blockTitle=id=>data.find(p=>p.id===id).title;
+const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
+for(const p of data){
   verify(p,'chapters');
-  index.push(`<li><a href="#part-${p.id}">${label(p.title)}</a></li>`);
   const rows=p.chapters.map(c=>{
     verify(c,'subsections');
     const sections=c.subsections.map(s=>{
       verify(s,'topics');
-      return `<details class="sub" id="${fragment(c.id,s.title)}"><summary>${label(s.title)}</summary>
+      return `<details class="sub" id="${fragment(c.id,s.title)}"><summary><span>${label(s.title)}</span>${arrow}</summary>
 <ul>${s.topics.map(t=>`<li>${label(t)}</li>`).join('\n')}</ul></details>`;
     });
-    return `<details class="chapter" id="chapter-${c.id}"><summary><h3>${label(c.title)}</h3></summary>
-${sections.join('\n')}</details>`;
+    return `<section class="chapter" id="chapter-${c.id}" aria-labelledby="name-${c.id}"><h3 id="name-${c.id}" tabindex="-1">${label(c.title)}</h3>
+${sections.join('\n')}</section>`;
   });
-  const neighbor=(delta,role,caption)=>{
-    const dest=data[i+delta];
-    return dest?`<a rel="${role}" href="#part-${dest.id}"><small>${caption}</small>${label(dest.title)}</a>`:'';
-  };
-  body.push(`<section class="part" id="part-${p.id}" aria-labelledby="heading-${p.id}">
-<h2 tabindex="-1" id="heading-${p.id}">${label(p.title)}</h2>
-${rows.join('\n')}
-<nav class="paging" aria-label="Порядок разделов">${neighbor(-1,'prev','← Назад')}${neighbor(1,'next','Далее →')}</nav>
+  blocks.set(p.id,rows.join('\n'));
+}
+for (const [i,group] of divisions.entries()) {
+  verify(group,'blocks');
+  const ordinal=roman(i+1);
+  index.push(`<details class="group"${i?'':' open'}><summary><small>${ordinal}</small><span>${label(group.title)}</span>${arrow}</summary>
+${group.blocks.map(id=>`<a href="#part-${id}">${label(blockTitle(id))}</a>`).join('\n')}</details>`);
+  const items=group.blocks.map(id=>{
+    const ix=data.findIndex(p=>p.id===id);
+    function neighbor(delta,role,caption){
+      const target=data[ix+delta];
+      return target?`<a rel="${role}" href="#part-${target.id}"><small>${caption}</small><span>${label(target.title)}</span></a>`:'';
+    }
+    return `<div class="part" id="part-${id}">
+<h2 tabindex="-1">${label(blockTitle(id))}</h2>
+${blocks.get(id)}
+<nav class="paging" aria-label="Порядок чтения">${neighbor(-1,'prev','← Назад')}${neighbor(1,'next','Далее →')}</nav>
+</div>`;
+  });
+  body.push(`<section class="unit" id="unit-${group.id}" aria-labelledby="heading-${group.id}">
+<div class="place"><h1 id="heading-${group.id}">Раздел ${ordinal}<span>${label(group.title)}</span></h1><button class="mark" aria-label="Добавить закладку" hidden></button></div>
+${items.join('\n')}
 </section>`);
 }
-const mark = `<svg width="35" height="32" aria-hidden="true" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M18 7c-4-3-9-4-14-4v21c5 0 10 1 14 4 4-3 9-4 14-4V3c-5 0-10 1-14 4v21M8 9c2 .1 4 .5 6 1.6M8 14c2 .1 4 .5 6 1.6M22 10.6C24 9.5 26 9.1 28 9M22 15.6c2-1.1 4-1.5 6-1.6"/></svg>`;
-const list=`<nav class="sections" aria-label="Разделы курса"><ul>${index.join('\n')}</ul></nav>`;
 function page(special) {
   const title=special?'Специальные дисциплины':'Академический английский';
   const tabs=[['index.html','Основной курс'],['special.html','Специальные дисциплины']].map(([url,name],i)=>
     i===Number(special)?`<span aria-current="page">${name}</span>`:`<a id="switch" href="${url}">${name}</a>`);
   return `<!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>${title} · English Studies</title>
-  <meta name="theme-color" content="#fcfbf7">
-  <link rel="stylesheet" href="outline.css">
-  <script defer src="outline.js"></script>
-</head>
-<body>
-<header><div class="wrap head">
-  <a class="brand" lang="en" href="index.html">${mark}English Studies</a>
-  <nav class="tabs" aria-label="Страницы курса">${tabs.join('')}</nav>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>${title} · English</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="outline.css">
+<link rel="preload" href="fonts/Manrope_400Regular.woff" as="font" type="font/woff" crossorigin>
+<script defer src="outline.js"></script>
+</head><body${special?' class="special"':''}>
+<a class="skip" href="#text">Перейти к содержимому</a>
+<header><div class="top">
+${special?'':'<button id="menu" aria-label="Содержание" aria-controls="panel" aria-expanded="false"></button>'}
+<a class="brand" href="index.html" lang="en"><img src="mark.svg" width="30" height="30" alt="">English</a>
+<nav class="tabs" aria-label="Страницы курса">${tabs.join('')}</nav>
+${special?'':`<div class="tools" hidden><button id="find" aria-label="Поиск по оглавлению"></button><button id="saved" aria-label="Закладки" aria-pressed="false"></button><button id="font" aria-label="Настройки чтения" aria-haspopup="dialog">Aa</button></div>`}
 </div></header>
-${special?`<main class="wrap pending"><h1>${title}</h1><p>В подготовке</p></main>`:`
-<main class="wrap">
-  <div class="mast">
-    <div><h1>${title}</h1>
-      <p class="meta">${totals.map(t=>`<span>${t.replaceAll(' ','&nbsp;')}</span>`).join('')}</p>
-    </div>
-    <div class="tools" hidden>
-      <button id="open" aria-haspopup="dialog" aria-controls="directory"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M3 12h18M3 19h18"/></svg>Разделы</button>
-      <label class="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" aria-label="Поиск по оглавлению" placeholder="Поиск по оглавлению" autocomplete="off" spellcheck="false" id="query"></label>
-    </div>
-  </div>
-  <div class="layout">
-    <aside><div class="rail"><h2>Разделы курса</h2>${list}</div></aside>
-    <div class="program">
-      <noscript><details><summary>Разделы курса</summary>${list}</details></noscript>
-      <div class="bar" hidden><span id="status" role="status"></span><button id="toggle"></button></div>
-      <div id="results" hidden></div>
-      <div id="outline">${body.join('\n')}</div>
-    </div>
-  </div>
-</main>
-<dialog id="directory" aria-labelledby="drawer"><div class="dialoghead"><h2 id="drawer">Разделы курса</h2><form method="dialog"><button aria-label="Закрыть">×</button></form></div><div id="mobile-index"></div></dialog>`}
+${special?`<main class="pending" id="text" tabindex="-1"><h1>Специальные дисциплины</h1><p>В подготовке</p></main>`:`<div id="layout">
+<aside id="panel" aria-label="Содержание">
+<div class="panel-head"><b id="navTitle">Содержание</b><button id="close" aria-label="Закрыть содержание"></button></div>
+<label id="searchbar" hidden><span id="lens"></span><input id="query" type="search" autocomplete="off" spellcheck="false" placeholder="Поиск по оглавлению" aria-label="Поиск по оглавлению"></label>
+<nav id="toc" aria-label="Разделы">${index.join('\n')}</nav>
+<div id="matches" hidden><p id="count" role="status"></p><nav id="results" aria-label="Найденные темы"></nav><button id="whole">Всё содержание</button></div>
+</aside>
+<main id="text" tabindex="-1" aria-label="Академический английский"><div id="outline">${body.join('\n')}</div></main>
+</div>
+<dialog id="prefs" aria-labelledby="pTitle">
+<div class="panel-head"><b id="pTitle">Настройки чтения</b><form method="dialog"><button aria-label="Закрыть" id="done"></button></form></div>
+<div class="row"><label for="size">Размер текста</label><output id="measure" for="size"></output></div><input id="size" type="range" min="16" max="26" step="1">
+<div class="row"><label for="serif">Шрифт с засечками</label><input id="serif" type="checkbox"></div>
+<div class="row"><label for="paper">Тёплый фон</label><input id="paper" type="checkbox"></div>
+</dialog><div id="status" role="status"></div>`}
 </body>
 </html>
 `;
@@ -117,12 +133,12 @@ for(const [file,special] of [['index.html',false],['special.html',true]]) {
   else fs.writeFileSync(url,html);
 }
 if(checking){
-  const files=['.nojekyll','fonts','index.html','outline.css','outline.js','special.html'];
+  const files=['.nojekyll','fonts','index.html','mark.svg','outline.css','outline.js','special.html'];
   assert.deepEqual(fs.readdirSync(dest).sort(),files);
-  assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2|-OFL\.txt)$/.test(n)));
+  assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
   assert(!/<(?:article|blockquote|textarea|form action)\b/i.test(page(false)));
   assert(!/<(?:li|details|section|input)\b/i.test(page(true)));
-  assert(!/<(?:summary|h[123]|li)>\s*\d+[.)]/i.test(page(false)));
+  assert(!/<(?:summary|h[1234]|li)>\s*\d+[.)]/i.test(page(false)));
   assert(!/<span class="(?:no|idx|num)">/i.test(page(false)));
 }
 console.log(totals.join(' · '));
@@ -141,7 +157,7 @@ if(checking){
     }
   }
   for(const [kind,labels] of [
-    ['part',data.map(p=>p.title)], ['chapter',chapters.map(c=>c.title)],
+    ['division',divisions.map(p=>p.title)], ['part',data.map(p=>p.title)], ['chapter',chapters.map(c=>c.title)],
     ['subsection',subs.map(s=>s.title)], ['topic',subs.flatMap(s=>s.topics)]
   ]) {
     const seen=new Set();
@@ -152,4 +168,25 @@ if(checking){
     }
   }
   console.log('Verified chapter order in '+routes.length+' editorial sequences.');
+}
+
+if(checking){
+  const audit=fs.readFileSync(new URL('COVERAGE.md',import.meta.url),'utf8');
+  const order=new Map(chapters.map((chapter,index)=>[chapter.id,index]));
+  const references=text=>Array.from(text.matchAll(/^\|.*?`([a-z-]+(?: [a-z-]+)*)`.*?\|$/gm),m=>m[1].split(' '));
+  const rows=references(audit);
+  for(const id of rows.flat())assert(order.has(id),'Unknown chapter in COVERAGE.md: '+id);
+  const externalIds=Array.from(audit.matchAll(/^\| (\d+) \|/gm),m=>Number(m[1]));
+  assert.deepEqual(externalIds,Array.from({length:20},(_,i)=>i+1),'CGEL chapter references');
+  const wordNet=audit.split('| Классы WordNet |')[1].split('\n\n')[0];
+  const classes=Array.from(wordNet.matchAll(/^\| ([\d, ]+) \|/gm),m=>m[1].split(', ').map(Number)).flat().sort((a,b)=>a-b);
+  assert.deepEqual(classes,Array.from({length:40},(_,i)=>i+4),'WordNet noun and verb categories');
+  const routes=references(audit.split('<!-- dependencies -->')[1].split('<!-- /dependencies -->')[0]);
+  assert(routes.length>0,'Missing prerequisite sequences');
+  for(const path of routes){
+    for(let i=1;i<path.length;i++){
+      assert(order.get(path[i-1])<order.get(path[i]),'Broken dependency: '+path.join(' → '));
+    }
+  }
+  console.log('Verified references in '+rows.length+' audit rows and ordering of '+routes.length+' prerequisite sequences.');
 }
