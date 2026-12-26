@@ -70,7 +70,7 @@ function render(md,sections,version){
   while(i<lines.length){
     const l=lines[i++].trimEnd();
     if(!l) continue;
-    const cue=l.match(/^:::(aim|note|reference|remember|use|outcome) (.+)$/);
+    const cue=l.match(/^:::(note|reference|remember|use|outcome) (.+)$/);
     if(cue){
       const [,kind,meaning]=cue;
       out.push(`<div class="guide ${kind}"><strong class="cue">${cues[kind]}</strong><p>${prose(meaning)}</p></div>`);
@@ -78,7 +78,7 @@ function render(md,sections,version){
       const sec=sections[next++];
       assert.equal(l.slice(3).trim(),sec?.title,'Missing or unexpected heading '+l);
       if(next>1)out.push('</section>');
-      out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>${sec.focus?`<p class="focus">${prose(sec.focus)}</p>`:''}`);
+      out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>`);
     }else if(l.startsWith('### '))out.push(heading(l.slice(4)));
     else if(l===':::alphabet')out.push(alphabet(version));
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
@@ -119,7 +119,6 @@ function contentsSelect(keys,letters=false){
 export function printBook(parts,version,anchors,available){
   const chain=parts.flatMap(part=>part.chapters);
   const blocks=courseBlocks(parts,available);
-  const focus=JSON.parse(fs.readFileSync(new URL('focus.json',import.meta.url),'utf8'));
   const markup=[];
   const sides=['read','analysis'];
   const slug=(kind,x)=>kind+'-'+x.id;
@@ -130,16 +129,11 @@ export function printBook(parts,version,anchors,available){
       for(const c of block){
         const part=parts.find(p=>p.chapters.includes(c));
         const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
+        assert(!md.includes(':::aim '),'Remove chapter aims');
         if(theory){
-          assert(md.startsWith(':::aim '),c.id+' requires a purpose');
-          assert(md.split('\n').at(-1).startsWith(':::outcome '),c.id+' requires a conclusion');
-          for(const cue of ['aim','outcome'])assert.equal((md.match(new RegExp('^:::'+cue+' ','gm'))||[]).length,1);
           assert(!/^:::(?:switch|listen|letters|glyphs)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
-          assert.equal(focus[c.id].length,c.subsections.length,c.id+' topic scope');
         }
-        const keys=c.subsections.map((s,i)=>({
-          title:s.title,key:kind+'-'+anchors.get(s),focus:theory?focus[c.id][i]:null
-        }));
+        const keys=c.subsections.map(s=>({title:s.title,key:kind+'-'+anchors.get(s)}));
         let content=render(md,keys,version);
         if(c.id==='writing-system-entry'&&theory){
           const order=keys.flatMap(s=>s.headings||[]).filter(x=>x.letter).map(x=>x.id.slice(-1)).join('');
@@ -171,7 +165,7 @@ export function printBook(parts,version,anchors,available){
           const label=theory?(other===part?'Следующая глава':'Следующий раздел · '+other.title):'Следующий разбор';
           next=[label,slug(kind,step),step.title];
         } else if(theory){
-          next=[block.length===1?'После теории главы':'После теории двух разделов',slug('analysis',block[0]),block.length===1?'Перейти к разбору материала':'Перейти к разборам по порядку'];
+          next=[block.length===1?'После теории главы':'После теории основ языка',slug('analysis',block[0]),block.length===1?'Перейти к разбору материала':'Перейти к разборам по порядку'];
         } else if(after){
           const following=parts.find(p=>p.chapters.includes(after));
           next=following===part?['Дальше в программе','chapter-'+after.id,after.title]:
@@ -202,11 +196,11 @@ export function printBook(parts,version,anchors,available){
 
 function courseBlocks(parts,available){
   const groups=[];
-  // The two foundational sections supply each other's prerequisites.
-  const foundations=parts.slice(0,2).flatMap(p=>p.chapters);
+  // The foundational sections supply each other's prerequisites.
+  const foundations=parts.slice(0,3).flatMap(p=>p.chapters);
   assert(foundations.every(c=>available.has(c.id)));
   groups.push(foundations);
-  for(const part of parts.slice(2)){
+  for(const part of parts.slice(3)){
     let current=[];
     for(const c of part.chapters){
       if(available.has(c.id))current.push(c);

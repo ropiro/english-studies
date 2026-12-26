@@ -1,5 +1,4 @@
 // Static course export. Only chapters with a corresponding manuscript open for reading.
-import {courseStart} from './learning.mjs';
 import {manuscript,analysis,printBook,tracks} from './reader.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -14,7 +13,7 @@ const dest = new URL('../docs/', import.meta.url);
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['aliases.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
                   ...[...tracks.map(n=>'audio/'+n),'reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
@@ -106,68 +105,93 @@ const totals=[
   count(subs.reduce((n,s)=>n+s.topics.length,0),'тема','темы','тем')
 ];
 const anchors=new Map();
-const index=[],body=[];
 const home=`./index.html?v=${version}`;
 const specialUrl=`./special.html?v=${version}`;
-const parts=new Map(data.map(p=>[p.id,p]));
-const units=new Map();
+const specials=new Set(JSON.parse(fs.readFileSync(new URL('special.json',import.meta.url),'utf8')));
+assert.deepEqual(data.filter(p=>specials.has(p.id)).map(p=>p.id),[...specials]);
+const academic=data.filter(p=>!specials.has(p.id));
+const thematic=data.filter(p=>specials.has(p.id));
+const sections=new Map(data.map(p=>[p.id,p]));
 for(const group of divisions){
   verify(group,'blocks');
-  units.set(group.blocks[0],group);
-  index.push(`<h3 class="stage">${label(group.title)}</h3>`);
-  for(const id of group.blocks) index.push(`<a href="#part-${id}">${label(parts.get(id).title)}</a>`);
 }
-for(const [i,p] of data.entries()){
+for(const p of data){
   verify(p,'chapters');
-  const unit=units.get(p.id);
-  if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
-  const preview=[],rows=[];
   for(const c of p.chapters){
     verify(c,'subsections');
-    const ready=available.has(c.id);
-    preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
-    const sections=c.subsections.map(s=>{
+    for(const s of c.subsections){
       verify(s,'topics');
-      const key=fragment(s.anchorFrom||c.id,s.title,s.anchor);
-      anchors.set(s,key);
-      return `<details class="sub" id="${key}"><summary><span>${label(s.title)}</span></summary>
-${!ready?'':`<a class="chapter-read" href="#read-${key}">Читать подраздел</a>`}<ul>${studyList(key,s.topics)}</ul></details>`;
-    });
-    rows.push(`<details class="chapter" id="chapter-${c.id}"><summary><h4>${label(c.title)}</h4></summary>
-${!ready?'':`<a class="chapter-read" href="#read-${c.id}">Читать главу</a>`}
-${sections.join('\n')}</details>`);
+      anchors.set(s,fragment(s.anchorFrom||c.id,s.title,s.anchor));
+    }
   }
-  const countReady=p.chapters.filter(c=>available.has(c.id)).length;
-  const state=countReady===p.chapters.length?'Текст раздела открыт':countReady?'Текст отдельных глав и план раздела':'План раздела';
-  function nearby(delta,rel,text){
-    const ref=data[i+delta];
-    return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
+}
+function catalog(special){
+  const program=special?thematic:academic;
+  const groups=special?[{id:'thematic',title:'Тематическая лексика',blocks:[...specials]}]:
+    divisions.map(g=>({...g,blocks:g.blocks.filter(id=>!specials.has(id))})).filter(g=>g.blocks.length);
+  const own=special?specialUrl:home;
+  const index=[],body=[],programs=[],paths=[];
+  const titles=new Map();
+  for(const group of groups){
+    titles.set(group.blocks[0],group);
+    index.push(`<h3 class="stage">${label(group.title)}</h3>`);
+    for(const id of group.blocks)index.push(`<a href="#part-${id}">${label(sections.get(id).title)}</a>`);
   }
-  body.push(`<section class="sheet" id="part-${p.id}">
-<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${p.chapters.every(c=>available.has(c.id))?`<a class="start-reading" href="#read-${p.chapters[0].id}">Читать ${i?'раздел':'введение'} →</a>`:`<span class="plan-status">${countReady?'Открыта отдельная глава':'Программа раздела'}</span>`}</div>
-<div class="preview"><div class="columns">${preview.join('\n')}</div></div>
-<div class="reader" id="reader-${p.id}" hidden>
-<div class="section-goal"><small>${state}</small><strong>Цель раздела</strong><p>${label(goals[p.id])}</p></div>
-<button class="toggle">Развернуть всё</button>
-${rows.join('\n')}
-<nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${home}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
-</div></section>`);
+  for(const [i,p] of program.entries()){
+    const unit=titles.get(p.id);
+    if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
+    const preview=[],rows=[];
+    paths.push('row-'+p.id,'part-'+p.id,'reader-'+p.id);
+    for(const c of p.chapters){
+      paths.push('chapter-'+c.id);
+      const ready=available.has(c.id);
+      preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
+      const links=c.subsections.map(s=>{
+        const key=anchors.get(s);
+        paths.push(key);
+        const title=label(s.title);
+        const list=studyList(key,s.topics);
+        // Keep detailed topic names searchable without putting an intermediate list in the reading path.
+        return ready?
+          `<div class="sub" id="${key}"><a class="sub-title" href="#read-${key}">${title}</a><template>${list}</template></div>`:
+          `<div class="sub" id="${key}" tabindex="-1"><h4 class="sub-title">${title}</h4><ul>${list}</ul></div>`;
+      });
+      const heading=ready?`<a href="#read-${c.id}">${label(c.title)}</a>`:label(c.title);
+      rows.push(`<div class="chapter" id="chapter-${c.id}" tabindex="-1"><h3>${heading}</h3>
+${links.join('\n')}</div>`);
+    }
+    const ready=p.chapters.filter(c=>available.has(c.id));
+    const first=ready[0];
+    const start=ready.length===p.chapters.length?`<a class="start-reading" href="#read-${first.id}">Читать ${i?'раздел':'введение'} →</a>`:
+      (first?`<a class="start-reading" href="#read-${first.id}">Открыть доступную главу →</a>`:'');
+    function nearby(delta,rel,text){
+      const ref=program[i+delta];
+      return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
+    }
+    const title=label(p.title);
+    body.push(`<section class="sheet" id="row-${p.id}" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-${p.id}">${title}</a></h3>${start}</div>
+      <div class="preview"><div class="columns">${preview.join('\n')}</div></div></section>`);
+    programs.push(`<section class="program" id="part-${p.id}" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-${p.id}">← Все разделы</a><h2>${title}</h2></div>
+      <div class="program-content" id="reader-${p.id}">${rows.join('\n')}
+        <nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${own}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
+      </div></section>`);
+  }
+  return {body:body.join('\n'),programs:programs.join('\n'),index:index.join('\n'),paths};
 }
-const contiguous=[];
-for(const part of data){
-  if(part.chapters.some(c=>!available.has(c.id))) break;
-  contiguous.push('«'+label(part.title)+'»');
-}
-const start=courseStart(stages,data[0].chapters[0].id,contiguous.join(' и '));
-const book=printBook(data,version,anchors,available);
+const core=catalog(false), fields=catalog(true);
+const book=printBook(academic,version,anchors,available);
 function page(special){
-  const title=special?'Специальные дисциплины · English':'Академический английский · Оглавление';
+  const view=special?fields:core;
+  const title=special?'Специальные дисциплины · English':'Академический английский · Программа';
   const tab=special?`<a class="course" id="back" href="${home}">Академический<br> английский</a>
-      <span class="special" aria-current="page">Специальные<br> дисциплины</span>`:
+      <h1 class="special" aria-current="page">Специальные<br> дисциплины</h1>`:
     `<h1 class="course" aria-current="page">Академический<br> английский</h1>
-      <a class="special" id="switch" href="${specialUrl}">Специальные<br> дисциплины</a>
+      <a class="special" id="switch" href="${specialUrl}">Специальные<br> дисциплины</a>`;
+  const tools=`
       <div class="tools">
-        <button id="find" aria-label="Поиск по оглавлению" aria-controls="search" aria-expanded="false">
+        <button id="find" aria-label="Поиск по программе" aria-controls="search" aria-expanded="false">
           <svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="10.8" cy="10.8" r="8.3"/><path d="m17 17 7 7"/></svg>
         </button>
         <button id="open" aria-label="Все разделы" aria-haspopup="dialog" aria-controls="directory">
@@ -183,34 +207,36 @@ function page(special){
   <link rel="icon" href="./mark.svg?v=${version}">
   <link rel="preload" href="./fonts/Manrope_400Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="./outline.css?v=${version}">
-  ${special?'':`<link rel="stylesheet" href="./reading.css?v=${version}">
-  <script defer src="./reading.js?v=${version}"></script>`}
+  <link rel="stylesheet" href="./reading.css?v=${version}">
+  <script defer src="./reading.js?v=${version}"></script>
   <script defer src="./outline.js?v=${version}"></script>
-  ${special?'':`<noscript><style>.tools,.preview,.toggle{display:none}.reader[hidden]{display:block!important}.heading::before{display:none}</style></noscript>`}
+  <noscript><style>.tools,.preview,.toc-toggle{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
 </head>
-<body${special?' class="second"':''}>
+<body>
   <header class="mast">
     <nav class="bar" aria-label="Страницы курса">
-      <a class="brand" href="${home}" aria-label="English. В начало"><span lang="en">English</span></a>
-      ${tab}
+      <a class="brand" href="${special?specialUrl:home}" aria-label="English. В начало"><span lang="en">English</span></a>
+      ${tab}${tools}
     </nav>
-    ${special?'':`<form id="search" class="search" role="search" hidden>
-      <input id="query" type="search" aria-label="Поиск по оглавлению" placeholder="Поиск по оглавлению" autocomplete="off" spellcheck="false">
+    <form id="search" class="search" role="search" hidden>
+      <input id="query" type="search" aria-label="Поиск по программе" placeholder="Поиск по программе" autocomplete="off" spellcheck="false">
       <button id="reset" type="button" class="dismiss" aria-label="Закрыть поиск"></button>
-    </form>`}
+    </form>
   </header>
-  ${special?'<main><h1>Специальные дисциплины</h1></main>':`<main>
+  <main>
     <div id="status" role="status" hidden></div>
-    <div id="sheets">${start}${body.join('\n')}</div>
-    <div id="results" hidden></div>\n    <div id="reading" hidden data-aliases="${JSON.stringify(aliases).replaceAll('"','&quot;')}">${book}</div>
+    <div id="sheets">${view.body}</div>
+    <div id="programs" data-moved="${special?'':fields.paths.join(' ')}">${view.programs}</div>
+    <div id="results" hidden></div>
+    <div id="reading" hidden data-aliases="${JSON.stringify(special?{}:aliases).replaceAll('"','&quot;')}">${special?'':book}</div>
   </main>
   <dialog id="directory" aria-labelledby="dialog-title">
     <div class="directory-head">
       <h2 id="dialog-title">Разделы</h2>
       <form method="dialog"><button class="dismiss" aria-label="Закрыть список"></button></form>
     </div>
-    <nav id="parts" aria-label="Разделы курса">${index.join('\n')}</nav>
-  </dialog>`}
+    <nav id="parts" aria-label="Разделы курса">${special?'':'<div id="last-read" hidden><span>Продолжить</span><a></a></div>'}${view.index}</nav>
+  </dialog>
 </body>
 </html>
 `;
@@ -233,11 +259,13 @@ if(checking){
   assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),tracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
   assert.equal((book.match(/<article /g)||[]).length,2*available.size);
-  assert.equal((book.match(/class="guide aim"/g)||[]).length,available.size);
-  assert.equal((book.match(/class="guide outcome"/g)||[]).length,available.size);
-  assert.equal((page(false).match(/class="section-goal"/g)||[]).length,data.length);
-  assert.equal((book.match(/class="focus"/g)||[]).length,(book.match(/class="passage"/g)||[]).length/2);
-  for(const part of data.slice(0,2))assert(part.chapters.every(c=>available.has(c.id)),part.title);
+  for(const doc of [page(false),page(true)]){
+    assert(!/Цель главы|Цель раздела|course-start|Читать подраздел|С чего начать|Порядок изучения|<details class="(?:sub|chapter)"/i.test(doc));
+  }
+  assert.equal((page(false).match(/class="sheet"/g)||[]).length,academic.length);
+  assert.equal((page(true).match(/class="sheet"/g)||[]).length,thematic.length);
+  assert.equal((page(false).match(/<a class="sub-title" href="#read-/g)||[]).length,chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
+  for(const part of data.slice(0,3))assert(part.chapters.every(c=>available.has(c.id)),part.title);
   for(const id of available)assert(chapters.some(c=>c.id===id),'Orphan manuscript '+id);
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
@@ -249,7 +277,6 @@ if(checking){
   assert.equal((book.match(/class="study letterforms"/g)||[]).length,1);
   assert.equal((book.match(/class="passage"/g)||[]).length,2*chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
   assert(!/https?:|препром|:::|\*\*/i.test(book),'Unparsed text in manuscript');
-  assert(!/<(?:li|details|section|input)\b/i.test(page(true)));
   assert(!/<(?:summary|h[1234]|li)>\s*\d+[.)]/i.test(page(false)));
   assert(!/<span class="(?:no|idx|num)">/i.test(page(false)));
 }
@@ -284,7 +311,7 @@ if(checking){
   assert.deepEqual(classes,Array.from({length:40},(_,i)=>i+4),'WordNet noun and verb categories');
   const routes=references(audit.split('<!-- dependencies -->')[1].split('<!-- /dependencies -->')[0]);
   assert(routes.length>0,'Missing prerequisite sequences');
-  const pageIds=new Set(Array.from(page(false).matchAll(/ id="([^"]+)"/g),m=>m[1]));
+  const pageIds=new Set(Array.from((page(false)+page(true)).matchAll(/ id="([^"]+)"/g),m=>m[1]));
   const refs=Array.from(audit.matchAll(/english-studies\/#([a-z-]+)/g),m=>m[1]);
   for(const ref of refs)assert(pageIds.has(ref),'Broken reader link in COVERAGE.md: '+ref);
   for(const path of routes){
@@ -295,24 +322,27 @@ if(checking){
   console.log('Verified references in '+rows.length+' audit rows and ordering of '+routes.length+' prerequisite sequences.');
 }
 if(checking){
-  const html=page(false);
-  const pageIds=Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]);
-  const unique=new Set(pageIds);
-  assert.equal(pageIds.length,unique.size,'Duplicate HTML id');
+  for(const doc of [page(false),page(true)]){
+    const ids=Array.from(doc.matchAll(/ id="([^"]+)"/g),m=>m[1]);
+    const links=new Set(ids);
+    assert.equal(ids.length,links.size,'Duplicate HTML id');
+    for(const [,id] of doc.matchAll(/(?:href="#|aria-controls="|data-theory=")([^"]+)"/g))assert(links.has(id),'Unknown anchor '+id);
+  }
+  const html=page(false)+page(true);
+  const unique=new Set(Array.from(html.matchAll(/ id="([^"]+)"/g),m=>m[1]));
   for(const [oldKey,newKey] of Object.entries(aliases)){
     assert(!unique.has(oldKey) && unique.has(newKey),'Invalid redirect '+oldKey+' -> '+newKey);
   }
-  for(const [,id] of html.matchAll(/(?:href="#|aria-controls="|data-theory=")([^"]+)"/g))assert(unique.has(id),'Unknown anchor '+id);
   for(const [,id] of book.matchAll(/<option value="([^"]+)"/g))assert(unique.has(id),'Unknown reading destination '+id);
   for(const [,id] of html.matchAll(/data-theory="([^"]+)"/g))assert(id.startsWith('read-'),'Send search results to theory');
   assert.equal((book.match(/<h4 id="read-letter-[a-z]"/g)||[]).length,26);
   const topicCount=subs.reduce((n,s)=>n+s.topics.length,0);
-  assert.equal((body.join('').match(/<li(?: data-theory="[^"]+")?>/g)||[]).length,topicCount);
+  assert.equal(((core.programs+fields.programs).match(/<li(?: data-theory="[^"]+")?>/g)||[]).length,topicCount);
   assert.equal((html.match(/class="sheet"/g)||[]).length,data.length);
   assert.equal((html.match(/class="chapter"/g)||[]).length,chapters.length);
   assert.equal((html.match(/class="sub"/g)||[]).length,subs.length);
   assert.equal(chapters[0].id,'english','The introductory chapter must come first');
-  assert.equal((html.match(/class="discipline"/g)||[]).length,divisions.length);
+  assert.equal((html.match(/class="discipline"/g)||[]).length,divisions.length+1);
   for(const name of [...stages,...divisions,...data,...chapters,...subs].map(x=>x.title).concat(subs.flatMap(s=>s.topics))){
     assert(!/^(?:Как|Кто|Почему|Зачем|Что|О чём|Откуда|Где|Куда|Когда|Сколько|На чём|Чем|В чём|Какие|Какая|Какой|Каким|Какую|Кому|Чей|Чьё|Чья|Из чего|К чему|По каким)\s/i.test(name),'Topic needs a specific subject: '+name);
   }

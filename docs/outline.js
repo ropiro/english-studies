@@ -2,15 +2,24 @@
 
 const byId = id => document.getElementById(id);
 const back = byId('back');
-if (back) {
-  if (/^#(?:part|chapter|unit|section|read|analysis|notes)-[a-z0-9-]+$/.test(location.hash)) back.hash = location.hash;
-} else {
-  startOutline();
-}
+const other=back||byId('switch');
+startOutline();
 
 function startOutline() {
   const directory = byId('directory');
   const sheets = byId('sheets');
+  const programs = byId('programs');
+  const moved = new Set(programs.dataset.moved.split(' ').filter(Boolean));
+  if(back){
+    try{
+      const origin=sessionStorage.getItem('english.program.return');
+      if(origin && /^#[a-z0-9-]+$/.test(origin))back.hash=origin;
+    }catch{}
+  }else{
+    other.addEventListener('click',()=>{
+      try{sessionStorage.setItem('english.program.return',location.hash);}catch{}
+    });
+  }
   const query = byId('query');
   const items = byId('results');
   const statusLine = byId('status');
@@ -43,94 +52,57 @@ function startOutline() {
   }
   function setPath(hash) {
     if (hash !== location.hash) history.replaceState(null, '', hash || location.pathname + location.search);
-    byId('switch').hash = hash;
-  }
-  function updateToggle(sheet) {
-    sheet.querySelector('.toggle').textContent = sheet.querySelector('details:not([open])') ? 'Развернуть всё' : 'Свернуть всё';
-  }
-  function displaySheet(sheet, visible) {
-    sheet.classList.toggle('expanded', visible);
-    sheet.querySelector('.heading').setAttribute('aria-expanded', String(visible));
-    sheet.querySelector('.preview').hidden = visible;
-    sheet.querySelector('.reader').hidden = !visible;
-  }
-  function collapse() {
-    if (!current) return;
-    displaySheet(current, false);
-    current.querySelectorAll('details[open]').forEach(row => row.open = false);
-    current = null;
   }
   function navigate(focus) {
     closeSearch(false);
     const hash=location.hash.slice(1);
-    const target = byId(hash) || reading.resolve(hash);
-    const sheet = target?.closest('.sheet');
-    if (sheet !== current) collapse();
+    if (moved.has(hash)) {
+      const url=new URL(other.href);
+      url.hash=hash;
+      location.replace(url);
+      return;
+    }
+    const source=byId(hash)||reading.resolve(hash);
+    const target=(source?.matches('.sub') && byId('read-'+source.id))||source;
+    if(current)current.hidden=true;
+    current=null;
     if (reading.open(target,focus)) { setPath('#'+target.id); return; }
-    if (target?.classList.contains('discipline')) {
-      setPath('#' + hash);
-      target.scrollIntoView({block:'start'});
-      if (focus) target.focus({preventScroll:true});
-      return;
+    current=target?.closest('.program');
+    sheets.hidden=Boolean(current);
+    if(current){
+      current.hidden=false;
+      document.title=current.querySelector('h2').textContent+' · Программа';
     }
-    if (!sheet) {
+    if(!target||(!current&&!sheets.contains(target))){
       setPath('');
-      if (focus) window.scrollTo(0, 0);
+      window.scrollTo(0,0);
       return;
     }
-    current = sheet;
-    displaySheet(sheet, true);
-    const chapter = target.closest('.chapter') || sheet.querySelector('.chapter');
-    chapter.open = true;
-    if (target.matches('.sub')) target.open = true;
-    updateToggle(sheet);
-    const dest = target.matches('details') ? target : sheet;
-    setPath('#' + dest.id);
-    dest.scrollIntoView({block:'start'});
-    if (focus) dest.querySelector('.heading, summary').focus({preventScroll:true});
+    setPath('#'+target.id);
+    target.scrollIntoView({block:'start'});
+    if (focus)target.focus({preventScroll:true});
   }
-
-  sheets.addEventListener('click', event => {
-    if(!event.target.closest('.sheet'))return;
-    const button = event.target.closest('button');
-    if (button) {
-      const sheet = button.closest('.sheet');
-      if (button.matches('.toggle')) {
-        const open = !!sheet.querySelector('details:not([open])');
-        sheet.querySelectorAll('details').forEach(item => item.open = open);
-        setPath('#' + sheet.id);
-        updateToggle(sheet);
-      } else if (sheet === current) {
-        const top = sheet.getBoundingClientRect().top;
-        collapse();
-        setPath('');
-        if (top < 0) sheet.scrollIntoView({block:'start'});
-      } else {
-        history.pushState(null, '', '#' + sheet.id);
-        navigate(true);
-      }
-      return;
+  function searchableTopics(section){
+    const labels=new Map();
+    const source=section.querySelector('template')?.content||section;
+    for(const li of source.querySelectorAll('li')){
+      labels.set(fold(li.textContent),{name:li.textContent,theory:li.dataset.theory});
     }
-    const summary = event.target.closest('summary');
-    if (!summary) return;
-    const item = summary.parentElement;
-    const parent = item.parentElement.closest('details,.sheet');
-    setPath('#' + (item.open ? parent.id : item.id));
-  });
-  sheets.addEventListener('toggle', e => {
-    if (current && e.target.closest('.sheet') === current) updateToggle(current);
-  },true);
-
-  // Reuse the published text for search so that there is no second copy of the course.
+    const theory=byId('read-'+section.id);
+    if(theory)for(const h of theory.querySelectorAll('h4[id]')){
+      labels.set(fold(h.textContent),{name:h.textContent,theory:h.id});
+    }
+    return [...labels.values()];
+  }
   function searchIndex() {
-    return Array.from(sheets.querySelectorAll('.sheet'), sheet => ({
-      group:sheet.previousElementSibling,
-      id:sheet.id, title:sheet.querySelector('.heading').textContent,
-      chapters:Array.from(sheet.querySelectorAll('.chapter'), chapter => ({
-        id:chapter.id, title:chapter.querySelector('h4').textContent,
+    return Array.from(programs.querySelectorAll('.program'), part => ({
+      group:byId('row-'+part.id.slice(5)).previousElementSibling,
+      id:part.id, title:part.querySelector('h2').textContent,
+      chapters:Array.from(part.querySelectorAll('.chapter'), chapter => ({
+        id:chapter.id, title:chapter.querySelector('h3').textContent,
         sections:Array.from(chapter.querySelectorAll('.sub'), section => ({
-          id:section.id, title:section.querySelector('summary').textContent,
-          topics:Array.from(section.querySelectorAll('li'), li => ({name:li.textContent,theory:li.dataset.theory}))
+          id:section.id, title:section.querySelector('.sub-title').textContent,
+          topics:searchableTopics(section)
         }))
       }))
     }));
@@ -176,6 +148,8 @@ function startOutline() {
     if (!term) savedY = window.scrollY;
     term = next;
     reading.search(Boolean(term));
+    programs.hidden=Boolean(term);
+    if(!term)sheets.hidden=Boolean(current)||reading.shown();
     items.hidden = !term;
     statusLine.hidden = true;
     items.replaceChildren();
@@ -200,7 +174,7 @@ function startOutline() {
     }
     items.append(fragment);
     statusLine.hidden = !!items.firstChild;
-    statusLine.textContent = statusLine.hidden ? '' : 'Совпадений в оглавлении нет.';
+    statusLine.textContent = statusLine.hidden ? '' : 'В этой программе совпадений нет.';
     window.scrollTo(0, 0);
   }
 
@@ -219,7 +193,7 @@ function startOutline() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
     const visible = [...sheets.querySelectorAll('.sheet')].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
-    const selected = reading.shown() ? menu.querySelector('[href="#part-'+reading.part()+'"]') : !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
+    const selected = reading.shown() ? menu.querySelector('[href="#part-'+reading.part()+'"]') : !term && (current||visible) && menu.querySelector('[href="#' + (current?.id||visible.id.replace('row-','part-')) + '"]');
     directory.showModal();
     if (selected) {
       selected.setAttribute('aria-current', 'location');

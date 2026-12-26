@@ -11,7 +11,7 @@ const reading=(()=>{
   const position=document.getElementById('last-read');
   let saved=null;
   function showBookmark(node){
-    if(!node||!host.contains(node)||!node.matches('.edition,.passage,.passage h4[id]'))return;
+    if(!position||!node||!host.contains(node)||!node.matches('.edition,.passage,.passage h4[id]'))return;
     const chapter=node.closest('.edition');
     const label=node.matches('h4')?node.textContent:node.querySelector('h2,h3').textContent;
     const link=position.querySelector('a');

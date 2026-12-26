@@ -4,22 +4,603 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Специальные дисциплины · English</title>
-  <link rel="icon" href="./mark.svg?v=b16431b9bbe6">
+  <link rel="icon" href="./mark.svg?v=f98910ff7bfa">
   <link rel="preload" href="./fonts/Manrope_400Regular.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="./outline.css?v=b16431b9bbe6">
-  
-  <script defer src="./outline.js?v=b16431b9bbe6"></script>
-  
+  <link rel="stylesheet" href="./outline.css?v=f98910ff7bfa">
+  <link rel="stylesheet" href="./reading.css?v=f98910ff7bfa">
+  <script defer src="./reading.js?v=f98910ff7bfa"></script>
+  <script defer src="./outline.js?v=f98910ff7bfa"></script>
+  <noscript><style>.tools,.preview,.toc-toggle{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
 </head>
-<body class="second">
+<body>
   <header class="mast">
     <nav class="bar" aria-label="Страницы курса">
-      <a class="brand" href="./index.html?v=b16431b9bbe6" aria-label="English. В начало"><span lang="en">English</span></a>
-      <a class="course" id="back" href="./index.html?v=b16431b9bbe6">Академический<br> английский</a>
-      <span class="special" aria-current="page">Специальные<br> дисциплины</span>
+      <a class="brand" href="./special.html?v=f98910ff7bfa" aria-label="English. В начало"><span lang="en">English</span></a>
+      <a class="course" id="back" href="./index.html?v=f98910ff7bfa">Академический<br> английский</a>
+      <h1 class="special" aria-current="page">Специальные<br> дисциплины</h1>
+      <div class="tools">
+        <button id="find" aria-label="Поиск по программе" aria-controls="search" aria-expanded="false">
+          <svg aria-hidden="true" viewBox="0 0 26 26"><circle cx="10.8" cy="10.8" r="8.3"/><path d="m17 17 7 7"/></svg>
+        </button>
+        <button id="open" aria-label="Все разделы" aria-haspopup="dialog" aria-controls="directory">
+          <svg aria-hidden="true" viewBox="0 0 30 24"><path d="M1 4h28M1 12h28M1 20h28"/></svg>
+        </button>
+      </div>
     </nav>
-    
+    <form id="search" class="search" role="search" hidden>
+      <input id="query" type="search" aria-label="Поиск по программе" placeholder="Поиск по программе" autocomplete="off" spellcheck="false">
+      <button id="reset" type="button" class="dismiss" aria-label="Закрыть поиск"></button>
+    </form>
   </header>
-  <main><h1>Специальные дисциплины</h1></main>
+  <main>
+    <div id="status" role="status" hidden></div>
+    <div id="sheets"><h2 class="discipline" id="unit-thematic" tabindex="-1">Тематическая лексика</h2>
+<section class="sheet" id="row-physical" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-physical">Лексика самочувствия, быта и досуга</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-body-words">Названия частей тела, физических ощущений и состояний</a>
+<a href="#chapter-clothing-care">Лексика ухода за собой и выбора одежды</a>
+<a href="#chapter-food-state">Названия продуктов и блюд, свойства пищи и способы приготовления</a>
+<a href="#chapter-everyday-time">Режим дня, свободное время и совместные занятия</a></div></div></section>
+<section class="sheet" id="row-matter" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-matter">Лексика движения, физических свойств и изменений предмета</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-position-motion">Глаголы положения и движения в пространстве</a>
+<a href="#chapter-contact-force">Глаголы физического воздействия и повреждения</a>
+<a href="#chapter-object-properties">Лексика формы, физических свойств и изменений вещества</a>
+<a href="#chapter-fabrication">Лексика изготовления, назначения и авторства</a></div></div></section>
+<section class="sheet" id="row-environment" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-environment">Лексика жилья, транспорта, географии и природных явлений</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-inhabited-space">Обозначения мест, зданий и жилья</a>
+<a href="#chapter-journey-words">Лексика городской инфраструктуры и транспорта</a>
+<a href="#chapter-landscape">Описание местности и положения на карте</a>
+<a href="#chapter-living-world">Лексика живой природы и экологии</a>
+<a href="#chapter-weather-processes">Погода, природные процессы и их последствия</a></div></div></section>
+<section class="sheet" id="row-thought" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-thought">Лексика восприятия, мышления и оценки</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-perception-words">Глаголы зрительного и слухового восприятия</a>
+<a href="#chapter-knowledge-words">Лексика знания, памяти и понимания</a>
+<a href="#chapter-judgment-words">Глаголы мнения, ожидания и принятия решений</a>
+<a href="#chapter-feeling-words">Лексика эмоций и межличностных отношений</a>
+<a href="#chapter-value-words">Оценочная лексика и критерии сравнения</a></div></div></section>
+<section class="sheet" id="row-action" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-action">Лексика действий, отношений и общественных институтов</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-event-reporting">Обозначение событий, их последствий и достоверности сообщений</a>
+<a href="#chapter-agency-words">Лексика намерения, побуждения, содействия и противодействия</a>
+<a href="#chapter-personal-ties">Лексика родства, дружбы, любви и доверия</a>
+<a href="#chapter-joint-action">Совместные решения и обязательства</a>
+<a href="#chapter-institutional-words">Лексика полномочий, официальных обращений и решений</a>
+<a href="#chapter-resources">Лексика труда, оплаты, владения и пользования</a></div></div></section>
+<section class="sheet" id="row-society" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-society">Лексика образования, общественной жизни, науки и культуры</a></h3></div>
+      <div class="preview"><div class="columns"><a href="#chapter-study-path">Названия учебных заведений, программ, степеней и академических должностей</a>
+<a href="#chapter-employment-life">Занятость и положение человека в организации</a>
+<a href="#chapter-civic-words">Общественно-политическая лексика и обозначения органов власти</a>
+<a href="#chapter-economic-words">Экономическая лексика производства, торговли и уровня жизни</a>
+<a href="#chapter-science-technology">Лексика научного исследования, измерений и техники</a>
+<a href="#chapter-media-events">Лексика издательского дела и средств массовой информации</a>
+<a href="#chapter-cultural-words">Лексика искусства, культурных традиций и убеждений</a></div></div></section></div>
+    <div id="programs" data-moved=""><section class="program" id="part-physical" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-physical">← Все разделы</a><h2>Лексика самочувствия, быта и досуга</h2></div>
+      <div class="program-content" id="reader-physical"><div class="chapter" id="chapter-body-words" tabindex="-1"><h3>Названия частей тела, физических ощущений и состояний</h3>
+<div class="sub" id="section-body-words-2stah1" tabindex="-1"><h4 class="sub-title">Части тела в описании действия</h4><ul><li>Область тела и место соприкосновения в сочетаниях с <span lang="en">arm</span>, <span lang="en">hand</span> и <span lang="en">wrist</span></li>
+<li>Движение и положение тела в <span lang="en">on foot</span>, <span lang="en">on one foot</span> и <span lang="en">on her feet</span></li>
+<li>Притяжательное местоимение и определённый артикль в <span lang="en">hold his hand</span> и <span lang="en">take him by the hand</span></li>
+<li>Часть тела в роли подлежащего в <span lang="en">my eyes watered</span> и <span lang="en">my hands shook</span></li></ul></div>
+<div class="sub" id="section-body-words-1wxo7xr" tabindex="-1"><h4 class="sub-title">Наименования ощущений и их причин</h4><ul><li>Локализация боли и причинение боли в непереходном и переходном употреблении <span lang="en">hurt</span></li>
+<li>Длительное неприятное ощущение при <span lang="en">ache</span> и болезненность участка тела при <span lang="en">sore</span></li>
+<li>Источник неудобства в <span lang="en">painful</span> и состояние человека в <span lang="en">in pain</span></li>
+<li>Ощущение холода, температура тела и простуда в <span lang="en">feel cold</span>, <span lang="en">be cold</span> и <span lang="en">have a cold</span></li></ul></div>
+<div class="sub" id="section-body-words-sqyik2" tabindex="-1"><h4 class="sub-title">Лексика усталости, сна и восстановления</h4><ul><li>Усталость и склонность ко сну в <span lang="en">tired</span> и <span lang="en">sleepy</span></li>
+<li>Переход ко сну, сон и пробуждение в <span lang="en">fall asleep</span>, <span lang="en">be asleep</span> и <span lang="en">wake up</span></li>
+<li>Восстановление после нагрузки и после болезни в <span lang="en">rest</span> и <span lang="en">recover</span></li>
+<li>Улучшение самочувствия и полное восстановление в <span lang="en">feel better</span> и <span lang="en">make a full recovery</span></li></ul></div>
+<div class="sub" id="section-body-words-1rh0z0o" tabindex="-1"><h4 class="sub-title">Описание симптомов и обращения за медицинской помощью</h4><ul><li>Общее самочувствие в <span lang="en">feel unwell</span> и отдельный признак в <span lang="en">feel dizzy</span></li>
+<li>Различие между <span lang="en">I was sick</span> и <span lang="en">I felt sick</span> в британском и американском употреблении</li>
+<li>Событие, повреждение и длительное состояние в <span lang="en">accident</span>, <span lang="en">injury</span> и <span lang="en">condition</span></li>
+<li>Назначенный и состоявшийся приём в <span lang="en">have an appointment</span> и <span lang="en">see a doctor</span></li>
+<li>Поступление в больницу, лечение и выписка в <span lang="en">be admitted</span>, <span lang="en">be treated</span> и <span lang="en">be discharged</span></li></ul></div></div>
+<div class="chapter" id="chapter-clothing-care" tabindex="-1"><h3>Лексика ухода за собой и выбора одежды</h3>
+<div class="sub" id="section-clothing-care-1r9xg7y" tabindex="-1"><h4 class="sub-title">Возвратные и каузативные конструкции с глаголами ухода за собой</h4><ul><li>Обычный уход за собой при <span lang="en">wash</span>, <span lang="en">shave</span> и <span lang="en">dress</span> без дополнения</li>
+<li>Самостоятельность действия при <span lang="en">dress oneself</span> и помощь другого при <span lang="en">get someone dressed</span></li>
+<li>Исполнитель и заказчик услуги в <span lang="en">cut my hair</span> и <span lang="en">have my hair cut</span></li></ul></div>
+<div class="sub" id="section-clothing-care-18gu799" tabindex="-1"><h4 class="sub-title">Предмет одежды и способ ношения</h4><ul><li>Материал, одежда в целом и отдельная вещь в <span lang="en">cloth</span>, <span lang="en">clothing</span> и <span lang="en">garment</span></li>
+<li>Надевание и ношение одежды в <span lang="en">put on</span>, <span lang="en">wear</span> и <span lang="en">have on</span></li>
+<li>Различие между <span lang="en">wear</span>, <span lang="en">carry</span> и <span lang="en">hold</span> при описании одной и той же вещи</li>
+<li>Смена одежды и выбор одежды для определённого случая в <span lang="en">change into</span> и <span lang="en">dress for</span></li></ul></div>
+<div class="sub" id="section-clothing-care-jr95pf" tabindex="-1"><h4 class="sub-title">Соответствие одежды размеру, внешности и ситуации</h4><ul><li>Соответствие размеру и уместность в <span lang="en">fit</span> и <span lang="en">suit</span></li>
+<li>Сочетаемость вещей между собой при <span lang="en">match</span> и <span lang="en">go with</span></li>
+<li>Признак вещи и её посадка на человеке в <span lang="en">tight</span>, <span lang="en">loose</span> и <span lang="en">close-fitting</span></li></ul></div></div>
+<div class="chapter" id="chapter-food-state" tabindex="-1"><h3>Названия продуктов и блюд, свойства пищи и способы приготовления</h3>
+<div class="sub" id="section-food-state-3h7fqf" tabindex="-1"><h4 class="sub-title">Исчисляемость названий продуктов и обозначение порций</h4><ul><li>Еда как вещество, приём пищи и отдельное блюдо в <span lang="en">food</span>, <span lang="en">meal</span> и <span lang="en">dish</span></li>
+<li>Названия животных и мяса на примере <span lang="en">chicken</span> и пары <span lang="en">pig</span> и <span lang="en">pork</span></li>
+<li>Часть целого, порция и единица продажи в <span lang="en">slice</span>, <span lang="en">serving</span> и <span lang="en">loaf</span></li></ul></div>
+<div class="sub" id="section-food-state-1wv5bo3" tabindex="-1"><h4 class="sub-title">Зрелость, свежесть и степень готовности продукта</h4><ul><li>Зрелость, свежесть и отсутствие тепловой обработки в <span lang="en">ripe</span>, <span lang="en">fresh</span> и <span lang="en">raw</span></li>
+<li>Недостаточная обработка в <span lang="en">undercooked</span> и отсутствие обработки в <span lang="en">uncooked</span></li>
+<li>Изменение текстуры хлеба и порча молока в <span lang="en">stale</span> и <span lang="en">sour</span></li>
+<li>Недавнее приготовление и сохранение свежести в <span lang="en">freshly baked</span> и <span lang="en">still fresh</span></li></ul></div>
+<div class="sub" id="section-food-state-1tm1omj" tabindex="-1"><h4 class="sub-title">Глаголы приготовления и приёма пищи</h4><ul><li>Нагревание жидкости и приготовление продукта в <span lang="en">boil water</span> и <span lang="en">boil an egg</span></li>
+<li>Проба на вкус и свойство блюда в двух конструкциях с <span lang="en">taste</span></li>
+<li>Приём пищи, еда небольшими порциями и завершение действия в <span lang="en">eat</span>, <span lang="en">nibble at</span> и <span lang="en">eat up</span></li>
+<li>Способ питья и объём глотка в <span lang="en">drink</span>, <span lang="en">sip</span> и <span lang="en">gulp</span></li></ul></div></div>
+<div class="chapter" id="chapter-everyday-time" tabindex="-1"><h3>Режим дня, свободное время и совместные занятия</h3>
+<div class="sub" id="section-everyday-time-11z2koh" tabindex="-1"><h4 class="sub-title">Обозначения сна, бодрствования и распорядка дня</h4><ul><li>Различия между <span lang="en">go to bed</span> и <span lang="en">go to sleep</span>, <span lang="en">wake up</span> и <span lang="en">get up</span></li>
+<li>Подъём позже обычного в <span lang="en">sleep in</span> и позже намеченного времени в <span lang="en">oversleep</span></li>
+<li>Отсутствие сна в <span lang="en">stay awake</span> и поздний отход ко сну в <span lang="en">stay up</span></li>
+<li>Привычное время в <span lang="en">on weekdays</span> и отдельный случай в <span lang="en">on a weekday</span></li></ul></div>
+<div class="sub" id="section-everyday-time-uyc106" tabindex="-1"><h4 class="sub-title">Обозначения свободного времени, перерыва и отпуска</h4><ul><li>Временное отсутствие на работе и отсутствие работы в <span lang="en">off work</span> и <span lang="en">out of work</span></li>
+<li>Перерыв и освобождение от работы на некоторое время в <span lang="en">take a break</span> и <span lang="en">take time off</span></li>
+<li>Выходной, государственный праздник и отпуск в <span lang="en">day off</span>, <span lang="en">public holiday</span> и <span lang="en">vacation</span></li>
+<li>Сочетаемость <span lang="en">spare</span>, <span lang="en">free</span> и <span lang="en">available</span> при указании свободного времени</li></ul></div>
+<div class="sub" id="section-everyday-time-4wwyfz" tabindex="-1"><h4 class="sub-title">Интерес, участие и присутствие</h4><ul><li>Интерес к занятию в <span lang="en">be interested in</span> и участие в нём в <span lang="en">take part in</span></li>
+<li>Начало нового занятия в <span lang="en">take up</span> и возвращение к нему в <span lang="en">get back into</span></li>
+<li>Присутствие на мероприятии в <span lang="en">attend</span> и участие в нём в <span lang="en">be involved in</span></li>
+<li>Названия зрителей, слушателей и аудитории <span lang="en">spectators</span>, <span lang="en">listeners</span> и <span lang="en">audience</span></li>
+<li>Выступление на сцене и посещение спектакля в <span lang="en">be in a play</span> и <span lang="en">go to a play</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a href="./special.html?v=f98910ff7bfa">К началу</a><a rel="next" href="#part-matter" aria-label="Следующий раздел · Лексика движения, физических свойств и изменений предмета">Следующий раздел</a></nav>
+      </div></section>
+<section class="program" id="part-matter" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-matter">← Все разделы</a><h2>Лексика движения, физических свойств и изменений предмета</h2></div>
+      <div class="program-content" id="reader-matter"><div class="chapter" id="chapter-position-motion" tabindex="-1"><h3>Глаголы положения и движения в пространстве</h3>
+<div class="sub" id="section-position-motion-ffcesm" tabindex="-1"><h4 class="sub-title">Положение относительно опоры и направление в пространстве</h4><ul><li>Положение предмета относительно опоры в <span lang="en">stand</span>, <span lang="en">lie</span> и <span lang="en">hang</span></li>
+<li>Направление лицевой стороны при <span lang="en">face</span> и вид из помещения при <span lang="en">overlook</span></li>
+<li>Взаимное положение предметов в <span lang="en">opposite</span>, <span lang="en">facing</span> и <span lang="en">back to back</span></li></ul></div>
+<div class="sub" id="section-position-motion-1yhhuml" tabindex="-1"><h4 class="sub-title">Путь и способ движения</h4><ul><li>Пересечение границы и способ перемещения в <span lang="en">enter</span> и <span lang="en">walk in</span></li>
+<li>Движение мимо ориентира и его пересечение в <span lang="en">go past</span> и <span lang="en">go across</span></li>
+<li>Потеря равновесия и падение в значениях <span lang="en">slip</span>, <span lang="en">trip</span> и <span lang="en">fall</span></li>
+<li>Путь в определённом направлении и прибытие к цели в <span lang="en">head for</span> и <span lang="en">reach</span></li></ul></div>
+<div class="sub" id="section-position-motion-ckd8ay" tabindex="-1"><h4 class="sub-title">Обозначение сопровождения, перевозки и доставки</h4><ul><li>Сопровождение, направление и доставка в <span lang="en">accompany</span>, <span lang="en">guide</span> и <span lang="en">deliver</span></li>
+<li>Встреча пассажира, высадка и проводы в <span lang="en">pick up</span>, <span lang="en">drop off</span> и <span lang="en">see off</span></li>
+<li>Самостоятельное движение и перевозка в <span lang="en">fly to</span> и <span lang="en">fly someone to</span></li></ul></div>
+<div class="sub" id="section-position-motion-1h83bqj" tabindex="-1"><h4 class="sub-title">Глаголы спортивного состязания</h4><ul><li>Участие в забеге и соревнование с противником в <span lang="en">race</span>, <span lang="en">race against</span> и <span lang="en">compete in</span></li>
+<li>Выбор дополнения при глаголах победы <span lang="en">beat</span> и <span lang="en">win</span></li>
+<li>Временное лидерство, обгон и победа в <span lang="en">lead</span>, <span lang="en">overtake</span> и <span lang="en">finish first</span></li></ul></div></div>
+<div class="chapter" id="chapter-contact-force" tabindex="-1"><h3>Глаголы физического воздействия и повреждения</h3>
+<div class="sub" id="section-contact-force-11fqt2r" tabindex="-1"><h4 class="sub-title">Касание, захват, давление и удар</h4><ul><li>Краткое касание, опора и длительное давление в <span lang="en">touch</span>, <span lang="en">lean on</span> и <span lang="en">press against</span></li>
+<li>Момент захвата и удержание в <span lang="en">grab</span>, <span lang="en">grasp</span> и <span lang="en">hold</span></li>
+<li>Направление усилия и смещение предмета при <span lang="en">push</span> и <span lang="en">pull</span></li>
+<li>Намеренный и случайный контакт при употреблении <span lang="en">hit</span> и <span lang="en">bump into</span></li></ul></div>
+<div class="sub" id="section-contact-force-1yer3im" tabindex="-1"><h4 class="sub-title">Вид повреждения и степень разрушения</h4><ul><li>Повреждение поверхности, трещина и разделение на части в <span lang="en">scratch</span>, <span lang="en">crack</span> и <span lang="en">split</span></li>
+<li>Связь способа разрушения со свойствами материала в <span lang="en">tear</span>, <span lang="en">snap</span> и <span lang="en">shatter</span></li>
+<li>Различия между <span lang="en">damage</span>, <span lang="en">destroy</span> и <span lang="en">ruin</span> по степени утраты функции</li>
+<li>Ослабление крепления и полное отделение в <span lang="en">come loose</span> и <span lang="en">come off</span></li></ul></div></div>
+<div class="chapter" id="chapter-object-properties" tabindex="-1"><h3>Лексика формы, физических свойств и изменений вещества</h3>
+<div class="sub" id="section-object-properties-1vc1edr" tabindex="-1"><h4 class="sub-title">Обозначение формы и размеров предмета</h4><ul><li>Очертание и объём в <span lang="en">circular</span>, <span lang="en">round</span> и <span lang="en">spherical</span></li>
+<li>Край, сторона и поверхность предмета в <span lang="en">edge</span>, <span lang="en">side</span> и <span lang="en">face</span></li>
+<li>Форма предмета и высота его расположения при выборе между <span lang="en">tall</span> и <span lang="en">high</span></li>
+<li>Выбор между <span lang="en">length</span>, <span lang="en">width</span>, <span lang="en">depth</span> и <span lang="en">thickness</span> при описании одного предмета</li></ul></div>
+<div class="sub" id="section-object-properties-t0oz9w" tabindex="-1"><h4 class="sub-title">Выражение веса, вместимости и размеров</h4><ul><li>Значения веса и взвешивания в непереходном и переходном употреблении <span lang="en">weigh</span></li>
+<li>Вместимость и фактическое содержимое в <span lang="en">hold</span> и <span lang="en">contain</span></li>
+<li>Положение единицы измерения в <span lang="en">two metres deep</span> и <span lang="en">a depth of two metres</span></li></ul></div>
+<div class="sub" id="section-object-properties-tn3z0t" tabindex="-1"><h4 class="sub-title">Физические свойства и состав материала</h4><ul><li>Жёсткость, твёрдость и прочность в <span lang="en">stiff</span>, <span lang="en">hard</span> и <span lang="en">strong</span></li>
+<li>Степень влажности в <span lang="en">damp</span>, <span lang="en">wet</span> и <span lang="en">soaked</span></li>
+<li>Значения прилагательного <span lang="en">solid</span> при описании состояния вещества, внутренней структуры и состава предмета</li></ul></div>
+<div class="sub" id="section-object-properties-q4z7j0" tabindex="-1"><h4 class="sub-title">Глаголы изменения температуры и состояния вещества</h4><ul><li>Плавление, оттаивание и растворение в <span lang="en">melt</span>, <span lang="en">thaw</span> и <span lang="en">dissolve</span></li>
+<li>Переходное и непереходное употребление <span lang="en">cool</span> и <span lang="en">heat</span></li>
+<li>Затвердевание, застывание смеси и замерзание в <span lang="en">harden</span>, <span lang="en">set</span> и <span lang="en">freeze</span></li></ul></div>
+<div class="sub" id="section-object-properties-bbhnnx" tabindex="-1"><h4 class="sub-title">Глаголы движения жидкости, утечки и поглощения</h4><ul><li>Источник утечки и вытекающая жидкость в двух употреблениях <span lang="en">leak</span></li>
+<li>Пролитая жидкость и переполнение ёмкости в <span lang="en">spill</span> и <span lang="en">overflow</span></li>
+<li>Проникновение сквозь материал и впитывание в <span lang="en">seep through</span> и <span lang="en">soak up</span></li></ul></div>
+<div class="sub" id="section-object-properties-kri0zh" tabindex="-1"><h4 class="sub-title">Цвет, освещённость и вид поверхности</h4><ul><li>Признак предмета и зрительное впечатление в <span lang="en">is blue</span> и <span lang="en">looks blue</span></li>
+<li>Светлый оттенок, яркость и насыщенность в <span lang="en">light</span>, <span lang="en">bright</span> и <span lang="en">deep</span></li>
+<li>Оттенок и тень в <span lang="en">a shade of green</span> и <span lang="en">in the shade</span></li>
+<li>Блеск, отражение и фактура в <span lang="en">shiny</span>, <span lang="en">glossy</span>, <span lang="en">matt</span> и <span lang="en">rough</span></li></ul></div></div>
+<div class="chapter" id="chapter-fabrication" tabindex="-1"><h3>Лексика изготовления, назначения и авторства</h3>
+<div class="sub" id="section-fabrication-1h0py4c" tabindex="-1"><h4 class="sub-title">Материал и способ изготовления</h4><ul><li>Состав готового предмета и исходное сырьё в <span lang="en">made of</span> и <span lang="en">made from</span></li>
+<li>Исходный материал в конструкции <span lang="en">made out of</span>, в том числе при повторном использовании предмета</li>
+<li>Отдельный ингредиент в сочетаниях с <span lang="en">made with</span></li>
+<li>Сборка из частей, строительство и серийный выпуск в <span lang="en">assemble</span>, <span lang="en">build</span> и <span lang="en">manufacture</span></li></ul></div>
+<div class="sub" id="section-fabrication-viez5q" tabindex="-1"><h4 class="sub-title">Обозначения инструментов, устройств и их назначения</h4><ul><li>Исчисляемые существительные <span lang="en">tool</span> и <span lang="en">device</span> и неисчисляемое <span lang="en">equipment</span></li>
+<li>Предназначение предмета и его фактическое использование в <span lang="en">designed for</span> и <span lang="en">used as</span></li>
+<li>Исправность устройства и успешность конкретного действия в употреблениях <span lang="en">work</span></li></ul></div>
+<div class="sub" id="section-fabrication-vdonnc" tabindex="-1"><h4 class="sub-title">Проектирование, заказ и авторство произведения</h4><ul><li>Проектирование, заказ и изготовление предмета в <span lang="en">design</span>, <span lang="en">commission</span> и <span lang="en">make</span></li>
+<li>Рисунок как процесс и как отдельная работа в <span lang="en">drawing</span></li>
+<li>Произведение, его экземпляр и воспроизведение в <span lang="en">work</span>, <span lang="en">copy</span> и <span lang="en">reproduction</span></li>
+<li>Автор произведения и изображённый человек в <span lang="en">a portrait by</span> и <span lang="en">a portrait of</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a rel="prev" href="#part-physical" aria-label="Предыдущий раздел · Лексика самочувствия, быта и досуга">Предыдущий раздел</a><a href="./special.html?v=f98910ff7bfa">К началу</a><a rel="next" href="#part-environment" aria-label="Следующий раздел · Лексика жилья, транспорта, географии и природных явлений">Следующий раздел</a></nav>
+      </div></section>
+<section class="program" id="part-environment" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-environment">← Все разделы</a><h2>Лексика жилья, транспорта, географии и природных явлений</h2></div>
+      <div class="program-content" id="reader-environment"><div class="chapter" id="chapter-inhabited-space" tabindex="-1"><h3>Обозначения мест, зданий и жилья</h3>
+<div class="sub" id="section-inhabited-space-dl5pas" tabindex="-1"><h4 class="sub-title">Место, пространство и территория учреждения</h4><ul><li>Место как точка, свободное пространство и положение предмета в <span lang="en">place</span>, <span lang="en">space</span> и <span lang="en">position</span></li>
+<li>Помещение и достаточное пространство в <span lang="en">a room</span> и <span lang="en">room for</span></li>
+<li>Место объекта, прилегающая территория и помещения организации в <span lang="en">site</span>, <span lang="en">grounds</span> и <span lang="en">premises</span></li></ul></div>
+<div class="sub" id="section-inhabited-space-19yrt7c" tabindex="-1"><h4 class="sub-title">Обозначения дома, места жительства и происхождения</h4><ul><li>Здание и место проживания в значениях <span lang="en">house</span> и <span lang="en">home</span></li>
+<li>Место жительства и место работы в <span lang="en">live</span> и <span lang="en">be based</span></li>
+<li>Место проживания, происхождение и чувство принадлежности в <span lang="en">live in</span>, <span lang="en">come from</span> и <span lang="en">belong</span></li></ul></div>
+<div class="sub" id="section-inhabited-space-1i91qqr" tabindex="-1"><h4 class="sub-title">Названия городских территорий и административных единиц</h4><ul><li>Окрестность, городской район и административная территория в <span lang="en">neighbourhood</span>, <span lang="en">district</span> и <span lang="en">borough</span></li>
+<li>Пригород и отдельное поселение в <span lang="en">suburb</span> и <span lang="en">town</span></li>
+<li>Застроенная территория и административные границы города в <span lang="en">urban area</span> и <span lang="en">city limits</span></li></ul></div>
+<div class="sub" id="section-inhabited-space-1acfo8" tabindex="-1"><h4 class="sub-title">Жильё и домашние вещи</h4><ul><li>Отдельное жильё в <span lang="en">a flat</span> и <span lang="en">an apartment</span>, здание в <span lang="en">a block of flats</span></li>
+<li>Количество комнат и вместимость помещения в <span lang="en">three rooms</span> и <span lang="en">room for three</span></li>
+<li>Предметы обстановки и отдельная вещь в <span lang="en">furniture</span> и <span lang="en">a piece of furniture</span></li>
+<li>Стационарные элементы интерьера и бытовые приборы в <span lang="en">fixture</span> и <span lang="en">appliance</span></li>
+<li>Названия шкафов и мест хранения <span lang="en">cupboard</span>, <span lang="en">cabinet</span>, <span lang="en">wardrobe</span> и <span lang="en">closet</span></li></ul></div>
+<div class="sub" id="section-inhabited-space-13jkabh" tabindex="-1"><h4 class="sub-title">Проживание, аренда и переезд</h4><ul><li>Постоянное и временное проживание в <span lang="en">live</span> и <span lang="en">stay</span>, длительная форма <span lang="en">be staying</span></li>
+<li>Плата за жильё и сдача его внаём в <span lang="en">pay rent</span>, <span lang="en">rent from</span> и <span lang="en">rent out</span></li>
+<li>Владелец, наниматель и проживающий в <span lang="en">owner</span>, <span lang="en">tenant</span> и <span lang="en">occupant</span></li>
+<li>Переезд как смена жилья и освобождение помещения в <span lang="en">move house</span>, <span lang="en">move in</span> и <span lang="en">move out</span></li></ul></div></div>
+<div class="chapter" id="chapter-journey-words" tabindex="-1"><h3>Лексика городской инфраструктуры и транспорта</h3>
+<div class="sub" id="section-journey-words-xm5doj" tabindex="-1"><h4 class="sub-title">Расположение объектов на улице и внутри здания</h4><ul><li>Угол улицы и угол комнаты в <span lang="en">on the corner</span> и <span lang="en">in the corner</span></li>
+<li>Подход к зданию и вход внутрь в <span lang="en">reach</span>, <span lang="en">enter</span> и <span lang="en">go into</span></li>
+<li>Нумерация этажей и значение <span lang="en">first floor</span> в Великобритании и США</li>
+<li>Точка обслуживания и организация в <span lang="en">counter</span>, <span lang="en">branch</span> и <span lang="en">office</span></li></ul></div>
+<div class="sub" id="section-journey-words-1s6my4r" tabindex="-1"><h4 class="sub-title">Обозначение поездки, направления и пересадки</h4><ul><li>Поездка как целое в <span lang="en">a trip</span> и путь между пунктами в <span lang="en">a journey</span></li>
+<li>Поездки как сфера деятельности в <span lang="en">travel</span> и регулярная дорога на работу в <span lang="en">commute</span></li>
+<li>Направление движения относительно говорящего при <span lang="en">bring</span>, <span lang="en">take</span>, <span lang="en">come</span> и <span lang="en">go</span></li>
+<li>Смена транспорта в <span lang="en">change trains</span>, пересадка в <span lang="en">a connection</span> и остановка в <span lang="en">a stopover</span></li></ul></div>
+<div class="sub" id="section-journey-words-695kcm" tabindex="-1"><h4 class="sub-title">Маршрут и расписание</h4><ul><li>Пункт назначения с предлогом <span lang="en">to</span> и направление движения с суффиксом -<span lang="en">bound</span></li>
+<li>Промежуточная и конечная остановки в объявлениях с <span lang="en">calls at</span> и <span lang="en">terminates at</span></li>
+<li>Платформа, путь и выход на посадку в <span lang="en">platform</span>, <span lang="en">track</span> и <span lang="en">gate</span></li>
+<li>Соответствие расписанию в <span lang="en">on time</span> и достаточность времени до другого события в <span lang="en">in time</span></li>
+<li>Различие между опозданием на рейс в <span lang="en">missed the flight</span> и задержкой рейса в <span lang="en">the flight was delayed</span></li></ul></div></div>
+<div class="chapter" id="chapter-landscape" tabindex="-1"><h3>Описание местности и положения на карте</h3>
+<div class="sub" id="section-landscape-xocvz9" tabindex="-1"><h4 class="sub-title">Названия элементов рельефа и береговой линии</h4><ul><li>Материал, поверхность под ногами и территория в <span lang="en">soil</span>, <span lang="en">ground</span> и <span lang="en">land</span></li>
+<li>Речной берег, кромка воды и морское побережье в <span lang="en">bank</span>, <span lang="en">shore</span> и <span lang="en">coast</span></li>
+<li>Склон, долина и горный проход в <span lang="en">slope</span>, <span lang="en">valley</span> и <span lang="en">pass</span></li>
+<li>Линия берега и направление движения в <span lang="en">along the coast</span>, <span lang="en">off the coast</span> и <span lang="en">inland</span></li></ul></div>
+<div class="sub" id="section-landscape-1fj4bi2" tabindex="-1"><h4 class="sub-title">Направление, расстояние и положение относительно ориентира</h4><ul><li>Место внутри области и место за её границей в <span lang="en">in the north of</span> и <span lang="en">to the north of</span></li>
+<li>Направление течения в <span lang="en">upstream</span> и <span lang="en">downstream</span></li>
+<li>Расстояние, маршрут и поездка в <span lang="en">distance</span>, <span lang="en">route</span> и <span lang="en">journey</span></li>
+<li>Физическая преграда и условная линия на карте в <span lang="en">barrier</span>, <span lang="en">boundary</span> и <span lang="en">border</span></li></ul></div>
+<div class="sub" id="section-landscape-1q00kx1" tabindex="-1"><h4 class="sub-title">Географические названия и употребление артикля</h4><ul><li>Нулевой артикль в <span lang="en">Lake Victoria</span> и определённый артикль в <span lang="en">the Thames</span></li>
+<li>Нулевой артикль в названиях отдельных вершин и определённый артикль в названиях горных систем</li></ul></div></div>
+<div class="chapter" id="chapter-living-world" tabindex="-1"><h3>Лексика живой природы и экологии</h3>
+<div class="sub" id="section-living-world-15gtv55" tabindex="-1"><h4 class="sub-title">Особь, биологический вид и популяция</h4><ul><li>Вид, отдельный организм и популяция в <span lang="en">species</span>, <span lang="en">individual</span> и <span lang="en">population</span></li>
+<li>Различия между видом, породой животного и сортом растения в <span lang="en">species</span>, <span lang="en">breed</span> и <span lang="en">variety</span></li>
+<li>Собирательное значение <span lang="en">wildlife</span> и способы обозначить отдельных животных</li>
+<li>Животное и его роль в жизни человека в <span lang="en">pet</span>, <span lang="en">livestock</span> и <span lang="en">working animal</span></li></ul></div>
+<div class="sub" id="section-living-world-10f06av" tabindex="-1"><h4 class="sub-title">Стадии развития растений и названия сельскохозяйственных процессов</h4><ul><li>Рост организма и выращивание растений в конструкциях с <span lang="en">grow</span></li>
+<li>Прорастание, цветение и образование плодов в <span lang="en">germinate</span>, <span lang="en">flower</span> и <span lang="en">bear fruit</span></li>
+<li>Растущая культура, урожай и его сбор в <span lang="en">crop</span>, <span lang="en">yield</span> и <span lang="en">harvest</span></li>
+<li>Увядание, отмирание и разложение в <span lang="en">wilt</span>, <span lang="en">die</span> и <span lang="en">decay</span></li></ul></div>
+<div class="sub" id="section-living-world-1h8iqib" tabindex="-1"><h4 class="sub-title">Лексика местообитания и распространения видов</h4><ul><li>Место обитания, область распространения и среда в <span lang="en">habitat</span>, <span lang="en">range</span> и <span lang="en">environment</span></li>
+<li>Происхождение вида и его нынешнее распространение в <span lang="en">native to</span> и <span lang="en">found in</span></li>
+<li>Речная среда обитания в сочетаниях <span lang="en">river bank</span>, <span lang="en">river bed</span> и <span lang="en">river mouth</span></li>
+<li>Суша и почва как среда обитания в сочетаниях <span lang="en">on land</span>, <span lang="en">on the ground</span> и <span lang="en">in the soil</span></li></ul></div></div>
+<div class="chapter" id="chapter-weather-processes" tabindex="-1"><h3>Погода, природные процессы и их последствия</h3>
+<div class="sub" id="section-weather-processes-npugmj" tabindex="-1"><h4 class="sub-title">Обозначения погоды, климата и отдельных метеорологических явлений</h4><ul><li>Погода в данный момент и долговременные особенности климата в <span lang="en">weather</span> и <span lang="en">climate</span></li>
+<li>Протяжённость явления и отдельный эпизод в <span lang="en">rain</span>, <span lang="en">a shower</span> и <span lang="en">a spell of rain</span></li>
+<li>Порыв ветра и устойчивый ветер в <span lang="en">gust</span> и <span lang="en">steady wind</span></li>
+<li>Количество осадков за период в <span lang="en">total rainfall</span> и интенсивность в <span lang="en">rainfall rate</span></li></ul></div>
+<div class="sub" id="section-weather-processes-jkrozq" tabindex="-1"><h4 class="sub-title">Природное явление, процесс и его результат</h4><ul><li>Снегопад и лежащий снег в разных употреблениях <span lang="en">snow</span></li>
+<li>Выход реки из берегов и затопление территории в <span lang="en">overflow</span> и <span lang="en">flood</span></li>
+<li>Постепенное разрушение поверхности и смещение грунта в <span lang="en">erosion</span> и <span lang="en">landslide</span></li></ul></div>
+<div class="sub" id="section-weather-processes-1o50lcm" tabindex="-1"><h4 class="sub-title">Переносные значения природоведческой лексики</h4><ul><li>Прямые и переносные значения <span lang="en">source</span>, <span lang="en">flow</span> и <span lang="en">channel</span> в географии и экономике</li>
+<li>Погода, воздействие среды на материал и преодоление трудностей в употреблениях <span lang="en">weather</span></li>
+<li>Физическая нагрузка и психологическое давление в сочетаниях с <span lang="en">pressure</span></li>
+<li>Рост организма и изменение показателя в сочетаниях с <span lang="en">growth</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a rel="prev" href="#part-matter" aria-label="Предыдущий раздел · Лексика движения, физических свойств и изменений предмета">Предыдущий раздел</a><a href="./special.html?v=f98910ff7bfa">К началу</a><a rel="next" href="#part-thought" aria-label="Следующий раздел · Лексика восприятия, мышления и оценки">Следующий раздел</a></nav>
+      </div></section>
+<section class="program" id="part-thought" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-thought">← Все разделы</a><h2>Лексика восприятия, мышления и оценки</h2></div>
+      <div class="program-content" id="reader-thought"><div class="chapter" id="chapter-perception-words" tabindex="-1"><h3>Глаголы зрительного и слухового восприятия</h3>
+<div class="sub" id="section-perception-words-5d71hl" tabindex="-1"><h4 class="sub-title">Направленное внимание и непроизвольное восприятие</h4><ul><li>Наличие объекта в поле зрения и направление взгляда при <span lang="en">see</span> и <span lang="en">look at</span></li>
+<li>Наблюдение за развитием действия при <span lang="en">watch</span></li>
+<li>Слуховое восприятие и намеренное внимание при <span lang="en">hear</span> и <span lang="en">listen</span></li>
+<li>Обнаружение изменения при <span lang="en">notice</span> и наблюдение за процессом при <span lang="en">observe</span></li></ul></div>
+<div class="sub" id="section-perception-words-oh9ecn" tabindex="-1"><h4 class="sub-title">Многозначность глаголов восприятия и выражение предположения</h4><ul><li>Визуальный опыт, встреча и понимание в разных употреблениях <span lang="en">see</span></li>
+<li>Различие между осведомлённостью и получением известия в <span lang="en">have heard of</span> и <span lang="en">have heard from</span></li>
+<li>Внешнее впечатление и оценка достоверности при <span lang="en">look</span> и <span lang="en">sound</span></li>
+<li>Оттенки предположения при <span lang="en">seem</span> и <span lang="en">appear</span></li></ul></div>
+<div class="sub" id="section-perception-words-piuegl" tabindex="-1"><h4 class="sub-title">Восприятие звука и распознавание речи</h4><ul><li>Слышимость голоса в <span lang="en">hear a voice</span> и разборчивость речи в <span lang="en">make out the words</span></li>
+<li>Узнавание голоса в <span lang="en">recognise a voice</span> и установление личности говорящего в <span lang="en">identify the speaker</span></li>
+<li>Случайно услышанный разговор в <span lang="en">overhear</span> и намеренное подслушивание в <span lang="en">eavesdrop</span></li>
+<li>Пропущенное имя в <span lang="en">I didn’t catch your name</span> и неверно расслышанные слова в <span lang="en">I misheard you</span></li></ul></div></div>
+<div class="chapter" id="chapter-knowledge-words" tabindex="-1"><h3>Лексика знания, памяти и понимания</h3>
+<div class="sub" id="section-knowledge-words-1ageyhk" tabindex="-1"><h4 class="sub-title">Знакомство с предметом, знание факта и получение новых сведений</h4><ul><li>Знакомство с человеком, знание факта и владение способом действия при <span lang="en">know</span></li>
+<li>Сведения о предмете и его узнавание при <span lang="en">know of</span> и <span lang="en">recognise</span></li>
+<li>Осведомлённость о риске и понимание последствий в <span lang="en">be aware of</span> и <span lang="en">understand</span></li>
+<li>Получение новых сведений в <span lang="en">find out</span> и осознание факта в <span lang="en">realise</span></li></ul></div>
+<div class="sub" id="section-knowledge-words-1alsfej" tabindex="-1"><h4 class="sub-title">Память и узнавание</h4><ul><li>Самостоятельное воспоминание и внешний повод при <span lang="en">remember</span> и <span lang="en">remind</span></li>
+<li>Воспроизведение подробностей при <span lang="en">recall</span></li>
+<li>Сходство с прошлым опытом при <span lang="en">remind someone of</span></li>
+<li>Напоминание о предстоящем действии при <span lang="en">remind someone to</span></li></ul></div>
+<div class="sub" id="section-knowledge-words-2udb0e" tabindex="-1"><h4 class="sub-title">Неполное понимание, ошибочное толкование и невнимание</h4><ul><li>Степень и характер непонимания в <span lang="en">not fully understand</span>, <span lang="en">misunderstand</span> и <span lang="en">confuse one thing with another</span></li>
+<li>Пропущенная деталь при <span lang="en">overlook</span> и сознательное игнорирование при <span lang="en">ignore</span></li>
+<li>Неоднозначность сообщения в <span lang="en">ambiguous</span> и неуверенность адресата в <span lang="en">unsure</span></li></ul></div>
+<div class="sub" id="section-knowledge-words-2dpzzn" tabindex="-1"><h4 class="sub-title">Опыт, квалификация и источники сведений</h4><ul><li>Знакомство с методом в <span lang="en">be familiar with</span> и опыт применения в <span lang="en">have experience of</span></li>
+<li>Подготовка специалиста и предоставленные полномочия в <span lang="en">qualified to</span> и <span lang="en">authorised to</span></li>
+<li>Знание из первых рук и сведения со слов других в <span lang="en">first-hand knowledge</span> и <span lang="en">hearsay</span></li>
+<li>Косвенный вывод и прямое сообщение в <span lang="en">I gathered from her reply</span> и <span lang="en">She told me explicitly</span></li></ul></div></div>
+<div class="chapter" id="chapter-judgment-words" tabindex="-1"><h3>Глаголы мнения, ожидания и принятия решений</h3>
+<div class="sub" id="section-judgment-words-1f14e9a" tabindex="-1"><h4 class="sub-title">Отношение к истинности сообщения</h4><ul><li>Мнение о предмете и размышление о нём при <span lang="en">think of</span> и <span lang="en">think about</span></li>
+<li>Доверие к словам человека и вера в его способности при <span lang="en">believe</span> и <span lang="en">believe in</span></li>
+<li>Предположение без проверки и принятие условия при <span lang="en">assume</span></li>
+<li>Подозрение в наличии обстоятельства и сомнение в нём при <span lang="en">suspect</span> и <span lang="en">doubt</span></li></ul></div>
+<div class="sub" id="section-judgment-words-1c2xqhd" tabindex="-1"><h4 class="sub-title">Ожидаемые, желаемые и запланированные события</h4><ul><li>Ожидаемый и желательный исходы при <span lang="en">expect</span> и <span lang="en">hope</span></li>
+<li>Намерение и прогноз при <span lang="en">intend</span> и <span lang="en">anticipate</span></li>
+<li>Намерение и его неосуществлённость при употреблении <span lang="en">meant to</span></li></ul></div>
+<div class="sub" id="section-judgment-words-jdi6ro" tabindex="-1"><h4 class="sub-title">Оценка вариантов, предпочтение и пересмотр решения</h4><ul><li>Сопоставление возможностей при <span lang="en">consider</span> и <span lang="en">weigh</span></li>
+<li>Предпочтение одного варианта и готовность принять другой при <span lang="en">prefer</span> и <span lang="en">settle for</span></li>
+<li>Смена взгляда и пересмотр решения при <span lang="en">change one’s mind</span> и <span lang="en">reconsider</span></li></ul></div>
+<div class="sub" id="section-judgment-words-1kbfnn9" tabindex="-1"><h4 class="sub-title">Допущение, вывод и степень уверенности</h4><ul><li>Рабочее допущение в <span lang="en">Let us assume</span> и вывод по косвенным признакам в <span lang="en">I gather</span></li>
+<li>Предположение по умолчанию в <span lang="en">presume</span> и обоснованный вывод в <span lang="en">infer</span></li>
+<li>Подразумеваемое говорящим и вывод слушателя в значениях <span lang="en">imply</span> и <span lang="en">infer</span></li>
+<li>Выражение сомнения в <span lang="en">I doubt it</span> и отрицание оснований для сомнения в <span lang="en">I have no reason to doubt it</span></li>
+<li>Признание возможного исхода без прогноза в <span lang="en">I wouldn’t rule it out</span></li></ul></div></div>
+<div class="chapter" id="chapter-feeling-words" tabindex="-1"><h3>Лексика эмоций и межличностных отношений</h3>
+<div class="sub" id="section-feeling-words-1e3qa78" tabindex="-1"><h4 class="sub-title">Обозначение причины и объекта эмоции</h4><ul><li>Опасение за другого и страх перед ним при <span lang="en">afraid for</span> и <span lang="en">afraid of</span></li>
+<li>Тревога за исход и стремление к действию в <span lang="en">anxious about</span> и <span lang="en">anxious to</span></li>
+<li>Причина раздражения и его адресат при <span lang="en">annoyed about</span> и <span lang="en">annoyed with</span></li>
+<li>Чувство вины, стыд и смущение при <span lang="en">guilt</span>, <span lang="en">shame</span> и <span lang="en">embarrassment</span></li></ul></div>
+<div class="sub" id="section-feeling-words-bqp2p8" tabindex="-1"><h4 class="sub-title">Сила, длительность и внешние проявления эмоций</h4><ul><li>Временное состояние и устойчивая склонность в <span lang="en">feel anxious</span> и <span lang="en">be prone to anxiety</span></li>
+<li>Слабая степень чувства и сдержанная реакция в <span lang="en">slightly upset</span> и <span lang="en">hiding one’s distress</span></li>
+<li>Реакция на неудачу в <span lang="en">upset</span>, <span lang="en">disappointed</span> и <span lang="en">frustrated</span></li></ul></div>
+<div class="sub" id="section-feeling-words-r1lpe0" tabindex="-1"><h4 class="sub-title">Сочувствие, сострадание и эмпатия</h4><ul><li>Сочувствие человеку и согласие с его позицией при <span lang="en">sympathy</span></li>
+<li>Различие между жалостью и состраданием в <span lang="en">pity</span> и <span lang="en">compassion</span></li>
+<li>Собственное переживание и представление о чувствах другого при <span lang="en">empathy</span></li></ul></div>
+<div class="sub" id="section-feeling-words-1t1sygi" tabindex="-1"><h4 class="sub-title">Привязанность, обида, зависть и другие чувства по отношению к человеку</h4><ul><li>Привязанность к близкому человеку в <span lang="en">be fond of</span> и восхищение его качествами в <span lang="en">admire</span></li>
+<li>Обида на поступок в <span lang="en">take offence</span> и длительное чувство обиды в <span lang="en">resentment</span></li>
+<li>Чужое преимущество и опасение утратить близость в употреблениях <span lang="en">envy</span> и <span lang="en">jealousy</span></li>
+<li>Тоска по близкому человеку в <span lang="en">miss someone</span> и сожаление об упущенной возможности в <span lang="en">regret missing a chance</span></li>
+<li>Различные основания для благодарности и облегчения в <span lang="en">grateful</span> и <span lang="en">relieved</span></li></ul></div></div>
+<div class="chapter" id="chapter-value-words" tabindex="-1"><h3>Оценочная лексика и критерии сравнения</h3>
+<div class="sub" id="section-value-words-11bpupd" tabindex="-1"><h4 class="sub-title">Критерий и предмет оценки</h4><ul><li>Полезность, ценность и значимость в <span lang="en">useful</span>, <span lang="en">valuable</span> и <span lang="en">important</span></li>
+<li>Стоимость, ценность и оправданность затрат в <span lang="en">cost</span>, <span lang="en">value</span> и <span lang="en">worth</span></li>
+<li>Надёжность источника в <span lang="en">reliable</span> и точность сообщения в <span lang="en">accurate</span></li>
+<li>Справедливость решения и равенство условий в <span lang="en">fair</span> и <span lang="en">equal</span></li></ul></div>
+<div class="sub" id="section-value-words-cbelia" tabindex="-1"><h4 class="sub-title">Оценочная окраска близких по значению слов</h4><ul><li>Настойчивость и упрямство в <span lang="en">persistent</span> и <span lang="en">stubborn</span></li>
+<li>Бережливость и скупость в <span lang="en">thrifty</span> и <span lang="en">stingy</span></li>
+<li>Уверенность и самоуверенность в <span lang="en">confident</span> и <span lang="en">overconfident</span></li>
+<li>Одобрение и признание допустимости в <span lang="en">approve of</span> и <span lang="en">find acceptable</span></li></ul></div>
+<div class="sub" id="section-value-words-16g7vss" tabindex="-1"><h4 class="sub-title">Эффективность, достаточность и степень сходства</h4><ul><li>Достижение цели в <span lang="en">effective</span> и разумное использование ресурсов в <span lang="en">efficient</span></li>
+<li>Достаточность и соответствие назначению в <span lang="en">adequate</span>, <span lang="en">sufficient</span> и <span lang="en">fit for purpose</span></li>
+<li>Строгое совпадение в <span lang="en">identical</span> и сходство по отдельным признакам в <span lang="en">similar</span></li>
+<li>Сопоставимость величин и близость их значений в двух толкованиях <span lang="en">comparable</span></li>
+<li>Величина и значимость различия в <span lang="en">substantial</span> и <span lang="en">significant</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a rel="prev" href="#part-environment" aria-label="Предыдущий раздел · Лексика жилья, транспорта, географии и природных явлений">Предыдущий раздел</a><a href="./special.html?v=f98910ff7bfa">К началу</a><a rel="next" href="#part-action" aria-label="Следующий раздел · Лексика действий, отношений и общественных институтов">Следующий раздел</a></nav>
+      </div></section>
+<section class="program" id="part-action" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-action">← Все разделы</a><h2>Лексика действий, отношений и общественных институтов</h2></div>
+      <div class="program-content" id="reader-action"><div class="chapter" id="chapter-event-reporting" tabindex="-1"><h3>Обозначение событий, их последствий и достоверности сообщений</h3>
+<div class="sub" id="section-event-reporting-18h8wxs" tabindex="-1"><h4 class="sub-title">Названия событий, поступков и обстоятельств</h4><ul><li>Нейтральное обозначение события в <span lang="en">occurrence</span> и обозначение происшествия в <span lang="en">incident</span></li>
+<li>Отдельный поступок в <span lang="en">act</span> и поведение в <span lang="en">conduct</span></li>
+<li>Условие и обстоятельство в <span lang="en">condition</span> и <span lang="en">circumstance</span></li>
+<li>Состояние дел в <span lang="en">situation</span> и изменение хода событий в <span lang="en">development</span></li></ul></div>
+<div class="sub" id="section-event-reporting-1fuld38" tabindex="-1"><h4 class="sub-title">Выявление события, сообщение о нём и описание последствий</h4><ul><li>Первое проявление, обнаружение и обнародование в <span lang="en">emerge</span>, <span lang="en">detect</span> и <span lang="en">disclose</span></li>
+<li>Попытка без указания результата в <span lang="en">attempt</span> и исход действия в <span lang="en">outcome</span></li>
+<li>Непосредственное следствие и более широкое влияние в <span lang="en">consequence</span> и <span lang="en">impact</span></li>
+<li>Временная последовательность и возможная причинная связь в обороте <span lang="en">in the wake of</span></li></ul></div>
+<div class="sub" id="section-event-reporting-lptkl4" tabindex="-1"><h4 class="sub-title">Глаголы признания, оспаривания и опровержения</h4><ul><li>Признание факта в <span lang="en">acknowledge</span> и признание неприятного факта в <span lang="en">admit</span></li>
+<li>Оспаривание данных в <span lang="en">dispute the figures</span> и отрицание обвинения в <span lang="en">deny the allegation</span></li>
+<li>Оспаривание и опровержение утверждения в <span lang="en">challenge a claim</span> и <span lang="en">refute a claim</span></li>
+<li>Оспаривание источника, точности и объяснения данных в сочетаниях с <span lang="en">question</span></li></ul></div></div>
+<div class="chapter" id="chapter-agency-words" tabindex="-1"><h3>Лексика намерения, побуждения, содействия и противодействия</h3>
+<div class="sub" id="section-agency-words-1l1fik4" tabindex="-1"><h4 class="sub-title">Намерение, побуждение и причина</h4><ul><li>Осознанная цель и побуждение в <span lang="en">aim</span>, <span lang="en">intention</span> и <span lang="en">motive</span></li>
+<li>Объяснение и оправдание поступка в <span lang="en">reason</span> и <span lang="en">excuse</span></li>
+<li>Убеждение, побуждение и самостоятельное решение в <span lang="en">persuade</span>, <span lang="en">convince</span>, <span lang="en">prompt</span> и <span lang="en">decide</span></li></ul></div>
+<div class="sub" id="section-agency-words-17ba8vj" tabindex="-1"><h4 class="sub-title">Глаголы причинения, содействия и побуждения</h4><ul><li>Прямая и сопутствующая причина в <span lang="en">cause</span> и <span lang="en">contribute to</span></li>
+<li>Создание возможности в <span lang="en">enable</span> и значения разрешения и возможности в <span lang="en">allow</span></li>
+<li>Разрешение и допущение нежелательного исхода при <span lang="en">let</span></li>
+<li>Попытка повлиять на решение и удавшееся убеждение при <span lang="en">urge</span> и <span lang="en">persuade</span></li></ul></div>
+<div class="sub" id="section-agency-words-1clc250" tabindex="-1"><h4 class="sub-title">Предотвращение, ограничение и устранение препятствий</h4><ul><li>Предотвращение события в <span lang="en">prevent</span> и снижение его вероятности в <span lang="en">reduce the risk of</span></li>
+<li>Вмешательство в процесс и помеха его завершению при <span lang="en">interfere with</span> и <span lang="en">hinder</span></li>
+<li>Избегание ситуации и сознательный отказ от действия при <span lang="en">avoid</span> и <span lang="en">refrain from</span></li>
+<li>Снятие запрета в <span lang="en">lift a ban</span> и устранение препятствия в <span lang="en">remove a barrier</span></li></ul></div></div>
+<div class="chapter" id="chapter-personal-ties" tabindex="-1"><h3>Лексика родства, дружбы, любви и доверия</h3>
+<div class="sub" id="section-personal-ties-xzrcsg" tabindex="-1"><h4 class="sub-title">Знакомство, близость и родство</h4><ul><li>Знакомый, друг и близкий друг в <span lang="en">acquaintance</span>, <span lang="en">friend</span> и <span lang="en">close friend</span></li>
+<li>Родство и совместное проживание в <span lang="en">family</span> и <span lang="en">household</span></li>
+<li>Родственные отношения при <span lang="en">step</span>-, <span lang="en">half</span>- и -<span lang="en">in-law</span></li>
+<li>Личные и профессиональные отношения в употреблениях <span lang="en">partner</span></li></ul></div>
+<div class="sub" id="section-personal-ties-1xqa2iu" tabindex="-1"><h4 class="sub-title">Названия социальных ролей и членства в группе</h4><ul><li>Близость, совместная деятельность и родство в <span lang="en">friend</span>, <span lang="en">colleague</span> и <span lang="en">relative</span></li>
+<li>Отношение человека к месту в <span lang="en">resident</span>, <span lang="en">local</span> и <span lang="en">visitor</span></li>
+<li>Член группы, членство и штат сотрудников в <span lang="en">member</span>, <span lang="en">membership</span> и <span lang="en">staff</span></li></ul></div>
+<div class="sub" id="section-personal-ties-16s73ea" tabindex="-1"><h4 class="sub-title">Установление, поддержание и восстановление отношений</h4><ul><li>Первое знакомство в <span lang="en">meet</span> и постепенное узнавание человека в <span lang="en">get to know</span></li>
+<li>Сохранение контакта в <span lang="en">keep in touch</span> и близости в <span lang="en">remain close</span></li>
+<li>Утрата связи в <span lang="en">lose touch</span> и постепенное отдаление в <span lang="en">grow apart</span></li>
+<li>Возобновление общения в <span lang="en">get back in touch</span> и восстановление доверия в <span lang="en">rebuild trust</span></li></ul></div>
+<div class="sub" id="section-personal-ties-13s3vsy" tabindex="-1"><h4 class="sub-title">Привязанность и забота</h4><ul><li>Значимость человека или события в сочетаниях с <span lang="en">care about</span></li>
+<li>Забота о человеке и романтическая привязанность в разных значениях <span lang="en">care for</span></li>
+<li>Взаимность и односторонность чувств в <span lang="en">mutual affection</span> и <span lang="en">unrequited love</span></li>
+<li>Привязанность, влюблённость и любовь в <span lang="en">affection</span>, <span lang="en">be in love</span> и <span lang="en">love</span></li>
+<li>Воспитание, содержание и поддержка в <span lang="en">bring up</span>, <span lang="en">provide for</span> и <span lang="en">support</span></li>
+<li>Разделение забот и ответственность за человека в <span lang="en">share the care of</span> и <span lang="en">be responsible for</span></li></ul></div>
+<div class="sub" id="section-personal-ties-wg2s68" tabindex="-1"><h4 class="sub-title">Доверие и разногласия</h4><ul><li>Доверие человеку и расчёт на его помощь при <span lang="en">trust</span> и <span lang="en">rely on</span></li>
+<li>Нарушение обещания в <span lang="en">break a promise</span> и утрата доверия в <span lang="en">lose trust</span></li>
+<li>Спор о предмете и ссора между людьми в <span lang="en">argument</span> и <span lang="en">quarrel</span></li>
+<li>Примирение в <span lang="en">make up</span> и согласие по отдельному вопросу в <span lang="en">reach agreement on</span></li></ul></div></div>
+<div class="chapter" id="chapter-joint-action" tabindex="-1"><h3>Совместные решения и обязательства</h3>
+<div class="sub" id="section-joint-action-ilvkuk" tabindex="-1"><h4 class="sub-title">Глаголы предложения, согласия и одобрения</h4><ul><li>Выдвижение идеи и официальное предложение при <span lang="en">suggest</span> и <span lang="en">propose</span></li>
+<li>Совпадение мнений при <span lang="en">agree with</span> и согласование предмета при <span lang="en">agree on</span></li>
+<li>Согласие на условия и обязательство действовать при <span lang="en">agree to</span></li>
+<li>Признание факта в <span lang="en">acknowledge</span>, принятие предложения в <span lang="en">accept</span> и одобрение решения в <span lang="en">approve</span></li></ul></div>
+<div class="sub" id="section-joint-action-axu14l" tabindex="-1"><h4 class="sub-title">Обещание и ответственность</h4><ul><li>Личное обещание и принятие обязательства в <span lang="en">promise</span> и <span lang="en">undertake</span></li>
+<li>Ответственность за результат и обязанность дать отчёт при <span lang="en">responsibility</span> и <span lang="en">accountability</span></li>
+<li>Причина неудачи и ответственность за неё в <span lang="en">cause</span> и <span lang="en">fault</span></li>
+<li>Отказ принять обязанность, освобождение от неё и её исполнение в сочетаниях с <span lang="en">duty</span></li></ul></div>
+<div class="sub" id="section-joint-action-1lm8zt6" tabindex="-1"><h4 class="sub-title">Распределение задач и полномочий</h4><ul><li>Распределение задач и передача полномочий при <span lang="en">assign</span> и <span lang="en">delegate</span></li>
+<li>Участие, организация и руководство в <span lang="en">take part in</span>, <span lang="en">organise</span> и <span lang="en">lead</span></li>
+<li>Участие в процессе и вклад в результат при <span lang="en">take part in</span> и <span lang="en">contribute to</span></li></ul></div>
+<div class="sub" id="section-joint-action-19wbty5" tabindex="-1"><h4 class="sub-title">Лексика соперничества, победы и уступки</h4><ul><li>Соперник и предмет соперничества в <span lang="en">compete with</span> и <span lang="en">compete for</span></li>
+<li>Обозначение исхода соревнования в <span lang="en">win a race</span>, <span lang="en">beat a rival</span> и <span lang="en">draw with a team</span></li>
+<li>Уступка в споре и признание поражения в <span lang="en">concede a point</span> и <span lang="en">concede defeat</span></li>
+<li>Спортивные глаголы в описании выборов и торгов в сочетаниях <span lang="en">win an election</span> и <span lang="en">beat a bid</span></li></ul></div>
+<div class="sub" id="section-joint-action-1hu51cf" tabindex="-1"><h4 class="sub-title">Предварительное согласие, заключение соглашения и выполнение условий</h4><ul><li>Готовность обсуждать в <span lang="en">be open to</span> и согласие продолжить в <span lang="en">agree to proceed</span></li>
+<li>Предварительное согласие в <span lang="en">agreement in principle</span> и окончательное решение в <span lang="en">final approval</span></li>
+<li>Достижение договорённости, составление и подписание соглашения в сочетаниях <span lang="en">reach</span>, <span lang="en">draw up</span> и <span lang="en">sign an agreement</span></li>
+<li>Выполнение обещания и соблюдение условия в <span lang="en">keep a promise</span> и <span lang="en">meet a condition</span></li></ul></div></div>
+<div class="chapter" id="chapter-institutional-words" tabindex="-1"><h3>Лексика полномочий, официальных обращений и решений</h3>
+<div class="sub" id="section-institutional-words-qgjzme" tabindex="-1"><h4 class="sub-title">Статус и полномочия</h4><ul><li>Организация, подразделение и должность в употреблениях <span lang="en">office</span></li>
+<li>Область полномочий и источник авторитетного мнения при <span lang="en">authority</span></li>
+<li>Выдвижение, назначение и избрание на должность в <span lang="en">nominate</span>, <span lang="en">appoint</span> и <span lang="en">elect</span></li>
+<li>Представление интересов и действие от чужого имени в <span lang="en">represent</span> и <span lang="en">act on behalf of</span></li></ul></div>
+<div class="sub" id="section-institutional-words-b19uvh" tabindex="-1"><h4 class="sub-title">Запрос, обращение и ответ</h4><ul><li>Запрос сведений, просьба и официальное заявление в <span lang="en">inquiry</span>, <span lang="en">request</span> и <span lang="en">application</span></li>
+<li>Подача, получение и регистрация заявления в сочетаниях <span lang="en">submit</span>, <span lang="en">receive</span> и <span lang="en">register an application</span></li>
+<li>Уведомление, подтверждение получения и ответ по существу в <span lang="en">notification</span>, <span lang="en">acknowledgement</span> и <span lang="en">substantive response</span></li>
+<li>Отклонение обращения, отсрочка решения и отзыв обращения в <span lang="en">reject</span>, <span lang="en">defer</span> и <span lang="en">withdraw</span></li></ul></div>
+<div class="sub" id="section-institutional-words-6pml1z" tabindex="-1"><h4 class="sub-title">Рассмотрение, принятие, исполнение и пересмотр решений</h4><ul><li>Рассмотрение вопроса и повторная оценка решения при <span lang="en">review</span></li>
+<li>Принятие, утверждение и исполнение меры в <span lang="en">adopt</span>, <span lang="en">approve</span> и <span lang="en">implement</span></li>
+<li>Действующее правило, рекомендация и сложившаяся практика в <span lang="en">rule in force</span>, <span lang="en">recommendation</span> и <span lang="en">established practice</span></li>
+<li>Изменение условий и отмена решения при <span lang="en">revise</span>, <span lang="en">amend</span> и <span lang="en">revoke</span></li></ul></div></div>
+<div class="chapter" id="chapter-resources" tabindex="-1"><h3>Лексика труда, оплаты, владения и пользования</h3>
+<div class="sub" id="section-resources-hv2654" tabindex="-1"><h4 class="sub-title">Род занятий и оплата труда</h4><ul><li>Сочетаемость <span lang="en">work</span> и <span lang="en">job</span> с глаголами поиска, получения и потери работы</li>
+<li>Профессия, род занятий и профессиональный путь в <span lang="en">profession</span>, <span lang="en">occupation</span> и <span lang="en">career</span></li>
+<li>Оплата за час работы, плата за услугу и совокупный доход в <span lang="en">hourly pay</span>, <span lang="en">fee</span> и <span lang="en">total income</span></li></ul></div>
+<div class="sub" id="section-resources-rmf66s" tabindex="-1"><h4 class="sub-title">Лексика платежей и возмещения расходов</h4><ul><li>Цена, затраты и взимаемая плата в <span lang="en">price</span>, <span lang="en">cost</span> и <span lang="en">charge</span></li>
+<li>Статус платежа в <span lang="en">due</span>, <span lang="en">overdue</span>, <span lang="en">outstanding</span> и <span lang="en">paid</span></li>
+<li>Выделенные и израсходованные средства в <span lang="en">funds allocated</span> и <span lang="en">funds spent</span></li>
+<li>Возмещение расходов, возврат платы и компенсация потери в <span lang="en">reimbursement</span>, <span lang="en">refund</span> и <span lang="en">compensation</span></li></ul></div>
+<div class="sub" id="section-resources-1fg2oj3" tabindex="-1"><h4 class="sub-title">Владение и пользование</h4><ul><li>Владение, фактическое обладание и право пользования в <span lang="en">ownership</span>, <span lang="en">possession</span> и <span lang="en">right of use</span></li>
+<li>Предоставление и получение во временное пользование в <span lang="en">lend</span> и <span lang="en">borrow</span>, аренда в <span lang="en">rent</span></li>
+<li>Доступность для покупки, наличие и ценовая доступность в <span lang="en">available for purchase</span>, <span lang="en">in stock</span> и <span lang="en">affordable</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a rel="prev" href="#part-thought" aria-label="Предыдущий раздел · Лексика восприятия, мышления и оценки">Предыдущий раздел</a><a href="./special.html?v=f98910ff7bfa">К началу</a><a rel="next" href="#part-society" aria-label="Следующий раздел · Лексика образования, общественной жизни, науки и культуры">Следующий раздел</a></nav>
+      </div></section>
+<section class="program" id="part-society" tabindex="-1" hidden>
+      <div class="program-intro"><a href="#row-society">← Все разделы</a><h2>Лексика образования, общественной жизни, науки и культуры</h2></div>
+      <div class="program-content" id="reader-society"><div class="chapter" id="chapter-study-path" tabindex="-1"><h3>Названия учебных заведений, программ, степеней и академических должностей</h3>
+<div class="sub" id="section-study-path-1uqzd20" tabindex="-1"><h4 class="sub-title">Университет и его подразделения</h4><ul><li>Значения <span lang="en">college</span> в британской и американской системах образования</li>
+<li>Школа и подразделение университета в <span lang="en">school</span> и <span lang="en">law school</span></li>
+<li>Подразделение, преподавательский состав и способность человека в значениях <span lang="en">faculty</span></li>
+<li>Значения <span lang="en">department</span> в университете, компании и правительстве</li>
+<li>Преподавательский и вспомогательный персонал в <span lang="en">academic staff</span> и <span lang="en">support staff</span></li></ul></div>
+<div class="sub" id="section-study-path-1r4bisw" tabindex="-1"><h4 class="sub-title">Учебная программа и отдельное занятие</h4><ul><li>Программа целиком в <span lang="en">a degree course</span> и отдельная дисциплина в <span lang="en">a course in ethics</span></li>
+<li>Учебный предмет, область знаний и научная дисциплина в <span lang="en">subject</span>, <span lang="en">field</span> и <span lang="en">discipline</span></li>
+<li>Содержание обучения в целом и план отдельного курса в <span lang="en">curriculum</span> и <span lang="en">syllabus</span></li>
+<li>Занятие, группа студентов и выпуск одного года в <span lang="en">class</span>, <span lang="en">my class</span> и <span lang="en">the class of</span> 2018</li>
+<li>Период учёбы, срок полномочий и специальное слово в значениях <span lang="en">term</span></li></ul></div>
+<div class="sub" id="section-study-path-mz0a6k" tabindex="-1"><h4 class="sub-title">Поступление, обучение и получение степени</h4><ul><li>Указание учебного заведения в <span lang="en">apply to a university</span> и программы в <span lang="en">apply for a course</span></li>
+<li>Условие приёма в <span lang="en">a conditional offer</span> и его выполнение в <span lang="en">meet the conditions</span></li>
+<li>Различия между приёмом, зачислением и посещением занятий в <span lang="en">be admitted</span>, <span lang="en">enrol</span> и <span lang="en">attend</span></li>
+<li>Изучение курса, его завершение и успешная сдача в <span lang="en">take</span>, <span lang="en">complete</span> и <span lang="en">pass a course</span></li>
+<li>Академическая степень и удостоверяющий её документ в <span lang="en">degree</span> и <span lang="en">degree certificate</span></li>
+<li>Значения <span lang="en">undergraduate</span>, <span lang="en">graduate</span> и <span lang="en">postgraduate</span> в британском и американском английском</li></ul></div>
+<div class="sub" id="section-study-path-1c1k4tp" tabindex="-1"><h4 class="sub-title">Лексика образования и должностей в академической биографии</h4><ul><li>Обучение и окончание университета в <span lang="en">studied at</span> и <span lang="en">graduated from</span></li>
+<li>Область подготовки и учебное заведение после <span lang="en">a degree in</span> и <span lang="en">a degree from</span></li>
+<li>Обозначение степени в <span lang="en">holds a degree</span> и профессорской должности в <span lang="en">holds a chair</span></li>
+<li>Обозначение срока и статуса назначения с помощью <span lang="en">former</span>, <span lang="en">visiting</span> и <span lang="en">current</span></li></ul></div></div>
+<div class="chapter" id="chapter-employment-life" tabindex="-1"><h3>Занятость и положение человека в организации</h3>
+<div class="sub" id="section-employment-life-6wbfxl" tabindex="-1"><h4 class="sub-title">Род занятий, должность и обязанности</h4><ul><li>Род занятий в <span lang="en">occupation</span> и должность в <span lang="en">position</span></li>
+<li>Временная работа и временное исполнение обязанностей в <span lang="en">temporary</span> и <span lang="en">acting</span></li>
+<li>Руководство, принятие ответственности и плата в <span lang="en">in charge of</span>, <span lang="en">take charge of</span> и <span lang="en">a charge for</span></li>
+<li>Направление служебного подчинения в <span lang="en">reports to</span>, <span lang="en">oversees</span> и <span lang="en">works under</span></li>
+<li>Совместное исполнение обязанностей по одной должности в <span lang="en">job sharing</span></li></ul></div>
+<div class="sub" id="section-employment-life-1wamf9n" tabindex="-1"><h4 class="sub-title">Рабочее время, график и отпуск</h4><ul><li>Объём занятости и срок договора в <span lang="en">full-time</span> и <span lang="en">permanent</span></li>
+<li>Смена, дежурство и готовность выйти на работу в <span lang="en">on shift</span>, <span lang="en">on duty</span> и <span lang="en">on call</span></li>
+<li>Рабочее время и часы приёма в <span lang="en">working hours</span>, <span lang="en">opening hours</span> и <span lang="en">office hours</span></li>
+<li>Отдельный выходной и период разрешённого отсутствия в <span lang="en">a day off</span> и <span lang="en">leave</span></li>
+<li>Существительное <span lang="en">leave</span> в <span lang="en">paid leave</span> и <span lang="en">leave of absence</span> и глагол <span lang="en">leave</span> в <span lang="en">leave the company</span></li></ul></div>
+<div class="sub" id="section-employment-life-g0gb8c" tabindex="-1"><h4 class="sub-title">Вступление в должность, увольнение и смена руководства</h4><ul><li>Предложение должности, согласие занять её и начало работы в <span lang="en">was offered</span>, <span lang="en">accepted</span> и <span lang="en">took up the post</span></li>
+<li>Прекращение полномочий председателя в <span lang="en">stepped down as chair</span> и выход из совета в <span lang="en">left the board</span></li>
+<li>Степень определённости причины увольнения в <span lang="en">lose a job</span>, <span lang="en">be laid off</span> и <span lang="en">be dismissed</span></li>
+<li>Текучесть кадров в <span lang="en">staff turnover</span> и смена руководства в <span lang="en">a change of leadership</span></li></ul></div></div>
+<div class="chapter" id="chapter-civic-words" tabindex="-1"><h3>Общественно-политическая лексика и обозначения органов власти</h3>
+<div class="sub" id="section-civic-words-44kqur" tabindex="-1"><h4 class="sub-title">Обозначения населения и социальных групп</h4><ul><li>Жители территории и граждане страны в <span lang="en">residents</span> и <span lang="en">citizens</span></li>
+<li>Семья и домохозяйство как единицы статистического учёта в <span lang="en">family</span> и <span lang="en">household</span></li>
+<li>Население города, группа по интересам и научная среда в значениях <span lang="en">community</span></li>
+<li>Общество в целом и объединение с определённой целью в <span lang="en">society</span> и <span lang="en">a society</span></li>
+<li>Обозначение широкой публики и отдельных лиц в <span lang="en">the public</span>, <span lang="en">the general public</span> и <span lang="en">members of the public</span></li></ul></div>
+<div class="sub" id="section-civic-words-1ic7ogc" tabindex="-1"><h4 class="sub-title">Территория, власть и представительство</h4><ul><li>Страна, нация и государство в <span lang="en">country</span>, <span lang="en">nation</span> и <span lang="en">state</span></li>
+<li>Значения государства и субъекта федерации у <span lang="en">state</span></li>
+<li>Правительство и действующая администрация в <span lang="en">government</span> и <span lang="en">the current administration</span></li>
+<li>Муниципальный орган, его представители и место заседаний в <span lang="en">council</span>, <span lang="en">councillors</span> и <span lang="en">town hall</span></li>
+<li>Избирательный округ и совокупность сторонников в <span lang="en">constituency</span></li>
+<li>Указание избирателей, выборного органа и представляемой группы в <span lang="en">elected by</span>, <span lang="en">elected to</span> и <span lang="en">represents</span></li></ul></div>
+<div class="sub" id="section-civic-words-a5nlw4" tabindex="-1"><h4 class="sub-title">Обсуждение, внесение предложений и голосование</h4><ul><li>Сфера политической деятельности в <span lang="en">politics</span> и выбранное направление действий в <span lang="en">policy</span></li>
+<li>Повестка заседания и скрытые намерения в <span lang="en">on the agenda</span> и <span lang="en">a hidden agenda</span></li>
+<li>Внесение, принятие и отклонение предложения в <span lang="en">put forward</span>, <span lang="en">carry</span> и <span lang="en">defeat a motion</span></li>
+<li>Мнение, право голоса и голосование в <span lang="en">have a say</span>, <span lang="en">have a vote</span> и <span lang="en">cast a vote</span></li>
+<li>Большинство поданных голосов и большинство мест в <span lang="en">a majority of votes</span> и <span lang="en">a majority of seats</span></li></ul></div>
+<div class="sub" id="section-civic-words-yzmp5y" tabindex="-1"><h4 class="sub-title">Принятие, вступление в силу и применение закона</h4><ul><li>Законопроект и принятый закон в британском употреблении <span lang="en">bill</span> и <span lang="en">Act</span></li>
+<li>Принятие, опубликование и вступление в силу в <span lang="en">was passed</span>, <span lang="en">was published</span> и <span lang="en">came into force</span></li>
+<li>Действие правила в <span lang="en">in force</span> и круг лиц, на которых оно распространяется, после <span lang="en">applies to</span></li>
+<li>Право обратиться за поддержкой в <span lang="en">eligible to apply</span> и факт её получения в <span lang="en">received support</span></li>
+<li>Разные значения <span lang="en">public</span> в <span lang="en">public funds</span>, <span lang="en">public access</span> и <span lang="en">a public announcement</span></li></ul></div></div>
+<div class="chapter" id="chapter-economic-words" tabindex="-1"><h3>Экономическая лексика производства, торговли и уровня жизни</h3>
+<div class="sub" id="section-economic-words-16go88l" tabindex="-1"><h4 class="sub-title">Названия отраслей, производственных процессов и продукции</h4><ul><li>Отрасль и промышленность в <span lang="en">the film industry</span> и <span lang="en">heavy industry</span></li>
+<li>Предприятие, производственная площадка и оборудование в <span lang="en">company</span>, <span lang="en">site</span> и <span lang="en">plant</span></li>
+<li>Выращивание, переработка и изготовление в <span lang="en">grow</span>, <span lang="en">process</span> и <span lang="en">manufacture</span></li>
+<li>Ударение в <span lang="en">fresh produce</span> и <span lang="en">produce goods</span> при смене части речи</li>
+<li>Объём выпуска и число изделий в <span lang="en">output</span> и <span lang="en">units produced</span></li></ul></div>
+<div class="sub" id="section-economic-words-1h49xv6" tabindex="-1"><h4 class="sub-title">Производственная мощность, спрос, предложение и поставки</h4><ul><li>Производственная мощность и фактический выпуск в <span lang="en">capacity</span> и <span lang="en">output</span></li>
+<li>Торговое место и совокупность покупателей в <span lang="en">a street market</span> и <span lang="en">a market for used cars</span></li>
+<li>Значения <span lang="en">demand</span> в <span lang="en">demand for housing</span>, <span lang="en">demand an explanation</span> и <span lang="en">meet the demands of a job</span></li>
+<li>Запас товара, его отсутствие у продавца и общая нехватка в <span lang="en">stock</span>, <span lang="en">out of stock</span> и <span lang="en">shortage</span></li>
+<li>Объявленный выпуск, поступление в продажу и доставка в <span lang="en">launch</span>, <span lang="en">go on sale</span> и <span lang="en">ship</span></li></ul></div>
+<div class="sub" id="section-economic-words-86bc8t" tabindex="-1"><h4 class="sub-title">Доходы, выручка, расходы и платёжные документы</h4><ul><li>Заработок от труда и совокупный доход домохозяйства в <span lang="en">earnings</span> и <span lang="en">household income</span></li>
+<li>Поступления до вычета расходов и прибыль в <span lang="en">revenue</span> и <span lang="en">profit</span></li>
+<li>Выручка компании в <span lang="en">annual turnover</span> и оборачиваемость запасов в <span lang="en">stock turnover</span></li>
+<li>Счёт к оплате, платёж и подтверждение покупки в <span lang="en">invoice</span>, <span lang="en">payment</span> и <span lang="en">receipt</span></li>
+<li>Обозначение плательщика и причины расходов в <span lang="en">spend money on</span> и <span lang="en">cost someone money</span></li></ul></div>
+<div class="sub" id="section-economic-words-1u3b2s7" tabindex="-1"><h4 class="sub-title">Показатели цен, доходов и финансирования</h4><ul><li>Цены на отдельные товары и общая стоимость жизни в <span lang="en">prices</span> и <span lang="en">cost of living</span></li>
+<li>Снижение цен в <span lang="en">prices fell</span> и замедление инфляции в <span lang="en">inflation fell</span></li>
+<li>Доход в денежном выражении и его покупательная способность в <span lang="en">nominal</span> и <span lang="en">real income</span></li>
+<li>Объём финансирования и потребность в средствах в <span lang="en">funding</span> и <span lang="en">funding needs</span></li></ul></div></div>
+<div class="chapter" id="chapter-science-technology" tabindex="-1"><h3>Лексика научного исследования, измерений и техники</h3>
+<div class="sub" id="section-science-technology-nvnexe" tabindex="-1"><h4 class="sub-title">Обозначения исследования, опыта и дисциплины</h4><ul><li>Учёба, отдельное исследование и рабочий кабинет в <span lang="en">her studies</span>, <span lang="en">a study</span> и <span lang="en">in his study</span></li>
+<li>Научное исследование и расследование происшествия в <span lang="en">research on</span> и <span lang="en">investigation into</span></li>
+<li>Опыт человека, отдельное переживание и поставленный опыт в <span lang="en">experience</span>, <span lang="en">an experience</span> и <span lang="en">an experiment</span></li>
+<li>Область знания и работа вне лаборатории в <span lang="en">field of study</span> и <span lang="en">fieldwork</span></li>
+<li>Названия областей знания в <span lang="en">arts</span>, <span lang="en">humanities</span>, <span lang="en">natural sciences</span> и <span lang="en">social sciences</span></li></ul></div>
+<div class="sub" id="section-science-technology-11ua7m4" tabindex="-1"><h4 class="sub-title">Термины измерения и интерпретации данных</h4><ul><li>Измерение как процедура и показание прибора в <span lang="en">measurement</span> и <span lang="en">reading</span></li>
+<li>Показатель точности и мера по её повышению в двух значениях <span lang="en">measure</span></li>
+<li>Численное значение, ценность и убеждения в <span lang="en">a value of ten</span>, <span lang="en">of value</span> и <span lang="en">shared values</span></li>
+<li>Наблюдение как запись и как замечание автора в <span lang="en">record an observation</span> и <span lang="en">make an observation</span></li>
+<li>Расчётная, измеренная и прогнозная величины в <span lang="en">estimated</span>, <span lang="en">measured</span> и <span lang="en">projected demand</span></li></ul></div>
+<div class="sub" id="section-science-technology-69lcmo" tabindex="-1"><h4 class="sub-title">Названия методов, технологий и оборудования</h4><ul><li>Различие между приёмом работы и совокупностью технических средств в <span lang="en">technique</span> и <span lang="en">technology</span></li>
+<li>Инструмент, прибор и оборудование в <span lang="en">tool</span>, <span lang="en">instrument</span> и <span lang="en">equipment</span></li>
+<li>Назначение устройства и принцип его работы в <span lang="en">what it is for</span> и <span lang="en">how it works</span></li>
+<li>Ошибка, дефект и отказ устройства в <span lang="en">error</span>, <span lang="en">fault</span> и <span lang="en">failure</span></li>
+<li>Производительность устройства, качество работы и выступление артиста в значениях <span lang="en">performance</span></li></ul></div>
+<div class="sub" id="section-science-technology-b5xfpx" tabindex="-1"><h4 class="sub-title">Информация, её хранение и доступ к ней</h4><ul><li>Хранение сведений в <span lang="en">on file</span> и значения <span lang="en">file</span> в бумажном и электронном документообороте</li>
+<li>Запись в базе данных и регистрация события в <span lang="en">a record</span> и <span lang="en">to record</span></li>
+<li>Отдельное поле, строка и набор данных в <span lang="en">field</span>, <span lang="en">row</span> и <span lang="en">dataset</span></li>
+<li>Сохранение изменений, создание резервной копии и восстановление в <span lang="en">save</span>, <span lang="en">back up</span> и <span lang="en">restore</span></li>
+<li>Доступ, разрешение и согласие на передачу данных в <span lang="en">access</span>, <span lang="en">permission</span> и <span lang="en">consent</span></li></ul></div></div>
+<div class="chapter" id="chapter-media-events" tabindex="-1"><h3>Лексика издательского дела и средств массовой информации</h3>
+<div class="sub" id="section-media-events-10kcptp" tabindex="-1"><h4 class="sub-title">Виды публикаций и участники издательского процесса</h4><ul><li>Газета, научная статья и письменная работа в значениях <span lang="en">paper</span></li>
+<li>Издатель, редактор и автор в <span lang="en">publisher</span>, <span lang="en">editor</span> и <span lang="en">contributor</span></li>
+<li>Многозначность существительного <span lang="en">issue</span> и употребление глагола <span lang="en">issue</span> в официальных сообщениях</li>
+<li>Издание книги, местный выпуск газеты и редакция текста в <span lang="en">edition</span> и <span lang="en">version</span></li>
+<li>Отдельное новостное сообщение в <span lang="en">a news story</span> и серия публикаций в <span lang="en">a series of stories</span></li></ul></div>
+<div class="sub" id="section-media-events-12a8wg6" tabindex="-1"><h4 class="sub-title">Источник сообщения, характер утверждения и проверка сведений</h4><ul><li>Участник события, очевидец и источник сообщения в <span lang="en">participant</span>, <span lang="en">witness</span> и <span lang="en">source</span></li>
+<li>Автор, источник и предмет сообщения в <span lang="en">a report by</span>, <span lang="en">a report from</span> и <span lang="en">a report on</span></li>
+<li>Сообщение, подтверждение и независимая проверка сведений в <span lang="en">reported</span>, <span lang="en">confirmed</span> и <span lang="en">independently verified</span></li>
+<li>Заявление, утверждение и обвинение в <span lang="en">statement</span>, <span lang="en">claim</span> и <span lang="en">allegation</span></li></ul></div>
+<div class="sub" id="section-media-events-q25byv" tabindex="-1"><h4 class="sub-title">Распространение публикаций, способы вещания и размер аудитории</h4><ul><li>Освещение события и зона приёма сигнала в <span lang="en">news coverage</span> и <span lang="en">network coverage</span></li>
+<li>Прямой эфир, повторная трансляция и доступ по запросу в <span lang="en">broadcast live</span>, <span lang="en">rebroadcast</span> и <span lang="en">made available on demand</span></li>
+<li>Тираж в обращении и число читателей в <span lang="en">circulation</span> и <span lang="en">readership</span></li>
+<li>Просмотр и отдельный зритель в <span lang="en">views</span> и <span lang="en">unique viewers</span></li></ul></div>
+<div class="sub" id="section-media-events-1cezpzi" tabindex="-1"><h4 class="sub-title">Даты публикации, последующие редакции и отзыв материала</h4><ul><li>Первоначальная дата сообщения и дата обновления в <span lang="en">first published</span> и <span lang="en">last updated</span></li>
+<li>Перепечатка, цитирование отрывка и адаптация в <span lang="en">reprinted</span>, <span lang="en">excerpted</span> и <span lang="en">adapted from</span></li>
+<li>Различие между редакционным уточнением, исправлением и отзывом материала в <span lang="en">clarification</span>, <span lang="en">correction</span> и <span lang="en">retraction</span></li></ul></div></div>
+<div class="chapter" id="chapter-cultural-words" tabindex="-1"><h3>Лексика искусства, культурных традиций и убеждений</h3>
+<div class="sub" id="section-cultural-words-glfpwn" tabindex="-1"><h4 class="sub-title">Произведение, его экземпляр и исполнение</h4><ul><li>Труд автора, отдельное произведение и собрание сочинений в <span lang="en">work</span>, <span lang="en">a work</span> и <span lang="en">collected works</span></li>
+<li>Разные значения <span lang="en">original</span> в <span lang="en">the original painting</span>, <span lang="en">an original idea</span> и <span lang="en">in the original</span></li>
+<li>Отрывок из книги или музыкальной пьесы в <span lang="en">a passage from</span></li>
+<li>Пьеса, постановка и отдельный спектакль в <span lang="en">play</span>, <span lang="en">production</span> и <span lang="en">performance</span></li>
+<li>Авторское прочтение, перевод и переработка в <span lang="en">interpretation</span>, <span lang="en">translation</span> и <span lang="en">adaptation</span></li>
+<li>Признание авторства и перечень создателей фильма в <span lang="en">credit</span> и <span lang="en">credits</span></li></ul></div>
+<div class="sub" id="section-cultural-words-dq6wdo" tabindex="-1"><h4 class="sub-title">Обозначения авторства и происхождения произведения в музейной подписи</h4><ul><li>Авторство и предположительная атрибуция в <span lang="en">by</span> и <span lang="en">attributed to</span></li>
+<li>Указание на мастерскую, круг художника и работу по образцу в <span lang="en">workshop of</span>, <span lang="en">circle of</span> и <span lang="en">after</span></li>
+<li>Дата создания и дата приобретения в <span lang="en">completed</span> и <span lang="en">acquired</span></li>
+<li>Принадлежность собранию и временный показ в <span lang="en">collection of</span> и <span lang="en">on loan from</span></li>
+<li>Обозначение модели, художника и дарителя в <span lang="en">sitter</span>, <span lang="en">artist</span> и <span lang="en">donor</span></li></ul></div>
+<div class="sub" id="section-cultural-words-v0x1v9" tabindex="-1"><h4 class="sub-title">Обычай и коллективная память</h4><ul><li>Привычка отдельного человека, местный обычай и передаваемая традиция в <span lang="en">habit</span>, <span lang="en">custom</span> и <span lang="en">tradition</span></li>
+<li>Наследство, культурное наследие и последствия прошлого в <span lang="en">inheritance</span>, <span lang="en">heritage</span> и <span lang="en">legacy</span></li>
+<li>Празднование, памятная церемония и годовщина в <span lang="en">celebration</span>, <span lang="en">commemoration</span> и <span lang="en">anniversary</span></li>
+<li>Увековечение памяти, выражение почтения и основание известности в <span lang="en">in memory of</span>, <span lang="en">in honour of</span> и <span lang="en">remembered for</span></li></ul></div>
+<div class="sub" id="section-cultural-words-lehmi8" tabindex="-1"><h4 class="sub-title">Мнение, вера и система взглядов</h4><ul><li>Доверие к собеседнику, признание истинности и вера в значениях <span lang="en">believe someone</span>, <span lang="en">believe that</span> и <span lang="en">believe in</span></li>
+<li>Вера в человека и принадлежность к религиозной традиции в <span lang="en">have faith in</span> и <span lang="en">a person of faith</span></li>
+<li>Убеждённость, отдельное убеждение и признание виновным в <span lang="en">conviction</span> и <span lang="en">convictions</span></li>
+<li>Ценность, принцип и правило поведения в <span lang="en">value</span>, <span lang="en">principle</span> и <span lang="en">rule</span></li>
+<li>Совесть, сознание и осведомлённость в <span lang="en">conscience</span>, <span lang="en">consciousness</span> и <span lang="en">awareness</span></li>
+<li>Взгляд на отдельный вопрос, мировоззрение и учение в <span lang="en">view</span>, <span lang="en">worldview</span> и <span lang="en">doctrine</span></li></ul></div></div>
+        <nav class="paging" aria-label="Переход между разделами"><a rel="prev" href="#part-action" aria-label="Предыдущий раздел · Лексика действий, отношений и общественных институтов">Предыдущий раздел</a><a href="./special.html?v=f98910ff7bfa">К началу</a></nav>
+      </div></section></div>
+    <div id="results" hidden></div>
+    <div id="reading" hidden data-aliases="{}"></div>
+  </main>
+  <dialog id="directory" aria-labelledby="dialog-title">
+    <div class="directory-head">
+      <h2 id="dialog-title">Разделы</h2>
+      <form method="dialog"><button class="dismiss" aria-label="Закрыть список"></button></form>
+    </div>
+    <nav id="parts" aria-label="Разделы курса"><h3 class="stage">Тематическая лексика</h3>
+<a href="#part-physical">Лексика самочувствия, быта и досуга</a>
+<a href="#part-matter">Лексика движения, физических свойств и изменений предмета</a>
+<a href="#part-environment">Лексика жилья, транспорта, географии и природных явлений</a>
+<a href="#part-thought">Лексика восприятия, мышления и оценки</a>
+<a href="#part-action">Лексика действий, отношений и общественных институтов</a>
+<a href="#part-society">Лексика образования, общественной жизни, науки и культуры</a></nav>
+  </dialog>
 </body>
 </html>
