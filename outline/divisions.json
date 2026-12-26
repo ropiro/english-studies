@@ -1,7 +1,7 @@
 [
   {
     "id": "foundations",
-    "title": "От фразы к связному сообщению",
+    "title": "Введение и первые связные сообщения",
     "blocks": [
       "language",
       "units",
@@ -58,7 +58,8 @@
       "agreement",
       "relations",
       "degrees",
-      "utterance"
+      "utterance",
+      "paragraph-dialogue"
     ]
   },
   {
@@ -70,7 +71,8 @@
       "future-time",
       "modal",
       "passive",
-      "patterns"
+      "patterns",
+      "retelling"
     ]
   },
   {
@@ -83,7 +85,8 @@
       "participle-reading",
       "circumstances",
       "conditional",
-      "reporting-speech"
+      "reporting-speech",
+      "explanations"
     ]
   },
   {
@@ -115,6 +118,7 @@
       "environment",
       "thought",
       "action",
+      "society",
       "evidence"
     ]
   },
@@ -163,8 +167,9 @@
   },
   {
     "id": "academic-language",
-    "title": "Язык научного рассуждения",
+    "title": "От понимания длинного текста к научному рассуждению",
     "blocks": [
+      "extended-reception",
       "concepts",
       "academic",
       "stance",
