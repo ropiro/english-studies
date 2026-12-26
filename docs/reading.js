@@ -2,7 +2,7 @@
 const reading=(()=>{
   const host=document.getElementById('reading');
   const sheets=document.getElementById('sheets');
-  let active, observer, sound, playing, sequence;
+  let active, observer, sound, playing, sequence, sections=[];
   const compact=matchMedia('(max-width:930px)');
   const title=document.title;
   const preference='english.reading.sidebar.hidden';
@@ -58,7 +58,7 @@ const reading=(()=>{
   compact.addEventListener('change',fit);
   function mark() {
     if (!active || host.hidden) return;
-    const sections=Array.from(active.querySelectorAll('.passage,.passage h4[id]'));
+
     const top=Math.ceil(parseFloat(getComputedStyle(active).scrollMarginTop))+10;
     const visible=sections.filter(section=>section.getBoundingClientRect().top<=top);
     const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? sections.at(-1) : visible.at(-1);
@@ -158,6 +158,7 @@ const reading=(()=>{
     sheets.hidden=Boolean(active);
     if(!active){document.title=title;return false;}
     active.hidden=false;
+    sections=Array.from(active.querySelectorAll('.passage,.passage h4[id]'));
     document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
     fit();
     const section=target.closest('.passage h4[id],.passage');

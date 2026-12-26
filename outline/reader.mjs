@@ -5,7 +5,10 @@ import {strict as assert} from 'node:assert';
 import {studies,audioSets} from './studies.mjs';
 
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const prose=s=>escape(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
+// Keep short phonemic transcriptions intact in narrow columns.
+const prose=s=>escape(s)
+  .replace(/\/[a-z\u0250-\u02FF\u0300-\u036F.θðæœ]{1,28}\//gu,t=>`<span class="phonemic">${t}</span>`)
+  .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
 export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
 export const analysis=id=>new URL('analyses/'+id+'.md',import.meta.url);
@@ -55,7 +58,9 @@ function render(md,sections,version){
     let h=0;
     for(const c of name)h=(Math.imul(h,31)+c.codePointAt(0))>>>0;
     const topic=sec.key==='read-section-category-f6k76e' && topics.get(name);
-    const id=topic?'read-category-'+topic:sec.key+'-'+h.toString(36);
+    const letter=sec.key==='read-section-writing-system-entry-letters' && /^([A-Z]) [a-z]\. /.exec(name);
+    const id=letter?'read-letter-'+letter[1].toLowerCase():topic?'read-category-'+topic:sec.key+'-'+h.toString(36);
+    (sec.headings??=[]).push({name,id,letter:!!letter});
     assert(!anchors.has(id),id);
     anchors.add(id);
     return `<h4 id="${id}" tabindex="-1"${topic?' data-major="true"':''}>${prose(name)}</h4>`;
@@ -97,6 +102,18 @@ function render(md,sections,version){
   return out.join('\n')+'</section>';
 }
 
+function contentsSelect(keys,letters=false){
+  const label=letters?'Перейти к букве':'Темы этой главы';
+  const options=keys.map(section=>{
+    const list=(section.headings||[]).filter(x=>!letters||x.letter);
+    if(!list.length)return '';
+    const items=list.map(x=>`<option value="${x.id}">${escape(x.name.replaceAll('*',''))}</option>`).join('');
+    return letters?items:`<optgroup label="${escape(section.title)}">${items}</optgroup>`;
+  }).join('');
+  if(!options)return '';
+  return `<select class="topic-choice${letters?' letter-choice':''}" aria-label="${label}"><option value="">${label}</option>${options}</select>`;
+}
+
 // An analysis can be entered from the last theory chapter in its sequence.
 // Program and search links always lead to the theory.
 export function printBook(parts,version,anchors,available){
@@ -123,7 +140,13 @@ export function printBook(parts,version,anchors,available){
         const keys=c.subsections.map((s,i)=>({
           title:s.title,key:kind+'-'+anchors.get(s),focus:theory?focus[c.id][i]:null
         }));
-        const content=render(md,keys,version);
+        let content=render(md,keys,version);
+        if(c.id==='writing-system-entry'&&theory){
+          const order=keys.flatMap(s=>s.headings||[]).filter(x=>x.letter).map(x=>x.id.slice(-1)).join('');
+          assert.equal(order,'abcdefghijklmnopqrstuvwxyz','Each letter needs its own explanation, in order');
+          const start='<h4 id="read-letter-a"';
+          content=content.replace(start,contentsSelect(keys,true)+start);
+        }
         function sectionLink(s){
           const links=[`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`];
           if(s.key==='read-section-category-f6k76e'){
@@ -162,7 +185,7 @@ export function printBook(parts,version,anchors,available){
               <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
               <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
             </div>
-            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${items.join('')}</div></details>
+            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${contentsSelect(keys)}${items.join('')}</div></details>
           </nav>
           <article class="essay">
           <div class="reading-context"><b>${context}</b> · ${escape(part.title)}</div>

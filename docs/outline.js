@@ -240,6 +240,14 @@ function startOutline() {
 
   function start() {
     includeSavedLinks();
+    byId('reading').addEventListener('change',event=>{
+      const control=event.target.closest('.topic-choice');
+      if(!control||!control.value)return;
+      const hash='#'+control.value;
+      control.selectedIndex=0;
+      if(hash!==location.hash)history.pushState(null,'',hash);
+      navigate(true);
+    });
     document.addEventListener('click', event => {
       if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button) return;
       const link = event.target.closest('a[href^="#"]');
@@ -276,7 +284,12 @@ function startOutline() {
     statusLine.hidden = true;
     window.addEventListener('hashchange', () => navigate(true));
     navigate(false);
-    if (location.hash && !reading.shown()) document.fonts.ready.then(() => byId(location.hash.slice(1))?.scrollIntoView({block:'start'}));
+    const initialHash=location.hash;
+    if(initialHash)document.fonts.ready.then(()=>{
+      if(initialHash!==location.hash||term)return;
+      const target=byId(initialHash.slice(1));
+      if(target && (!reading.shown()||target.matches('.passage,.passage h4[id]')))target.scrollIntoView({block:'start'});
+    });
   }
   start();
 }

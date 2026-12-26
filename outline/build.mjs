@@ -53,6 +53,10 @@ function studyList(key,titles){
   let group='';
   const seen=new Set();
   const result=titles.map(t=>{
+    if(key==='section-writing-system-entry-letters'){
+      const letter=/^([A-Z]) [a-z]\. /.exec(t);
+      group=letter?'read-letter-'+letter[1].toLowerCase():'';
+    }
     if(key==='section-category-f6k76e'){
       for(const [name,id] of groupStarts)if(t.startsWith(name)){
         group='read-category-'+id;
@@ -140,7 +144,7 @@ ${sections.join('\n')}</details>`);
     return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
   }
   body.push(`<section class="sheet" id="part-${p.id}">
-<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${p.chapters.every(c=>available.has(c.id))?`<a class="start-reading" href="#read-${p.chapters[0].id}">Читать ${i?'раздел':'введение'} →</a>`:''}</div>
+<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${p.chapters.every(c=>available.has(c.id))?`<a class="start-reading" href="#read-${p.chapters[0].id}">Читать ${i?'раздел':'введение'} →</a>`:`<span class="plan-status">${countReady?'Открыта отдельная глава':'Программа раздела'}</span>`}</div>
 <div class="preview"><div class="columns">${preview.join('\n')}</div></div>
 <div class="reader" id="reader-${p.id}" hidden>
 <div class="section-goal"><small>${state}</small><strong>Цель раздела</strong><p>${label(goals[p.id])}</p></div>
@@ -299,6 +303,9 @@ if(checking){
     assert(!unique.has(oldKey) && unique.has(newKey),'Invalid redirect '+oldKey+' -> '+newKey);
   }
   for(const [,id] of html.matchAll(/(?:href="#|aria-controls="|data-theory=")([^"]+)"/g))assert(unique.has(id),'Unknown anchor '+id);
+  for(const [,id] of book.matchAll(/<option value="([^"]+)"/g))assert(unique.has(id),'Unknown reading destination '+id);
+  for(const [,id] of html.matchAll(/data-theory="([^"]+)"/g))assert(id.startsWith('read-'),'Send search results to theory');
+  assert.equal((book.match(/<h4 id="read-letter-[a-z]"/g)||[]).length,26);
   const topicCount=subs.reduce((n,s)=>n+s.topics.length,0);
   assert.equal((body.join('').match(/<li(?: data-theory="[^"]+")?>/g)||[]).length,topicCount);
   assert.equal((html.match(/class="sheet"/g)||[]).length,data.length);
