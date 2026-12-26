@@ -151,3 +151,22 @@ body:not(.ready) .paging,body:not(.ready) #close{display:none}
  main{padding:0}
  #outline{font-size:12pt}
 }
+
+#toc .stage{margin:1.5rem 6px .27rem;font-size:.78rem;line-height:1.45;letter-spacing:.045em;text-transform:uppercase;color:var(--dim);font-weight:700}
+#toc .stage:first-child{margin-top:1.25rem}
+.sub li [lang=en]{font-family:var(--serif);color:#183d81;font-size:1.035em}
+body.warm .sub li [lang=en]{color:#233d70}
+#toc .group:last-child{border-bottom:none}
+@media(max-width:540px){
+  #toc .stage{margin:1.25rem 6px .15rem}
+}
+
+.block-tools{display:flex;flex:none;align-items:center;margin-right:-8px}
+.place .block-tools button{margin:0;color:var(--accent)}
+.place .block-tools .expand{color:var(--dim)}
+@media(max-width:540px){
+ .place{gap:4px}
+ .place h1{max-width:calc(100% - 72px)}
+ .block-tools{margin-right:-9px}
+ .place .block-tools button{min-width:40px}
+}

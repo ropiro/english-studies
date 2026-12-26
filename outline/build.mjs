@@ -3,11 +3,14 @@ import fs from 'node:fs';
 import { strict as assert } from 'node:assert';
 const data = JSON.parse(fs.readFileSync(new URL('program.json', import.meta.url), 'utf8'));
 const divisions=JSON.parse(fs.readFileSync(new URL('divisions.json',import.meta.url),'utf8'));
+const stages=JSON.parse(fs.readFileSync(new URL('stages.json',import.meta.url),'utf8'));
 const dest = new URL('../docs/', import.meta.url);
 const ids = new Set(), checking = process.argv.includes('--check');
 function verify(item, field) {
   const hasId = field !== 'topics';
-  assert.deepEqual(Object.keys(item).sort(),[field,'title',...(hasId?['id']:[])].sort());
+  const moved=field==='topics' && Object.hasOwn(item,'anchorFrom');
+  if(moved)assert(chapters.some(c=>c.id===item.anchorFrom),'Invalid original chapter '+item.anchorFrom);
+  assert.deepEqual(Object.keys(item).sort(),[field,'title',...(hasId?['id']:[]),...(moved?['anchorFrom']:[])].sort());
   if (hasId) {
     assert(/^[a-z][a-z-]+$/.test(item.id) && !ids.has(item.id), item.id);
     ids.add(item.id);
@@ -20,7 +23,13 @@ function label(t) {
   assert(typeof t === 'string' && t.trim().length && t.trim()===t && !/[<>\r\n]|https?:|^\d+[.)]/i.test(t),t);
   return t.replaceAll('&','&amp;');
 }
-// Short deterministic link derived from the heading. Reordering does not break links.
+function topic(text) {
+  // Distinguish English examples without splitting contractions or IPA.
+  const phrase=/(?<![A-Za-z/])[a-zA-Z]+(?:[’'-][A-Za-z]+)*(?: [A-Za-z]+(?:[’'-][A-Za-z]+)*)*(?![A-Za-z/])/g;
+  return label(text).split(/(&amp;|\/[^/]+\/)/g)
+    .map((part,index)=>index%2?part:part.replace(phrase,'<span lang="en">$&</span>')).join('');
+}
+// Preserve old links when a subsection is moved to another chapter.
 function fragment(chapter,title) {
   let h=0;
   for (const c of title) h=(Math.imul(h,31)+c.codePointAt(0))>>>0;
@@ -36,7 +45,14 @@ function count(n,one,few,many){
 const chapters=data.flatMap(p=>p.chapters);
 const subs=chapters.flatMap(c=>c.subsections);
 assert.deepEqual(divisions.flatMap(d=>d.blocks),data.map(p=>p.id),'Each block belongs to exactly one division in reading order');
+assert.deepEqual(stages.flatMap(s=>s.units),divisions.map(d=>d.id),'Every division must belong to one stage in order');
+for(const stage of stages){
+  assert.deepEqual(Object.keys(stage).sort(),['title','units']);
+  assert(stage.units.length && stage.title);
+}
+assert.equal(new Set(stages.map(s=>s.title)).size,stages.length,'Repeated stage title');
 const totals=[
+  count(stages.length,'часть','части','частей'),
   count(divisions.length,'раздел','раздела','разделов'),
   count(data.length,'блок','блока','блоков'),
   count(chapters.length,'глава','главы','глав'),
@@ -58,8 +74,8 @@ for(const p of data){
     verify(c,'subsections');
     const sections=c.subsections.map(s=>{
       verify(s,'topics');
-      return `<details class="sub" id="${fragment(c.id,s.title)}"><summary><span>${label(s.title)}</span>${arrow}</summary>
-<ul>${s.topics.map(t=>`<li>${label(t)}</li>`).join('\n')}</ul></details>`;
+      return `<details class="sub" id="${fragment(s.anchorFrom||c.id,s.title)}"><summary><span>${label(s.title)}</span>${arrow}</summary>
+<ul>${s.topics.map(t=>`<li>${topic(t)}</li>`).join('\n')}</ul></details>`;
     });
     return `<section class="chapter" id="chapter-${c.id}" aria-labelledby="name-${c.id}"><h3 id="name-${c.id}" tabindex="-1">${label(c.title)}</h3>
 ${sections.join('\n')}</section>`;
@@ -69,6 +85,8 @@ ${sections.join('\n')}</section>`;
 for (const [i,group] of divisions.entries()) {
   verify(group,'blocks');
   const ordinal=roman(i+1);
+  const start=stages.find(s=>s.units[0]===group.id);
+  if(start)index.push(`<h2 class="stage">${label(start.title)}</h2>`);
   index.push(`<details class="group"${i?'':' open'}><summary><small>${ordinal}</small><span>${label(group.title)}</span>${arrow}</summary>
 ${group.blocks.map(id=>`<a href="#part-${id}">${label(blockTitle(id))}</a>`).join('\n')}</details>`);
   const items=group.blocks.map(id=>{
@@ -84,7 +102,7 @@ ${blocks.get(id)}
 </div>`;
   });
   body.push(`<section class="unit" id="unit-${group.id}" aria-labelledby="heading-${group.id}">
-<div class="place"><h1 id="heading-${group.id}">Раздел ${ordinal}<span>${label(group.title)}</span></h1><button class="mark" aria-label="Добавить закладку" hidden></button></div>
+<div class="place"><h1 id="heading-${group.id}">Раздел ${ordinal}<span>${label(group.title)}</span></h1><div class="block-tools"><button class="expand" hidden aria-label="Раскрыть все темы блока"></button><button class="mark" aria-label="Добавить закладку" hidden></button></div></div>
 ${items.join('\n')}
 </section>`);
 }
@@ -104,7 +122,7 @@ function page(special) {
 <a class="skip" href="#text">Перейти к содержимому</a>
 <header><div class="top">
 ${special?'':'<button id="menu" aria-label="Содержание" aria-controls="panel" aria-expanded="false"></button>'}
-<a class="brand" href="index.html" lang="en"><img src="mark.svg" width="30" height="30" alt="">English</a>
+<a class="brand" href="index.html#part-${data[0].id}" lang="en"><img src="mark.svg" width="30" height="30" alt="">English</a>
 <nav class="tabs" aria-label="Страницы курса">${tabs.join('')}</nav>
 ${special?'':`<div class="tools" hidden><button id="find" aria-label="Поиск по оглавлению"></button><button id="saved" aria-label="Закладки" aria-pressed="false"></button><button id="font" aria-label="Настройки чтения" aria-haspopup="dialog">Aa</button></div>`}
 </div></header>
@@ -183,6 +201,9 @@ if(checking){
   assert.deepEqual(classes,Array.from({length:40},(_,i)=>i+4),'WordNet noun and verb categories');
   const routes=references(audit.split('<!-- dependencies -->')[1].split('<!-- /dependencies -->')[0]);
   assert(routes.length>0,'Missing prerequisite sequences');
+  const pageIds=new Set(Array.from(page(false).matchAll(/ id="([^"]+)"/g),m=>m[1]));
+  const refs=Array.from(audit.matchAll(/english-studies\/#([a-z-]+)/g),m=>m[1]);
+  for(const ref of refs)assert(pageIds.has(ref),'Broken reader link in COVERAGE.md: '+ref);
   for(const path of routes){
     for(let i=1;i<path.length;i++){
       assert(order.get(path[i-1])<order.get(path[i]),'Broken dependency: '+path.join(' → '));

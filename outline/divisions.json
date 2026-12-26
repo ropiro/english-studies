@@ -1,16 +1,19 @@
 [
   {
     "id": "foundations",
-    "title": "Английский язык и его устройство",
+    "title": "От фразы к связному сообщению",
     "blocks": [
       "language",
-      "units"
+      "units",
+      "early-grammar",
+      "first-reading"
     ]
   },
   {
     "id": "speech",
     "title": "Звучание и понимание речи на слух",
     "blocks": [
+      "pronounced",
       "sounds",
       "rhythm",
       "prosody",
@@ -37,10 +40,11 @@
   },
   {
     "id": "nominals",
-    "title": "Предмет, признак и количество",
+    "title": "Именная группа и выбор артикля",
     "blocks": [
       "nouns",
       "determiners",
+      "reference-text",
       "quantifiers",
       "description"
     ]
@@ -49,9 +53,11 @@
     "id": "simple",
     "title": "Грамматика простого предложения",
     "blocks": [
-      "sentence",
-      "relations",
       "clause",
+      "sentence",
+      "agreement",
+      "relations",
+      "degrees",
       "utterance"
     ]
   },
@@ -63,7 +69,8 @@
       "past",
       "future-time",
       "modal",
-      "passive"
+      "passive",
+      "patterns"
     ]
   },
   {
@@ -73,6 +80,7 @@
       "structure",
       "relative",
       "govern",
+      "participle-reading",
       "circumstances",
       "conditional",
       "reporting-speech"
@@ -89,12 +97,22 @@
     ]
   },
   {
+    "id": "text-structure",
+    "title": "Как понимать текст и документы",
+    "blocks": [
+      "discourse",
+      "reading-strategies",
+      "documents"
+    ]
+  },
+  {
     "id": "usage-lexicon",
     "title": "Лексика и фразеология в употреблении",
     "blocks": [
-      "patterns",
       "phraseology",
       "physical",
+      "matter",
+      "environment",
       "thought",
       "action",
       "evidence"
@@ -102,7 +120,7 @@
   },
   {
     "id": "interpretation",
-    "title": "Смысл высказывания и контекст",
+    "title": "Что сказано и что подразумевается",
     "blocks": [
       "information-flow",
       "meaning"
@@ -119,18 +137,16 @@
   },
   {
     "id": "reading-text",
-    "title": "Строение текста и чтение",
+    "title": "Целый текст, жанр и позиция автора",
     "blocks": [
-      "discourse",
       "reading",
-      "documents",
       "registers",
       "public-meaning"
     ]
   },
   {
     "id": "variation",
-    "title": "История языка и современное разнообразие",
+    "title": "История английского и современная норма",
     "blocks": [
       "change",
       "historical-spelling",
@@ -157,9 +173,10 @@
   },
   {
     "id": "academic-discourse",
-    "title": "Академическое чтение и устная речь",
+    "title": "Научная проза и университетская речь",
     "blocks": [
       "academic-reading",
+      "university",
       "sources"
     ]
   }

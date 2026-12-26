@@ -25,6 +25,8 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch{}};
 let now,onlySaved=false,noticeTimer;
 const paths={
  menu:'M3 5h18M3 12h18M3 19h18',close:'M5 5l14 14m0-14L5 19',
+ more:'M6 9l6-6 6 6 M6 15l6 6 6-6',
+ less:'M6 4l6 6 6-6 M6 20l6-6 6 6',
  book:'M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z',
  find:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
 };
@@ -84,6 +86,26 @@ function bookmark(){
   notice(saved?'Закладка удалена':'Блок добавлен в закладки');
  };
 }
+function syncExpand(){
+ const button=$('.expand',now.closest('.unit'));
+ const expand=!!$('details:not([open])',now);
+ button.hidden=false;
+ button.title=expand?'Раскрыть все темы блока':'Свернуть все темы блока';
+ button.setAttribute('aria-label',button.title);
+ button.innerHTML=icon(expand?'more':'less');
+ button.onclick=()=>{
+  for(const section of all('.sub',now))section.open=expand;
+  updatePlace(now.id);
+  history.replaceState(null,'','#'+now.id);
+  syncExpand();
+ };
+}
+let queued=false;
+outline.addEventListener('toggle',()=>{
+ if(queued)return;
+ queued=true;
+ requestAnimationFrame(()=>{queued=false;syncExpand()});
+},true);
 function scrollPanel(){
  const anchor=$('[aria-current]',toc);
  if(!anchor||!panel.clientHeight||toc.hidden)return;
@@ -125,7 +147,7 @@ function render(focus){
  drawer(false);q.value='';onlySaved=false;search();
  updatePlace(target?.id||now.id);
  document.title=title(now,'h2')+' · Академический английский';
- bookmark();
+ bookmark();syncExpand();
  scrollPanel();
  if(chapter)(selected||chapter).scrollIntoView({block:'start'});
  else window.scrollTo(0,0);
@@ -210,7 +232,7 @@ document.addEventListener('click',e=>{
 outline.addEventListener('click',e=>{
  const d=e.target.closest('summary')?.parentElement;
  if(!d||e.defaultPrevented)return;
- const id=d.open?d.closest('.chapter').id:d.id;
+ const id=d.open?now.id:d.id;
  updatePlace(id);history.replaceState(null,'','#'+id);
 });
 window.addEventListener('hashchange',()=>render(true));

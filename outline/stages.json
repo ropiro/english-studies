@@ -1,0 +1,45 @@
+[
+  {
+    "title": "Высказывание, звучание и письмо",
+    "units": [
+      "foundations",
+      "speech",
+      "orthography",
+      "vocabulary"
+    ]
+  },
+  {
+    "title": "Грамматические связи",
+    "units": [
+      "nominals",
+      "simple",
+      "verbs",
+      "complex",
+      "writing-system"
+    ]
+  },
+  {
+    "title": "Связная речь и значение",
+    "units": [
+      "text-structure",
+      "usage-lexicon",
+      "interpretation",
+      "speech-dialogue",
+      "reading-text"
+    ]
+  },
+  {
+    "title": "История и сопоставление языков",
+    "units": [
+      "variation",
+      "languages"
+    ]
+  },
+  {
+    "title": "Академический английский",
+    "units": [
+      "academic-language",
+      "academic-discourse"
+    ]
+  }
+]
