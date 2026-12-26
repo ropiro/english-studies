@@ -3,7 +3,8 @@ const fs = require('node:fs'),
   vm = require('node:vm'),
   assert = require('node:assert/strict');
 const path = require('node:path');
-const src = (n) => fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, 'docs', n)) ? 'docs' : 'authors/previous', n), 'utf8');
+require('node:child_process').execFileSync(process.execPath, [path.join(__dirname, 'outline/build.mjs'), '--check'], {stdio:'inherit'});
+const src = (n) => fs.readFileSync(path.join(__dirname, fs.existsSync(path.join(__dirname, 'authors/reader-v6', n)) ? 'authors/reader-v6' : 'authors/previous', n), 'utf8');
 // Validate earlier materials kept for the editors independently of the public reader.
 const legacyScripts = ["course.js", "lessons.js", "prompts.js", "reading.js", "practice.js", "cases.js", "drills.js", "paths.js", "meaning.js", "seminars.js", "recall.js", "foundations.js", "grammarscope.js", "discourse.js", "language.js", "academy.js", "grammar.js", "spelling.js", "academic.js", "lexis1.js", "lexis2.js", "lexis3.js", "editing.js", "train.js", "opening.js", "scenes1.js", "scenes2.js", "scenes3.js", "syntax1.js", "syntax2.js", "syntax3.js", "reader.js", "immersion.js", "unpack.js", "programme.js", "study.js"];
 const scripts = legacyScripts;

@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F9F8F3">
+<title>English Studies</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238c362a'/%3E%3Cpath d='M9 16Q20 11 32 19Q44 11 55 16V49Q44 44 32 52Q20 44 9 49ZM32 19V52' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
+<meta name="description" content="Английский язык. Последовательный курс от синтаксиса простой реплики до анализа литературы и научной дискуссии.">
+<link rel="stylesheet" href="book.css?v=6">
+</head>
+<body>
+<div id="preparing" role="status" style="position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#f9f8f3;padding:22px"><div style="width:min(100%,24rem)"><b style="font:540 1.8rem Georgia,serif">English Studies</b><p id="loadText">Открываем учебник…</p><progress id="loadProgress" aria-label="Загрузка уроков" style="width:100%;accent-color:#164f42"></progress><button id="restart" class="btn" type="button" style="display:none" onclick="location.reload()">Попробовать ещё раз</button></div></div>
+<header>
+<div class="cap">
+<button id="contents" aria-label="Содержание" aria-haspopup="dialog" onclick="showIndex()">☰ <span>Содержание</span></button>
+<span class="brand">English Studies</span>
+<div class="font"><button onclick="zoom(-1)" aria-label="Уменьшить шрифт">А−</button><button onclick="zoom(1)" aria-label="Увеличить шрифт">А+</button></div>
+</div><div id="progress"></div></header>
+<main id="main" tabindex="-1"></main>
+<dialog id="contentsBook" aria-labelledby="bookName"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><style>#preparing{display:none!important}</style>Включите JavaScript в браузере для работы с курсом.</noscript>
+<script>
+(async () => {
+  const chapters = [
+    ['cases.js?v=6', () => cases],
+    ['seminars.js?v=6', () => seminars],
+    ['readings.js?v=6', () => readingsOfLanguage],
+    ['lessons.js?v=6', () => lessons],
+    ['grammar.js?v=6', () => grammar],
+    ['spelling.js?v=6', () => spelling],
+    ['lexis1.js?v=6', () => lexis1],
+    ['lexis2.js?v=6', () => lexis2],
+    ['lexis3.js?v=6', () => lexis3],
+    ['academic.js?v=6', () => academic],
+    ['foundations.js?v=6', () => foundations],
+    ['grammarscope.js?v=6', () => grammarscope],
+    ['discourse.js?v=6', () => discourse],
+    ['scenes1.js?v=6', () => scenes1],
+    ['scenes2.js?v=6', () => scenes2],
+    ['scenes3.js?v=6', () => scenes3],
+    ['syntax1.js?v=6', () => syntax1],
+    ['syntax2.js?v=6', () => syntax2],
+    ['syntax3.js?v=6', () => syntax3],
+    ['sequence.js?v=6', () => sequence],
+    ['pairs1.js?v=6', () => pairs1],
+    ['pairs2.js?v=6', () => pairs2],
+    ['pairs3.js?v=6', () => pairs3],
+    ['context1.js?v=6', () => context1],
+    ['context2.js?v=6', () => context2],
+    ['synthesis.js?v=6', () => synthesis],
+    ['opening.js?v=6', () => openingScene],
+    ['principles.js?v=6', () => introduction],
+    ['ear.js?v=6', () => earPath],
+    ['literary.js?v=6', () => litPath],
+    ['transfer.js?v=6', () => transferPath],
+    ['dialogues.js?v=6', () => dialoguesPath],
+    ['arguments.js?v=6', () => argumentsPath],
+    ['scholar.js?v=6', () => scholarPath],
+  ];
+  const readerFiles = [
+    ['controls.js?v=6', () => h],
+    ['journey.js?v=6', () => sequenceView],
+    ['book.js?v=6', () => main.querySelector("h1")],
+  ];
+  const cover = document.getElementById('preparing');
+  const status = document.getElementById('loadText');
+  const meter = document.getElementById('loadProgress');
+  meter.max = chapters.length + readerFiles.length;
+  meter.value = 0;
+  let failed = false;
+  function load([src, ready], retry=0) {
+    return new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const url = new URL(src, location.href);
+      if (retry) url.searchParams.set('retry', retry);
+      script.src = url.href;
+      function recover() {
+        if (failed || retry >= 2) {
+          failed = true;
+          reject(new Error('Missing course resource ' + src));
+          return;
+        }
+        status.textContent = 'Загружаем недостающие материалы…';
+        resolve(load([src, ready], retry + 1));
+      }
+      script.onerror = recover;
+      script.onload = () => {
+        let value;
+        try { value = ready() } catch { recover(); return }
+        if (value == null) { recover(); return }
+        meter.value += 1;
+        resolve();
+      };
+      document.head.appendChild(script);
+    });
+  }
+  async function fetchGroup(queue) {
+    async function worker() {
+      while (queue.length && !failed) await load(queue.shift());
+    }
+    await Promise.all(Array.from({length: Math.min(6, queue.length)}, worker));
+  }
+  try {
+    await fetchGroup(chapters);
+    const start = readerFiles.pop();
+    await fetchGroup(readerFiles);
+    await load(start);
+    cover.remove();
+  } catch (error) {
+    console.error(error);
+    status.textContent = 'Не все материалы загрузились. Проверьте подключение и повторите попытку.';
+    meter.hidden = true;
+    document.getElementById('restart').style.display = 'inline-flex';
+  }
+})();
+</script>
+</body></html>

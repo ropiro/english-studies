@@ -1,6 +1,6 @@
-// Load only the public course data and the repository's editorial instructions.
+// Load the archived course data and the repository's editorial instructions.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
-const read=f=>fs.readFileSync(path.join(__dirname,'..','docs',f),'utf8');
+const read=f=>fs.readFileSync(path.join(__dirname,'reader-v6',f),'utf8');
 const env=vm.createContext({});
 const run=(code,f)=>vm.runInContext(code,env,{filename:f});
 for(const [,file] of read('index.html').matchAll(/\['([\w.]+\.js)(?:\?v=\d+)?', \(\) =>/g)){

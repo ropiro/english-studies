@@ -1,119 +1,490 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F9F8F3">
-<title>English Studies</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%238c362a'/%3E%3Cpath d='M9 16Q20 11 32 19Q44 11 55 16V49Q44 44 32 52Q20 44 9 49ZM32 19V52' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-<meta name="description" content="Английский язык. Последовательный курс от синтаксиса простой реплики до анализа литературы и научной дискуссии.">
-<link rel="stylesheet" href="book.css?v=6">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Английский язык · English Studies</title>
+  <meta name="theme-color" content="#fcfbf7">
+  <link rel="stylesheet" href="outline.css">
+  <script defer src="outline.js"></script>
 </head>
 <body>
-<div id="preparing" role="status" style="position:fixed;inset:0;z-index:500;display:grid;place-items:center;background:#f9f8f3;padding:22px"><div style="width:min(100%,24rem)"><b style="font:540 1.8rem Georgia,serif">English Studies</b><p id="loadText">Открываем учебник…</p><progress id="loadProgress" aria-label="Загрузка уроков" style="width:100%;accent-color:#164f42"></progress><button id="restart" class="btn" type="button" style="display:none" onclick="location.reload()">Попробовать ещё раз</button></div></div>
-<header>
-<div class="cap">
-<button id="contents" aria-label="Содержание" aria-haspopup="dialog" onclick="showIndex()">☰ <span>Содержание</span></button>
-<span class="brand">English Studies</span>
-<div class="font"><button onclick="zoom(-1)" aria-label="Уменьшить шрифт">А−</button><button onclick="zoom(1)" aria-label="Увеличить шрифт">А+</button></div>
-</div><div id="progress"></div></header>
-<main id="main" tabindex="-1"></main>
-<dialog id="contentsBook" aria-labelledby="bookName"></dialog>
-<div id="toast" role="status" aria-live="polite"></div>
-<noscript><style>#preparing{display:none!important}</style>Включите JavaScript в браузере для работы с курсом.</noscript>
-<script>
-(async () => {
-  const chapters = [
-    ['cases.js?v=6', () => cases],
-    ['seminars.js?v=6', () => seminars],
-    ['readings.js?v=6', () => readingsOfLanguage],
-    ['lessons.js?v=6', () => lessons],
-    ['grammar.js?v=6', () => grammar],
-    ['spelling.js?v=6', () => spelling],
-    ['lexis1.js?v=6', () => lexis1],
-    ['lexis2.js?v=6', () => lexis2],
-    ['lexis3.js?v=6', () => lexis3],
-    ['academic.js?v=6', () => academic],
-    ['foundations.js?v=6', () => foundations],
-    ['grammarscope.js?v=6', () => grammarscope],
-    ['discourse.js?v=6', () => discourse],
-    ['scenes1.js?v=6', () => scenes1],
-    ['scenes2.js?v=6', () => scenes2],
-    ['scenes3.js?v=6', () => scenes3],
-    ['syntax1.js?v=6', () => syntax1],
-    ['syntax2.js?v=6', () => syntax2],
-    ['syntax3.js?v=6', () => syntax3],
-    ['sequence.js?v=6', () => sequence],
-    ['pairs1.js?v=6', () => pairs1],
-    ['pairs2.js?v=6', () => pairs2],
-    ['pairs3.js?v=6', () => pairs3],
-    ['context1.js?v=6', () => context1],
-    ['context2.js?v=6', () => context2],
-    ['synthesis.js?v=6', () => synthesis],
-    ['opening.js?v=6', () => openingScene],
-    ['principles.js?v=6', () => introduction],
-    ['ear.js?v=6', () => earPath],
-    ['literary.js?v=6', () => litPath],
-    ['transfer.js?v=6', () => transferPath],
-    ['dialogues.js?v=6', () => dialoguesPath],
-    ['arguments.js?v=6', () => argumentsPath],
-    ['scholar.js?v=6', () => scholarPath],
-  ];
-  const readerFiles = [
-    ['controls.js?v=6', () => h],
-    ['journey.js?v=6', () => sequenceView],
-    ['book.js?v=6', () => main.querySelector("h1")],
-  ];
-  const cover = document.getElementById('preparing');
-  const status = document.getElementById('loadText');
-  const meter = document.getElementById('loadProgress');
-  meter.max = chapters.length + readerFiles.length;
-  meter.value = 0;
-  let failed = false;
-  function load([src, ready], retry=0) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      const url = new URL(src, location.href);
-      if (retry) url.searchParams.set('retry', retry);
-      script.src = url.href;
-      function recover() {
-        if (failed || retry >= 2) {
-          failed = true;
-          reject(new Error('Missing course resource ' + src));
-          return;
-        }
-        status.textContent = 'Загружаем недостающие материалы…';
-        resolve(load([src, ready], retry + 1));
-      }
-      script.onerror = recover;
-      script.onload = () => {
-        let value;
-        try { value = ready() } catch { recover(); return }
-        if (value == null) { recover(); return }
-        meter.value += 1;
-        resolve();
-      };
-      document.head.appendChild(script);
-    });
-  }
-  async function fetchGroup(queue) {
-    async function worker() {
-      while (queue.length && !failed) await load(queue.shift());
-    }
-    await Promise.all(Array.from({length: Math.min(6, queue.length)}, worker));
-  }
-  try {
-    await fetchGroup(chapters);
-    const start = readerFiles.pop();
-    await fetchGroup(readerFiles);
-    await load(start);
-    cover.remove();
-  } catch (error) {
-    console.error(error);
-    status.textContent = 'Не все материалы загрузились. Проверьте подключение и повторите попытку.';
-    meter.hidden = true;
-    document.getElementById('restart').style.display = 'inline-flex';
-  }
-})();
-</script>
-</body></html>
+<header><div class="wrap head">
+  <a class="brand" lang="en" href="index.html"><svg width="35" height="32" aria-hidden="true" viewBox="0 0 36 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M18 7c-4-3-9-4-14-4v21c5 0 10 1 14 4 4-3 9-4 14-4V3c-5 0-10 1-14 4v21M8 9c2 .1 4 .5 6 1.6M8 14c2 .1 4 .5 6 1.6M22 10.6C24 9.5 26 9.1 28 9M22 15.6c2-1.1 4-1.5 6-1.6"/></svg>English Studies</a>
+  <nav class="tabs" aria-label="Страницы курса"><span aria-current="page">Основной курс</span><a href="special.html">Специальные дисциплины</a></nav>
+</div></header>
+
+<main class="wrap">
+  <div class="title"><h1>Английский язык</h1>
+    <div class="meta"><span>14 разделов</span><span>66 глав</span><span>173 подраздела</span></div>
+  </div>
+  <div class="layout">
+    <aside><div class="rail">
+      <h2>Разделы курса</h2><nav class="sections" aria-label="Разделы основной программы"><ol><li><a href="#part-sentence"><span>01</span>Английский язык и строение предложения</a></li>
+<li><a href="#part-clause"><span>02</span>Глагол в простом предложении</a></li>
+<li><a href="#part-sounds"><span>03</span>Звуковой состав слова</a></li>
+<li><a href="#part-script"><span>04</span>Письменность и принципы орфографии</a></li>
+<li><a href="#part-nouns"><span>05</span>Существительное, определители и местоимения</a></li>
+<li><a href="#part-prosody"><span>06</span>Произношение в связной речи</a></li>
+<li><a href="#part-description"><span>07</span>Признак, сравнение и границы слова</a></li>
+<li><a href="#part-time"><span>08</span>Грамматическое время и вид</a></li>
+<li><a href="#part-modal"><span>09</span>Модальность, условие и залог</a></li>
+<li><a href="#part-govern"><span>10</span>Неличные формы глагола, управление и сочетаемость</a></li>
+<li><a href="#part-structure"><span>11</span>Сложное предложение и смысл текста</a></li>
+<li><a href="#part-meaning"><span>12</span>Лексическая семантика и прагматика</a></li>
+<li><a href="#part-change"><span>13</span>Происхождение и развитие английского языка</a></li>
+<li><a href="#part-usage"><span>14</span>Норма, варианты английского и исследование речи</a></li></ol></nav>
+    </div></aside>
+    <div class="program">
+      <div class="bar">
+        <h2>Оглавление</h2>
+        <button id="open" hidden aria-haspopup="dialog">Разделы курса</button>
+        <button id="toggle" hidden>Свернуть все</button>
+      </div>
+      <noscript><details><summary>Разделы курса</summary><nav class="sections" aria-label="Разделы основной программы"><ol><li><a href="#part-sentence"><span>01</span>Английский язык и строение предложения</a></li>
+<li><a href="#part-clause"><span>02</span>Глагол в простом предложении</a></li>
+<li><a href="#part-sounds"><span>03</span>Звуковой состав слова</a></li>
+<li><a href="#part-script"><span>04</span>Письменность и принципы орфографии</a></li>
+<li><a href="#part-nouns"><span>05</span>Существительное, определители и местоимения</a></li>
+<li><a href="#part-prosody"><span>06</span>Произношение в связной речи</a></li>
+<li><a href="#part-description"><span>07</span>Признак, сравнение и границы слова</a></li>
+<li><a href="#part-time"><span>08</span>Грамматическое время и вид</a></li>
+<li><a href="#part-modal"><span>09</span>Модальность, условие и залог</a></li>
+<li><a href="#part-govern"><span>10</span>Неличные формы глагола, управление и сочетаемость</a></li>
+<li><a href="#part-structure"><span>11</span>Сложное предложение и смысл текста</a></li>
+<li><a href="#part-meaning"><span>12</span>Лексическая семантика и прагматика</a></li>
+<li><a href="#part-change"><span>13</span>Происхождение и развитие английского языка</a></li>
+<li><a href="#part-usage"><span>14</span>Норма, варианты английского и исследование речи</a></li></ol></nav></details></noscript>
+      <section class="part" id="part-sentence" aria-labelledby="heading-sentence">
+    <div class="overline">Раздел 01</div>
+    <h2 tabindex="-1" id="heading-sentence">Английский язык и строение предложения</h2>
+    <details class="chapter" id="chapter-english" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>01</span><span>Что такое английский язык?</span></h3></summary>
+  <ol class="subsections"><li><span>1.1</span><div>Языковое родство, наследование и заимствование слов</div></li>
+<li><span>1.2</span><div>Связь грамматической формы с произношением и написанием</div></li>
+<li><span>1.3</span><div>Стандартный английский, региональные варианты и регистры речи</div></li>
+<li><span>1.4</span><div>Порядок слов, залог и роли участников события</div></li></ol>
+</details>
+<details class="chapter" id="chapter-subject" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>02</span><span>Подлежащее и участник события</span></h3></summary>
+  <ol class="subsections"><li><span>2.1</span><div>Признаки подлежащего в вопросе и формы личных местоимений</div></li>
+<li><span>2.2</span><div>Семантические роли подлежащего и безличные конструкции</div></li></ol>
+</details>
+<details class="chapter" id="chapter-predicate" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>03</span><span>Сказуемое и выражение признака</span></h3></summary>
+  <ol class="subsections"><li><span>3.1</span><div>Глагол <i lang="en">be</i> в роли связки и вспомогательного глагола</div></li>
+<li><span>3.2</span><div>Предикативная характеристика подлежащего и дополнения</div></li></ol>
+</details>
+<details class="chapter" id="chapter-valency" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>04</span><span>Переходность и валентность глагола</span></h3></summary>
+  <ol class="subsections"><li><span>4.1</span><div>Валентность глагола и обязательные компоненты предложения</div></li>
+<li><span>4.2</span><div>Прямое и косвенное дополнение, способы выражения получателя</div></li></ol>
+</details>
+<details class="chapter" id="chapter-lexeme" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>05</span><span>Слово, словоформа и лексема</span></h3></summary>
+  <ol class="subsections"><li><span>5.1</span><div>Число существительного и согласование глагола</div></li>
+<li><span>5.2</span><div>Парадигма слова, совпадение форм и смена основы</div></li>
+<li><span>5.3</span><div>Значение глагола в зависимости от дополнения</div></li></ol>
+</details>
+<details class="chapter" id="chapter-category" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>06</span><span>Класс слова, словосочетание и функция</span></h3></summary>
+  <ol class="subsections"><li><span>6.1</span><div>Замена именной группы местоимением и границы группы</div></li>
+<li><span>6.2</span><div>Словосочетание, предикативная часть и предложение</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-clause" aria-labelledby="heading-clause">
+    <div class="overline">Раздел 02</div>
+    <h2 tabindex="-1" id="heading-clause">Глагол в простом предложении</h2>
+    <details class="chapter" id="chapter-finite" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>07</span><span>Личная форма и устройство глагольной группы</span></h3></summary>
+  <ol class="subsections"><li><span>7.1</span><div>Личная форма глагола и причастие прошедшего времени</div></li>
+<li><span>7.2</span><div>Основные формы глагола в словаре и в предложении</div></li></ol>
+</details>
+<details class="chapter" id="chapter-questions" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>08</span><span>Вспомогательные глаголы и устройство вопроса</span></h3></summary>
+  <ol class="subsections"><li><span>8.1</span><div>Смысловые и вспомогательные употребления <i lang="en">have</i> и <i lang="en">do</i></div></li>
+<li><span>8.2</span><div>Порядок слов в вопросах к подлежащему и дополнению</div></li>
+<li><span>8.3</span><div>Общий и альтернативный вопросы в устной речи</div></li></ol>
+</details>
+<details class="chapter" id="chapter-negation" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>09</span><span>Отрицание, подтверждение и пределы вывода</span></h3></summary>
+  <ol class="subsections"><li><span>9.1</span><div>Вспомогательный глагол в кратком ответе</div></li>
+<li><span>9.2</span><div>Область действия отрицания и границы вывода</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-sounds" aria-labelledby="heading-sounds">
+    <div class="overline">Раздел 03</div>
+    <h2 tabindex="-1" id="heading-sounds">Звуковой состав слова</h2>
+    <details class="chapter" id="chapter-phoneme" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>10</span><span>Звук речи и фонема</span></h3></summary>
+  <ol class="subsections"><li><span>10.1</span><div>Придыхание и момент появления голоса у смычных согласных</div></li>
+<li><span>10.2</span><div>Фонемная и фонетическая транскрипция, аллофоны</div></li></ol>
+</details>
+<details class="chapter" id="chapter-consonants" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>11</span><span>Согласные и признаки, по которым их различают</span></h3></summary>
+  <ol class="subsections"><li><span>11.1</span><div>Место и способ образования согласных</div></li>
+<li><span>11.2</span><div>Носовые согласные и положение мягкого нёба</div></li>
+<li><span>11.3</span><div>Свистящие и шипящие согласные перед окончанием множественного числа</div></li></ol>
+</details>
+<details class="chapter" id="chapter-vowels" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>12</span><span>Качество и длительность гласных</span></h3></summary>
+  <ol class="subsections"><li><span>12.1</span><div>Положение языка и губ при образовании гласных</div></li>
+<li><span>12.2</span><div>Влияние следующего согласного на длительность гласного</div></li>
+<li><span>12.3</span><div>Монофтонги и дифтонги</div></li>
+<li><span>12.4</span><div>Региональные различия в системе гласных</div></li></ol>
+</details>
+<details class="chapter" id="chapter-stress" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>13</span><span>Слог, ударение и узнавание слова</span></h3></summary>
+  <ol class="subsections"><li><span>13.1</span><div>Строение слога и сочетания согласных</div></li>
+<li><span>13.2</span><div>Место ударения и качество безударных гласных</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-script" aria-labelledby="heading-script">
+    <div class="overline">Раздел 04</div>
+    <h2 tabindex="-1" id="heading-script">Письменность и принципы орфографии</h2>
+    <details class="chapter" id="chapter-grapheme" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>14</span><span>Звук, буква и графема</span></h3></summary>
+  <ol class="subsections"><li><span>14.1</span><div>Соотношение букв, графем и фонем</div></li>
+<li><span>14.2</span><div>Неоднозначность чтения и выбора написания</div></li>
+<li><span>14.3</span><div>Влияние конечной <i lang="en">e</i> на чтение гласных</div></li></ol>
+</details>
+<details class="chapter" id="chapter-vowel-spelling" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>15</span><span>Словесное ударение и чтение гласных</span></h3></summary>
+  <ol class="subsections"><li><span>15.1</span><div>Слогообразующие звуки и число слогов</div></li>
+<li><span>15.2</span><div>Перенос ударения и изменение гласных в родственных словах</div></li>
+<li><span>15.3</span><div>Ударение в существительных и глаголах с одинаковым написанием</div></li></ol>
+</details>
+<details class="chapter" id="chapter-morpheme" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>16</span><span>Морфема, основа и образование слов</span></h3></summary>
+  <ol class="subsections"><li><span>16.1</span><div>Выделение морфем по форме и значению</div></li>
+<li><span>16.2</span><div>Звуковые варианты морфемы множественного числа</div></li>
+<li><span>16.3</span><div>Словоизменение и словообразование</div></li></ol>
+</details>
+<details class="chapter" id="chapter-endings" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>17</span><span>Грамматические окончания в речи и на письме</span></h3></summary>
+  <ol class="subsections"><li><span>17.1</span><div>Зависимость произношения окончания <i lang="en">-s</i> от конечного звука основы</div></li>
+<li><span>17.2</span><div>Написания <i lang="en">-s</i> и <i lang="en">-es</i> и число слогов в слове</div></li>
+<li><span>17.3</span><div>Варианты произношения окончания <i lang="en">-ed</i></div></li>
+<li><span>17.4</span><div>Морфологический принцип орфографии и его границы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-stem" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>18</span><span>Написание основы перед суффиксом</span></h3></summary>
+  <ol class="subsections"><li><span>18.1</span><div>Ударение и удвоение конечной согласной буквы</div></li>
+<li><span>18.2</span><div>Сохранение и выпадение конечной <i lang="en">e</i></div></li>
+<li><span>18.3</span><div>Сохранение <i lang="en">y</i> и замена <i lang="en">y</i> на <i lang="en">i</i> перед суффиксом</div></li>
+<li><span>18.4</span><div>Добавление <i lang="en">k</i> после конечной <i lang="en">c</i></div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-nouns" aria-labelledby="heading-nouns">
+    <div class="overline">Раздел 05</div>
+    <h2 tabindex="-1" id="heading-nouns">Существительное, определители и местоимения</h2>
+    <details class="chapter" id="chapter-number" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>19</span><span>Именная группа и способы счёта</span></h3></summary>
+  <ol class="subsections"><li><span>19.1</span><div>Исчисляемость и выбор единицы счёта</div></li>
+<li><span>19.2</span><div>Грамматическое число и согласование по смыслу</div></li></ol>
+</details>
+<details class="chapter" id="chapter-reference" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>20</span><span>Определённость, известность и артикль</span></h3></summary>
+  <ol class="subsections"><li><span>20.1</span><div>Определённый артикль при первом упоминании предмета</div></li>
+<li><span>20.2</span><div>Неопределённый артикль и указание на конкретное лицо</div></li></ol>
+</details>
+<details class="chapter" id="chapter-quantity" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>21</span><span>Обобщение и границы множества</span></h3></summary>
+  <ol class="subsections"><li><span>21.1</span><div>Совокупность и распределение в конструкциях с <i lang="en">all</i>, <i lang="en">each</i> и <i lang="en">every</i></div></li>
+<li><span>21.2</span><div>Частичное и полное отрицание в высказываниях о множестве</div></li></ol>
+</details>
+<details class="chapter" id="chapter-pronouns" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>22</span><span>Принадлежность, местоимения и отсылка</span></h3></summary>
+  <ol class="subsections"><li><span>22.1</span><div>Личные, возвратные и взаимные местоимения</div></li>
+<li><span>22.2</span><div>Отсылка к предмету, классу предметов и событию</div></li></ol>
+</details>
+<details class="chapter" id="chapter-apostrophe" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>23</span><span>Апостроф и грамматическая структура</span></h3></summary>
+  <ol class="subsections"><li><span>23.1</span><div>Притяжательные формы единственного и множественного числа</div></li>
+<li><span>23.2</span><div>Положение показателя <i lang="en">’s</i> в именной группе</div></li>
+<li><span>23.3</span><div>Различение притяжательной формы и сокращений <i lang="en">is</i> и <i lang="en">has</i></div></li>
+<li><span>23.4</span><div>Апостроф в обозначениях длительности</div></li></ol>
+</details>
+<details class="chapter" id="chapter-existence" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>24</span><span>Существование предмета и его местонахождение</span></h3></summary>
+  <ol class="subsections"><li><span>24.1</span><div>Формальное подлежащее <i lang="en">there</i> и согласование глагола</div></li>
+<li><span>24.2</span><div>Определённая именная группа в конструкции с <i lang="en">there</i></div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-prosody" aria-labelledby="heading-prosody">
+    <div class="overline">Раздел 06</div>
+    <h2 tabindex="-1" id="heading-prosody">Произношение в связной речи</h2>
+    <details class="chapter" id="chapter-connected-speech" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>25</span><span>Границы слов и слабые формы в связной речи</span></h3></summary>
+  <ol class="subsections"><li><span>25.1</span><div>Фонетические признаки границ между словами</div></li>
+<li><span>25.2</span><div>Сильные и слабые формы служебных слов</div></li>
+<li><span>25.3</span><div>Слияние и уподобление согласных на стыке слов</div></li></ol>
+</details>
+<details class="chapter" id="chapter-focus" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>26</span><span>Интонация и смысловой фокус</span></h3></summary>
+  <ol class="subsections"><li><span>26.1</span><div>Фразовое ударение и противопоставление в диалоге</div></li>
+<li><span>26.2</span><div>Влияние смыслового фокуса на область действия <i lang="en">only</i></div></li>
+<li><span>26.3</span><div>Интонационные границы и синтаксическое членение фразы</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-description" aria-labelledby="heading-description">
+    <div class="overline">Раздел 07</div>
+    <h2 tabindex="-1" id="heading-description">Признак, сравнение и границы слова</h2>
+    <details class="chapter" id="chapter-adjectives" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>27</span><span>Признак предмета и положение определения</span></h3></summary>
+  <ol class="subsections"><li><span>27.1</span><div>Прилагательное перед существительным и в составе сказуемого</div></li>
+<li><span>27.2</span><div>Порядок определений и неоднозначность именной группы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-adverbs" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>28</span><span>Наречия, сравнение и мера</span></h3></summary>
+  <ol class="subsections"><li><span>28.1</span><div>Выражение частоты действия и место наречия в предложении</div></li>
+<li><span>28.2</span><div>Степени сравнения, выбор эталона и выражение меры</div></li></ol>
+</details>
+<details class="chapter" id="chapter-hyphen" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>29</span><span>Граница слова и функции дефиса</span></h3></summary>
+  <ol class="subsections"><li><span>29.1</span><div>Слитное, раздельное и дефисное написание сложных существительных</div></li>
+<li><span>29.2</span><div>Дефис и границы сложного определения</div></li>
+<li><span>29.3</span><div>Грамматическое число в составных обозначениях меры</div></li>
+<li><span>29.4</span><div>Различение значений слов с приставкой <i lang="en">re-</i> на письме</div></li></ol>
+</details>
+<details class="chapter" id="chapter-derivation" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>30</span><span>Порядок образования слова и пределы предсказуемости</span></h3></summary>
+  <ol class="subsections"><li><span>30.1</span><div>Порядок присоединения морфем и неоднозначность производного слова</div></li>
+<li><span>30.2</span><div>Конверсия существительных и глаголов</div></li>
+<li><span>30.3</span><div>Смысловые отношения между основами сложного слова</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-time" aria-labelledby="heading-time">
+    <div class="overline">Раздел 08</div>
+    <h2 tabindex="-1" id="heading-time">Грамматическое время и вид</h2>
+    <details class="chapter" id="chapter-event" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>31</span><span>Грамматическое время и типы событий</span></h3></summary>
+  <ol class="subsections"><li><span>31.1</span><div>Длительность действия и время до его завершения</div></li>
+<li><span>31.2</span><div>Состояния, процессы и события с естественным пределом</div></li></ol>
+</details>
+<details class="chapter" id="chapter-aspect" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>32</span><span>Простая и длительная формы</span></h3></summary>
+  <ol class="subsections"><li><span>32.1</span><div>Глаголы состояния в простой и длительной формах</div></li>
+<li><span>32.2</span><div>Временные ситуации и повторяющиеся действия</div></li></ol>
+</details>
+<details class="chapter" id="chapter-narrative" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>33</span><span>Время события и время рассказа</span></h3></summary>
+  <ol class="subsections"><li><span>33.1</span><div>Последовательность событий и фон повествования</div></li>
+<li><span>33.2</span><div>Привычки и повторяющиеся действия в прошлом</div></li></ol>
+</details>
+<details class="chapter" id="chapter-perfect" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>34</span><span>Перфект и границы периода</span></h3></summary>
+  <ol class="subsections"><li><span>34.1</span><div>Выбор между <i lang="en">Past Simple</i> и <i lang="en">Present Perfect</i></div></li>
+<li><span>34.2</span><div>Опыт, результат и продолжение действия в настоящем</div></li>
+<li><span>34.3</span><div>Процесс и результат в <i lang="en">Present Perfect Continuous</i></div></li></ol>
+</details>
+<details class="chapter" id="chapter-anterior" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>35</span><span>Предшествование в прошлом</span></h3></summary>
+  <ol class="subsections"><li><span>35.1</span><div>Союзы времени и выбор между <i lang="en">Past Simple</i> и <i lang="en">Past Perfect</i></div></li>
+<li><span>35.2</span><div>Предшествование в пересказе чужого свидетельства</div></li></ol>
+</details>
+<details class="chapter" id="chapter-future" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>36</span><span>Будущее с разных точек наблюдения</span></h3></summary>
+  <ol class="subsections"><li><span>36.1</span><div>Процесс в будущем и завершение действия к сроку</div></li>
+<li><span>36.2</span><div>Будущее в прошедшем, намерение и исход события</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-modal" aria-labelledby="heading-modal">
+    <div class="overline">Раздел 09</div>
+    <h2 tabindex="-1" id="heading-modal">Модальность, условие и залог</h2>
+    <details class="chapter" id="chapter-modality" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>37</span><span>Возможность, необходимость и основание вывода</span></h3></summary>
+  <ol class="subsections"><li><span>37.1</span><div>Область действия отрицания при модальных глаголах</div></li>
+<li><span>37.2</span><div>Вывод о прошлом и обязанность в прошлом</div></li></ol>
+</details>
+<details class="chapter" id="chapter-mood" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>38</span><span>Изъявительное, сослагательное и повелительное наклонения</span></h3></summary>
+  <ol class="subsections"><li><span>38.1</span><div>Повелительное наклонение и речевое намерение</div></li></ol>
+</details>
+<details class="chapter" id="chapter-condition" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>39</span><span>Условные конструкции и время события</span></h3></summary>
+  <ol class="subsections"><li><span>39.1</span><div>Условие действия и условие уместности высказывания</div></li>
+<li><span>39.2</span><div>Прошедшая форма в гипотезах о настоящем и будущем</div></li>
+<li><span>39.3</span><div>Нереализованное условие и его последствия в прошлом и настоящем</div></li></ol>
+</details>
+<details class="chapter" id="chapter-voice" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>40</span><span>Залог и способы обозначить действующее лицо</span></h3></summary>
+  <ol class="subsections"><li><span>40.1</span><div>Непереходный глагол и страдательный залог</div></li>
+<li><span>40.2</span><div>Пассивное действие и результирующее состояние</div></li></ol>
+</details>
+<details class="chapter" id="chapter-auxiliaries" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>41</span><span>Порядок вспомогательных глаголов</span></h3></summary>
+  <ol class="subsections"><li><span>41.1</span><div>Различение вспомогательных глаголов в сокращённых формах</div></li>
+<li><span>41.2</span><div>Порядок и совместимость глагольных форм</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-govern" aria-labelledby="heading-govern">
+    <div class="overline">Раздел 10</div>
+    <h2 tabindex="-1" id="heading-govern">Неличные формы глагола, управление и сочетаемость</h2>
+    <details class="chapter" id="chapter-infinitive" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>42</span><span>Инфинитив и участники зависимой конструкции</span></h3></summary>
+  <ol class="subsections"><li><span>42.1</span><div>Выбор инфинитива с <i lang="en">to</i> и без <i lang="en">to</i></div></li>
+<li><span>42.2</span><div>Предлог <i lang="en">to</i> и показатель инфинитива</div></li></ol>
+</details>
+<details class="chapter" id="chapter-ing" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>43</span><span>Грамматические функции формы на <i lang="en">-ing</i></span></h3></summary>
+  <ol class="subsections"><li><span>43.1</span><div>Синтаксическая неоднозначность формы на <i lang="en">-ing</i></div></li>
+<li><span>43.2</span><div>Подразумеваемое и явное подлежащее причастного оборота</div></li></ol>
+</details>
+<details class="chapter" id="chapter-reporting" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>44</span><span>Передача сообщения и время зависимого действия</span></h3></summary>
+  <ol class="subsections"><li><span>44.1</span><div>Пассив в главной и зависимой частях предложения</div></li>
+<li><span>44.2</span><div>Ссылка на чужое сообщение и вывод по косвенным признакам</div></li></ol>
+</details>
+<details class="chapter" id="chapter-prepositions" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>45</span><span>Предлог, частица и границы словосочетания</span></h3></summary>
+  <ol class="subsections"><li><span>45.1</span><div>Срок завершения и граница периода</div></li>
+<li><span>45.2</span><div>Предложное управление и глагольные частицы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-collocation" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>46</span><span>Сочетаемость и грамматическое окружение слова</span></h3></summary>
+  <ol class="subsections"><li><span>46.1</span><div>Коллокации и лексическая сочетаемость</div></li>
+<li><span>46.2</span><div>Глагольное управление и форма дополнения</div></li>
+<li><span>46.3</span><div>Изменение смысла при выборе инфинитива или формы на <i lang="en">-ing</i></div></li></ol>
+</details>
+<details class="chapter" id="chapter-particles" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>47</span><span>Фразовые глаголы и устойчивые выражения</span></h3></summary>
+  <ol class="subsections"><li><span>47.1</span><div>Позиция дополнения при предлоге и при частице</div></li>
+<li><span>47.2</span><div>Степени устойчивости словосочетаний</div></li>
+<li><span>47.3</span><div>Значение устойчивого выражения в переводе</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-structure" aria-labelledby="heading-structure">
+    <div class="overline">Раздел 11</div>
+    <h2 tabindex="-1" id="heading-structure">Сложное предложение и смысл текста</h2>
+    <details class="chapter" id="chapter-subordination" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>48</span><span>Сочинение, подчинение и границы утверждения</span></h3></summary>
+  <ol class="subsections"><li><span>48.1</span><div>Изъяснительные придаточные и косвенные вопросы</div></li>
+<li><span>48.2</span><div>Вложенность и границы придаточных предложений</div></li>
+<li><span>48.3</span><div>Временные, причинные и целевые отношения между частями предложения</div></li></ol>
+</details>
+<details class="chapter" id="chapter-relatives" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>49</span><span>Относительное придаточное и состав именной группы</span></h3></summary>
+  <ol class="subsections"><li><span>49.1</span><div>Подлежащее и дополнение в относительном придаточном</div></li>
+<li><span>49.2</span><div>Ограничительные и пояснительные придаточные</div></li></ol>
+</details>
+<details class="chapter" id="chapter-reported-speech" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>50</span><span>Косвенная речь и точка отсчёта</span></h3></summary>
+  <ol class="subsections"><li><span>50.1</span><div>Согласование времён и время исходного сообщения</div></li>
+<li><span>50.2</span><div>Передача косвенного вопроса и просьбы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-scope" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>51</span><span>Неоднозначность и область действия</span></h3></summary>
+  <ol class="subsections"><li><span>51.1</span><div>Область действия кванторов и неопределённого артикля</div></li>
+<li><span>51.2</span><div>Отрицание события и отрицание его причины</div></li>
+<li><span>51.3</span><div>Необходимое и достаточное условие</div></li></ol>
+</details>
+<details class="chapter" id="chapter-information" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>52</span><span>Порядок слов и информационная структура</span></h3></summary>
+  <ol class="subsections"><li><span>52.1</span><div>Тема сообщения, подлежащее и смысловой фокус</div></li>
+<li><span>52.2</span><div>Придаточное в роли подлежащего и формальное <i lang="en">it</i></div></li>
+<li><span>52.3</span><div>Выделительные конструкции с <i lang="en">it</i> и <i lang="en">what</i></div></li>
+<li><span>52.4</span><div>Инверсия после ограничительных оборотов</div></li></ol>
+</details>
+<details class="chapter" id="chapter-ellipsis" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>53</span><span>Эллипсис, замещение и сравнение</span></h3></summary>
+  <ol class="subsections"><li><span>53.1</span><div>Восстановление пропущенных компонентов сравнения</div></li>
+<li><span>53.2</span><div>Эллипсис и замещение в связной речи</div></li></ol>
+</details>
+<details class="chapter" id="chapter-punctuation" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>54</span><span>Пунктуация и смысловые связи в тексте</span></h3></summary>
+  <ol class="subsections"><li><span>54.1</span><div>Союзная связь и пунктуация между самостоятельными частями</div></li>
+<li><span>54.2</span><div>Обособление приложения и значение имени</div></li>
+<li><span>54.3</span><div>Границы перечисления и смысловая неоднозначность</div></li>
+<li><span>54.4</span><div>Границы цитаты и положение вопросительного знака</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-meaning" aria-labelledby="heading-meaning">
+    <div class="overline">Раздел 12</div>
+    <h2 tabindex="-1" id="heading-meaning">Лексическая семантика и прагматика</h2>
+    <details class="chapter" id="chapter-sense" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>55</span><span>Значение слова и отношения между понятиями</span></h3></summary>
+  <ol class="subsections"><li><span>55.1</span><div>Многозначность и разграничение словарных значений</div></li>
+<li><span>55.2</span><div>Смысл выражения и его предметная отнесённость</div></li>
+<li><span>55.3</span><div>Родовые и видовые понятия в утверждении и отрицании</div></li>
+<li><span>55.4</span><div>Антонимы и конверсивы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-presupposition" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>56</span><span>Значение высказывания и основания вывода</span></h3></summary>
+  <ol class="subsections"><li><span>56.1</span><div>Пресуппозиции в утверждении, вопросе и отрицании</div></li>
+<li><span>56.2</span><div>Разговорные импликатуры и возможность их отмены</div></li></ol>
+</details>
+<details class="chapter" id="chapter-pragmatics" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>57</span><span>Контекст и речевое действие</span></h3></summary>
+  <ol class="subsections"><li><span>57.1</span><div>Буквальный смысл и косвенные речевые действия</div></li>
+<li><span>57.2</span><div>Обещание, прогноз и распоряжение в высказываниях о будущем</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-change" aria-labelledby="heading-change">
+    <div class="overline">Раздел 13</div>
+    <h2 tabindex="-1" id="heading-change">Происхождение и развитие английского языка</h2>
+    <details class="chapter" id="chapter-kinship" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>58</span><span>Родство языков и история грамматической формы</span></h3></summary>
+  <ol class="subsections"><li><span>58.1</span><div>Чередование звуков и межъязыковые соответствия</div></li>
+<li><span>58.2</span><div>Происхождение форм неправильных глаголов</div></li></ol>
+</details>
+<details class="chapter" id="chapter-contact" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>59</span><span>Языки средневековой Англии</span></h3></summary>
+  <ol class="subsections"><li><span>59.1</span><div>Унаследованные слова и ранние заимствования</div></li>
+<li><span>59.2</span><div>Разговорные и письменные языки средневековой Англии</div></li></ol>
+</details>
+<details class="chapter" id="chapter-case" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>60</span><span>Падеж и порядок слов в истории английского языка</span></h3></summary>
+  <ol class="subsections"><li><span>60.1</span><div>Падежные формы в древнеанглийской именной группе</div></li>
+<li><span>60.2</span><div>Утрата окончаний и изменение порядка слов</div></li>
+<li><span>60.3</span><div>Вынесение дополнения и сохранение падежных различий</div></li></ol>
+</details>
+<details class="chapter" id="chapter-historical-writing" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>61</span><span>История английского написания</span></h3></summary>
+  <ol class="subsections"><li><span>61.1</span><div>Утрата согласных при сохранении написания</div></li>
+<li><span>61.2</span><div>Этимологические написания и непроизносимые буквы</div></li>
+<li><span>61.3</span><div>Великий сдвиг гласных и история книгопечатания</div></li>
+<li><span>61.4</span><div>Произношение и грамматические формы заимствований</div></li></ol>
+</details>
+  </section>
+<section class="part" id="part-usage" aria-labelledby="heading-usage">
+    <div class="overline">Раздел 14</div>
+    <h2 tabindex="-1" id="heading-usage">Норма, варианты английского и исследование речи</h2>
+    <details class="chapter" id="chapter-norm" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>62</span><span>Становление языковой нормы</span></h3></summary>
+  <ol class="subsections"><li><span>62.1</span><div>История окончаний третьего лица единственного числа</div></li>
+<li><span>62.2</span><div>Книгопечатание и становление письменной нормы</div></li></ol>
+</details>
+<details class="chapter" id="chapter-varieties" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>63</span><span>Английский в разных языковых сообществах</span></h3></summary>
+  <ol class="subsections"><li><span>63.1</span><div>Региональные способы выражения перфекта</div></li>
+<li><span>63.2</span><div>Местные нормы и распространение английского языка</div></li>
+<li><span>63.3</span><div>Региональные различия в значении деловой лексики</div></li>
+<li><span>63.4</span><div>Языковой вариант и индивидуальное употребление</div></li></ol>
+</details>
+<details class="chapter" id="chapter-editorial-style" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>64</span><span>Орфографические нормы и редакционные решения</span></h3></summary>
+  <ol class="subsections"><li><span>64.1</span><div>Британские и американские варианты написания суффиксов</div></li>
+<li><span>64.2</span><div>Удвоение согласных в разных орфографических нормах</div></li>
+<li><span>64.3</span><div>Прописные буквы в именах, названиях и должностях</div></li>
+<li><span>64.4</span><div>Сохранение исходного написания в названиях и цитатах</div></li></ol>
+</details>
+<details class="chapter" id="chapter-register" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>65</span><span>Регистр, жанр и стиль</span></h3></summary>
+  <ol class="subsections"><li><span>65.1</span><div>Условия общения и выбор регистра</div></li>
+<li><span>65.2</span><div>Номинализация и связность текста</div></li>
+<li><span>65.3</span><div>Жанровые соглашения и индивидуальный стиль</div></li></ol>
+</details>
+<details class="chapter" id="chapter-corpus" open>
+  <summary><h3><span class="no"><span class="sr">Глава </span>66</span><span>Корпусное исследование словоупотребления</span></h3></summary>
+  <ol class="subsections"><li><span>66.1</span><div>Сопоставимость корпусов и чтение конкорданса</div></li>
+<li><span>66.2</span><div>Нормированная частота и распределение по текстам</div></li>
+<li><span>66.3</span><div>Границы выводов по отдельным примерам и корпусным данным</div></li></ol>
+</details>
+  </section>
+    </div>
+  </div>
+</main>
+<dialog aria-labelledby="drawer"><div class="dialoghead"><h2 id="drawer">Разделы курса</h2><form method="dialog"><button aria-label="Закрыть" value="close">×</button></form></div><div id="mobile-index"></div></dialog>
+</body>
+</html>
