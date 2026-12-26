@@ -1,7 +1,7 @@
 [
   {
     "id": "foundations",
-    "title": "Введение и первые связные сообщения",
+    "title": "Основные понятия и единицы английского языка",
     "blocks": [
       "language",
       "units",
@@ -11,7 +11,7 @@
   },
   {
     "id": "speech",
-    "title": "Звучание и понимание речи на слух",
+    "title": "Фонетика, фонология и восприятие речи",
     "blocks": [
       "pronounced",
       "sounds",
@@ -22,7 +22,7 @@
   },
   {
     "id": "orthography",
-    "title": "Чтение слова и орфография",
+    "title": "Английская графика и орфография",
     "blocks": [
       "script",
       "spelling",
@@ -31,7 +31,7 @@
   },
   {
     "id": "vocabulary",
-    "title": "Значение и образование слов",
+    "title": "Лексикология и словообразование",
     "blocks": [
       "lexicon",
       "formation",
@@ -40,7 +40,7 @@
   },
   {
     "id": "nominals",
-    "title": "Именная группа и выбор артикля",
+    "title": "Состав и грамматика именной группы",
     "blocks": [
       "nouns",
       "determiners",
@@ -51,7 +51,7 @@
   },
   {
     "id": "simple",
-    "title": "Грамматика простого предложения",
+    "title": "Синтаксис простого предложения",
     "blocks": [
       "clause",
       "sentence",
@@ -64,7 +64,7 @@
   },
   {
     "id": "verbs",
-    "title": "Время, вид, модальность и залог",
+    "title": "Грамматика и семантика глагола",
     "blocks": [
       "time",
       "past",
@@ -77,7 +77,7 @@
   },
   {
     "id": "complex",
-    "title": "Сложное предложение и зависимые конструкции",
+    "title": "Сложное предложение и неличные конструкции",
     "blocks": [
       "structure",
       "relative",
@@ -91,7 +91,7 @@
   },
   {
     "id": "writing-system",
-    "title": "Письменная норма и пунктуация",
+    "title": "Правописание и пунктуация",
     "blocks": [
       "word-boundaries",
       "written-forms",
@@ -101,7 +101,7 @@
   },
   {
     "id": "text-structure",
-    "title": "Как понимать текст и документы",
+    "title": "Связность текста и способы чтения",
     "blocks": [
       "discourse",
       "reading-strategies",
@@ -110,7 +110,7 @@
   },
   {
     "id": "usage-lexicon",
-    "title": "Лексика и фразеология в употреблении",
+    "title": "Фразеология и тематическая лексика",
     "blocks": [
       "phraseology",
       "physical",
@@ -124,7 +124,7 @@
   },
   {
     "id": "interpretation",
-    "title": "Что сказано и что подразумевается",
+    "title": "Семантика и прагматика высказывания",
     "blocks": [
       "information-flow",
       "meaning"
@@ -132,7 +132,7 @@
   },
   {
     "id": "speech-dialogue",
-    "title": "Разговор, выступление и медиаречь",
+    "title": "Устная коммуникация и медиаречь",
     "blocks": [
       "spoken",
       "interaction",
@@ -141,7 +141,7 @@
   },
   {
     "id": "reading-text",
-    "title": "Целый текст, жанр и позиция автора",
+    "title": "Анализ текста и стилистика",
     "blocks": [
       "reading",
       "registers",
@@ -150,7 +150,7 @@
   },
   {
     "id": "variation",
-    "title": "История английского и современная норма",
+    "title": "История языка и современная норма",
     "blocks": [
       "change",
       "historical-spelling",
@@ -159,7 +159,7 @@
   },
   {
     "id": "languages",
-    "title": "Английский и русский в передаче смысла",
+    "title": "Сопоставительная грамматика и перевод",
     "blocks": [
       "contrast",
       "mediation"
@@ -167,7 +167,7 @@
   },
   {
     "id": "academic-language",
-    "title": "От понимания длинного текста к научному рассуждению",
+    "title": "Язык научной аргументации",
     "blocks": [
       "extended-reception",
       "concepts",
@@ -178,7 +178,7 @@
   },
   {
     "id": "academic-discourse",
-    "title": "Научная проза и университетская речь",
+    "title": "Научная литература и университетская речь",
     "blocks": [
       "academic-reading",
       "university",

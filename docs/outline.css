@@ -92,16 +92,27 @@ details[open] > summary::after { display: none }
   padding: calc(var(--cut) + var(--inset)) var(--gutter);
   scroll-margin-top: var(--mast);
 }
-.sheet:first-child { margin-top: 0 }
-.sheet:nth-child(5n+1) { --paper: var(--pink) }
-.sheet:nth-child(5n+2) { --paper: var(--grey) }
-.sheet:nth-child(5n+3) { --paper: var(--orange) }
-.sheet:nth-child(5n+4) { --paper: var(--yellow) }
-.sheet:nth-child(4n+1) { --left: calc(var(--cut) * .72); --right: 0px }
-.sheet:nth-child(4n+3) { --right: var(--cut) }
-.sheet:nth-child(4n+4) { --left: var(--cut); --right: 0px }
+.discipline {
+  scroll-margin-top: var(--mast);
+  padding: clamp(24px, 2.4vw, 42px) var(--gutter) clamp(14px, 1.4vw, 25px);
+  font-weight: 700;
+  letter-spacing: -.025em;
+  font-size: clamp(18px, 1.6vw, 24px);
+  line-height: 1.28;
+  background: white;
+}
+.discipline:first-child { padding-top: clamp(14px, 1.5vw, 26px); border-top: 1px solid #dedcd9 }
+.discipline + .sheet { margin-top: 0 }
+.sheet .chapter h4 { margin: 0; font: inherit }
+.sheet:nth-of-type(5n+1) { --paper: var(--pink) }
+.sheet:nth-of-type(5n+2) { --paper: var(--grey) }
+.sheet:nth-of-type(5n+3) { --paper: var(--orange) }
+.sheet:nth-of-type(5n+4) { --paper: var(--yellow) }
+.sheet:nth-of-type(4n+1) { --left: calc(var(--cut) * .72); --right: 0px }
+.sheet:nth-of-type(4n+3) { --right: var(--cut) }
+.sheet:nth-of-type(4n+4) { --left: var(--cut); --right: 0px }
 .intro, .preview { min-width: 0 }
-h2, .second main h1 { font-size: var(--display); line-height: 1.13; letter-spacing: -.035em; text-wrap: balance }
+h2:not(.discipline), .intro h3, .second main h1 { font-size: var(--display); line-height: 1.13; letter-spacing: -.035em; text-wrap: balance }
 .heading { display: block; letter-spacing: inherit; line-height: inherit; width: 100%; position: static; text-wrap: balance }
 /* Keep the fine sign inside a full-size hit area belonging to the heading. */
 .heading::before {
@@ -128,7 +139,7 @@ h2, .second main h1 { font-size: var(--display); line-height: 1.13; letter-spaci
   break-inside: avoid;
   padding: .18em 0;
 }
-.expanded h2 { padding-right: 1vw }
+.expanded .intro h3 { padding-right: 1vw }
 .reader { padding-right: clamp(32px, 3.25vw, 60px); min-width: 0 }
 .toggle { padding-block: .18em .86em; text-decoration: underline; text-decoration-thickness: 1px }
 details { scroll-margin-top: calc(var(--mast) + 1rem) }
@@ -161,7 +172,7 @@ li::marker { font-size: .75em }
 @media (min-width: 761px) and (min-height: 490px) {
   .expanded .intro { position: sticky; top: calc(var(--mast) + var(--inset) + var(--cut)); align-self: start }
   .expanded .heading::before { top: calc(.565em - 22px); right: calc(var(--length) / 2 - 22px) }
-  .expanded h2 { padding-right: calc(2vw + 15px) }
+  .expanded .intro h3 { padding-right: calc(2vw + 15px) }
   .expanded .reader { padding-right: 0 }
 }
 /* Search and directory */
@@ -246,6 +257,7 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   .brand { font-size: 21px }
   .tools { margin-left: 2vw; gap: 0 }
   .sheet, .match { display: block }
+  .discipline, .discipline:first-child { font-size: 15px; padding-block: 18px 10px }
   .sheet { padding-block: var(--cut) }
   .heading {
     position: relative;
@@ -255,7 +267,7 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
     letter-spacing: -.032em;
   }
   .heading::before { top: calc(var(--inset) + .59em - 22px); right: -11px; --length: 16px }
-  .expanded h2 { padding: 0 }
+  .expanded .intro h3 { padding: 0 }
   .preview { display: none }
   .reader { padding: 0 0 8px }
   .toggle { padding: .35em 0 .85em; font-size: 14px }

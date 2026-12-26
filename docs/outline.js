@@ -67,6 +67,12 @@ function startOutline() {
     const sheet = target?.closest('.sheet');
     if (sheet !== current) collapse();
     if (reading.open(target,focus)) { setPath('#'+target.id); return; }
+    if (target?.classList.contains('discipline')) {
+      setPath('#' + hash);
+      target.scrollIntoView({block:'start'});
+      if (focus) target.focus({preventScroll:true});
+      return;
+    }
     if (!sheet) {
       setPath('');
       if (focus) window.scrollTo(0, 0);
@@ -116,10 +122,11 @@ function startOutline() {
 
   // Reuse the published text for search so that there is no second copy of the course.
   function searchIndex() {
-    return Array.from(sheets.children, sheet => ({
+    return Array.from(sheets.querySelectorAll('.sheet'), sheet => ({
+      group:sheet.previousElementSibling,
       id:sheet.id, title:sheet.querySelector('.heading').textContent,
       chapters:Array.from(sheet.querySelectorAll('.chapter'), chapter => ({
-        id:chapter.id, title:chapter.querySelector('h3').textContent,
+        id:chapter.id, title:chapter.querySelector('h4').textContent,
         sections:Array.from(chapter.querySelectorAll('.sub'), section => ({
           id:section.id, title:section.querySelector('summary').textContent,
           topics:Array.from(section.querySelectorAll('li'), li => li.textContent)
@@ -135,7 +142,7 @@ function startOutline() {
     return link;
   }
 
-  function resultFor(part) {
+  function resultFor(part, groupMatch) {
     const hash = '#' + part.id;
     const matches = text => fold(text).includes(term);
     const group = node('section', 'match');
@@ -159,7 +166,7 @@ function startOutline() {
       }
       if (block.childElementCount > 1 || matches(chapter.title)) group.append(block);
     }
-    if (group.childElementCount > 1 || matches(part.title)) return group;
+    if (group.childElementCount > 1 || matches(part.title) || groupMatch) return group;
   }
 
   function search() {
@@ -177,9 +184,18 @@ function startOutline() {
     }
     const fragment = document.createDocumentFragment();
     parts ||= searchIndex();
+    let parent, shown;
     for (const part of parts) {
-      const group = resultFor(part);
-      if (group) fragment.append(group);
+      if (part.group.matches('.discipline')) parent = part.group;
+      const group = resultFor(part, fold(parent.textContent).includes(term));
+      if (!group) continue;
+      if (shown !== parent) {
+        const name = node('h2','discipline');
+        name.append(searchLink('#'+parent.id, parent.textContent));
+        fragment.append(name);
+        shown = parent;
+      }
+      fragment.append(group);
     }
     items.append(fragment);
     statusLine.hidden = !!items.firstChild;
@@ -201,7 +217,7 @@ function startOutline() {
   function openDirectory() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    const visible = [...sheets.children].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
+    const visible = [...sheets.querySelectorAll('.sheet')].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
     const selected = reading.shown() ? menu.querySelector('[href="#part-'+reading.part()+'"]') : !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
     directory.showModal();
     if (selected) {

@@ -19,9 +19,11 @@ const version=digest.digest('hex').slice(0,12);
 const ids = new Set(), checking = process.argv.includes('--check');
 function verify(item, field) {
   const hasId = field !== 'topics';
+  const pinned=field==='topics' && Object.hasOwn(item,'anchor');
+  if(pinned) assert(/^section-[a-z-]+-[a-z0-9]+$/.test(item.anchor), 'Invalid subsection id '+item.anchor);
   const moved=field==='topics' && Object.hasOwn(item,'anchorFrom');
   if(moved)assert(chapters.some(c=>c.id===item.anchorFrom),'Invalid original chapter '+item.anchorFrom);
-  assert.deepEqual(Object.keys(item).sort(),[field,'title',...(hasId?['id']:[]),...(moved?['anchorFrom']:[])].sort());
+  assert.deepEqual(Object.keys(item).sort(),[field,'title',...(hasId?['id']:[]),...(moved?['anchorFrom']:[]),...(pinned?['anchor']:[])].sort());
   if (hasId) {
     assert(/^[a-z][a-z-]+$/.test(item.id) && !ids.has(item.id), item.id);
     ids.add(item.id);
@@ -41,10 +43,10 @@ function topic(text) {
     .map((part,index)=>index%2?part:part.replace(phrase,'<span lang="en">$&</span>')).join('');
 }
 // Preserve old links when a subsection is moved to another chapter.
-function fragment(chapter,title) {
+function fragment(chapter,title,anchor) {
   let h=0;
   for (const c of title) h=(Math.imul(h,31)+c.codePointAt(0))>>>0;
-  const key='section-'+chapter+'-'+h.toString(36);
+  const key=anchor || 'section-'+chapter+'-'+h.toString(36);
   assert(!ids.has(key),key);
   ids.add(key);
   return key;
@@ -78,13 +80,14 @@ const parts=new Map(data.map(p=>[p.id,p]));
 const units=new Map();
 for(const group of divisions){
   verify(group,'blocks');
-  units.set(group.blocks[0],group.id);
+  units.set(group.blocks[0],group);
   index.push(`<h3 class="stage">${label(group.title)}</h3>`);
   for(const id of group.blocks) index.push(`<a href="#part-${id}">${label(parts.get(id).title)}</a>`);
 }
 for(const [i,p] of data.entries()){
   verify(p,'chapters');
-  const unit=units.has(p.id)?` id="unit-${units.get(p.id)}"`:'';
+  const unit=units.get(p.id);
+  if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
   const preview=[],rows=[];
   for(const c of p.chapters){
     verify(c,'subsections');
@@ -92,12 +95,12 @@ for(const [i,p] of data.entries()){
     preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
     const sections=c.subsections.map(s=>{
       verify(s,'topics');
-      const key=fragment(s.anchorFrom||c.id,s.title);
+      const key=fragment(s.anchorFrom||c.id,s.title,s.anchor);
       anchors.set(s,key);
       return `<details class="sub" id="${key}"><summary><span>${label(s.title)}</span></summary>
 ${!ready?'':`<a class="chapter-read" href="#read-${key}">Читать подраздел</a>`}<ul>${s.topics.map(t=>`<li>${topic(t)}</li>`).join('\n')}</ul></details>`;
     });
-    rows.push(`<details class="chapter" id="chapter-${c.id}"><summary><h3>${label(c.title)}</h3></summary>
+    rows.push(`<details class="chapter" id="chapter-${c.id}"><summary><h4>${label(c.title)}</h4></summary>
 ${!ready?'':`<a class="chapter-read" href="#read-${c.id}">Читать главу</a>`}
 ${sections.join('\n')}</details>`);
   }
@@ -106,7 +109,7 @@ ${sections.join('\n')}</details>`);
     return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
   }
   body.push(`<section class="sheet" id="part-${p.id}">
-<div class="intro"${unit}><h2><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h2>${i?'':'<a class="start-reading" href="#read-english">Читать введение →</a>'}</div>
+<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${i?'':'<a class="start-reading" href="#read-english">Читать введение →</a>'}</div>
 <div class="preview"><div class="columns">${preview.join('\n')}</div></div>
 <div class="reader" id="reader-${p.id}" hidden>
 <button class="toggle">Развернуть всё</button>
@@ -254,7 +257,10 @@ if(checking){
   assert.equal((html.match(/class="chapter"/g)||[]).length,chapters.length);
   assert.equal((html.match(/class="sub"/g)||[]).length,subs.length);
   assert.equal(chapters[0].id,'english','The introductory chapter must come first');
-  assert.equal(chapters[0].title,'Что такое английский язык');
+  assert.equal((html.match(/class="discipline"/g)||[]).length,divisions.length);
+  for(const name of [...stages,...divisions,...data,...chapters,...subs].map(x=>x.title).concat(subs.flatMap(s=>s.topics))){
+    assert(!/^(?:Как|Кто|Почему|Зачем|Что|О чём|Откуда|Где|Куда|Когда|Сколько|На чём|Чем|В чём|Какие|Какая|Какой|Каким|Какую|Кому|Чей|Чьё|Чья|Из чего|К чему|По каким)\s/i.test(name),'Topic needs a specific subject: '+name);
+  }
   const comparison=fs.readFileSync(new URL('COMPARISON.md',import.meta.url),'utf8');
   for(const [,id] of comparison.matchAll(/english-studies\/#([a-z0-9-]+)/g))assert(unique.has(id),'Unknown comparison link '+id);
   const rows=comparison.split('## Изменение по каждому английскому разделу')[1].split('## Сверка с испанской программой')[0];
