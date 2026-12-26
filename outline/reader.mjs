@@ -114,19 +114,36 @@ function contentsSelect(keys,letters=false){
   return `<select class="topic-choice${letters?' letter-choice':''}" aria-label="${label}"><option value="">${label}</option>${options}</select>`;
 }
 
-// An analysis can be entered from the last theory chapter in its sequence.
-// Program and search links always lead to the theory.
+// Keep each argument with its prerequisites. A block never grows when a
+// neighbouring manuscript is added. Only split at matching ## boundaries.
+function courseBlocks(c){
+  // The early examples about groups use heads and embedding. The opening
+  // noun contrasts need both countability and definiteness. Letter values
+  // in the first spellings require the inventory of sound correspondences.
+  const together={
+    category:[5], 'first-nouns':[2], 'writing-system-entry':[5],
+    'clause-basics':[5], 'first-verbs':[4], 'utterance-units':[3],
+    frames:[c.subsections.length], 'event-context':[c.subsections.length]
+  };
+  const blocks=[];
+  let start=0;
+  for(const end of together[c.id]||[]){
+    assert(start<end&&end<=c.subsections.length,c.id);
+    blocks.push(c.subsections.slice(start,end));
+    start=end;
+  }
+  return blocks.concat(c.subsections.slice(start).map(s=>[s]));
+}
+
 export function printBook(parts,version,anchors,available){
   const chain=parts.flatMap(part=>part.chapters);
-  const blocks=courseBlocks(parts,available);
   const markup=[];
-  const sides=['read','analysis'];
   const slug=(kind,x)=>kind+'-'+x.id;
-
-  for(const block of blocks){
-    for(const kind of sides){
-      const theory=kind==='read';
-      for(const c of block){
+  for(const [pos,c] of chain.entries()){
+    if(!available.has(c.id))continue;
+    const blocks=courseBlocks(c);
+    for(const kind of ['read','analysis']){
+        const theory=kind==='read';
         const part=parts.find(p=>p.chapters.includes(c));
         const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
         assert(!md.includes(':::aim '),'Remove chapter aims');
@@ -152,25 +169,27 @@ export function printBook(parts,version,anchors,available){
           }
           return links.join('');
         }
-        const items=part.chapters.filter(t=>theory||block.includes(t)).map(target=>{
+        const items=part.chapters.map(target=>{
           const same=c===target;
           const path=available.has(target.id)?kind:'chapter';
           const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
           return link+(same?keys.map(sectionLink).join(''):'');
         });
-        const pos=chain.indexOf(c), after=chain[pos+1], last=c===block.at(-1);
-        let next;
-        if(!last){
-          const step=block[block.indexOf(c)+1], other=parts.find(p=>p.chapters.includes(step));
-          const label=theory?(other===part?'Следующая глава':'Следующий раздел · '+other.title):'Следующий разбор';
-          next=[label,slug(kind,step),step.title];
-        } else if(theory){
-          next=[block.length===1?'После теории главы':'После теории основ языка',slug('analysis',block[0]),block.length===1?'Перейти к разбору материала':'Перейти к разборам по порядку'];
-        } else if(after){
-          const following=parts.find(p=>p.chapters.includes(after));
-          next=following===part?['Дальше в программе','chapter-'+after.id,after.title]:
-            ['Следующий раздел программы','part-'+following.id,following.title];
-        }
+        const after=chain[pos+1];
+        const fragments=content.split(/(?=<section class="passage")/);
+        const intro=fragments.length>keys.length?fragments.shift():'';
+        assert.equal(fragments.length,keys.length,c.id);
+        content=blocks.map((group,i)=>{
+          const key=anchors.get(group[0]);
+          const following=blocks[i+1]?.[0];
+          const next=theory?['Разбор',i?'analysis-'+key:slug('analysis',c),group[0].title]:
+            following?['Теория','read-'+anchors.get(following),following.title]:
+            after&&available.has(after.id)?[part.chapters.includes(after)?'Следующая глава':'Следующий раздел · '+parts.find(p=>p.chapters.includes(after)).title,slug('read',after),after.title]:
+            after?['Дальше в программе','chapter-'+after.id,after.title]:null;
+          const back=theory?'':`<div class="theory-back"><a href="#read-${i?key:c.id}">К теории</a></div>`;
+          const nav=next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:'';
+          return `<div class="reading-block">${back}${i?'':intro}${fragments.splice(0,group.length).join('')}${nav}</div>`;
+        }).join('');
         const navId='contents-'+(theory?c.id:slug(kind,c));
         const context=theory?'Теория':'Разборы после теории';
         markup.push(`<div class="edition" id="${slug(kind,c)}" data-kind="${kind}" data-chapter="${pos+1}" data-part="${part.id}" hidden>
@@ -184,29 +203,9 @@ export function printBook(parts,version,anchors,available){
           <article class="essay">
           <div class="reading-context"><b>${context}</b> · ${escape(part.title)}</div>
           <h2 tabindex="-1">${escape(c.title)}</h2>
-          ${theory?'':`<div class="theory-back"><a href="#read-${c.id}">К теории главы</a></div>`}
-          ${content}
-          ${next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:''}</article>
+          ${content}</article>
          </div>`);
-      }
     }
   }
   return markup.join('\n');
-}
-
-function courseBlocks(parts,available){
-  const groups=[];
-  // The foundational sections supply each other's prerequisites.
-  const foundations=parts.slice(0,3).flatMap(p=>p.chapters);
-  assert(foundations.every(c=>available.has(c.id)));
-  groups.push(foundations);
-  for(const part of parts.slice(3)){
-    let current=[];
-    for(const c of part.chapters){
-      if(available.has(c.id))current.push(c);
-      else if(current.length){groups.push(current);current=[];}
-    }
-    if(current.length)groups.push(current);
-  }
-  return groups;
 }

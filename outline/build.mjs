@@ -181,7 +181,8 @@ ${links.join('\n')}</div>`);
   return {body:body.join('\n'),programs:programs.join('\n'),index:index.join('\n'),paths};
 }
 const core=catalog(false), fields=catalog(true);
-const book=printBook(academic,version,anchors,available);
+const books=[academic,thematic].map(parts=>printBook(parts,version,anchors,available));
+const book=books.join('');
 function page(special){
   const view=special?fields:core;
   const title=special?'Специальные дисциплины · English':'Академический английский · Программа';
@@ -228,14 +229,14 @@ function page(special){
     <div id="sheets">${view.body}</div>
     <div id="programs" data-moved="${special?'':fields.paths.join(' ')}">${view.programs}</div>
     <div id="results" hidden></div>
-    <div id="reading" hidden data-aliases="${JSON.stringify(special?{}:aliases).replaceAll('"','&quot;')}">${special?'':book}</div>
+    <div id="reading" hidden data-aliases="${JSON.stringify(special?{}:aliases).replaceAll('"','&quot;')}">${books[Number(special)]}</div>
   </main>
   <dialog id="directory" aria-labelledby="dialog-title">
     <div class="directory-head">
       <h2 id="dialog-title">Разделы</h2>
       <form method="dialog"><button class="dismiss" aria-label="Закрыть список"></button></form>
     </div>
-    <nav id="parts" aria-label="Разделы курса">${special?'':'<div id="last-read" hidden><span>Продолжить</span><a></a></div>'}${view.index}</nav>
+    <nav id="parts" aria-label="Разделы курса"><div id="last-read" hidden><span>Продолжить</span><a></a></div>${view.index}</nav>
   </dialog>
 </body>
 </html>
@@ -264,7 +265,7 @@ if(checking){
   }
   assert.equal((page(false).match(/class="sheet"/g)||[]).length,academic.length);
   assert.equal((page(true).match(/class="sheet"/g)||[]).length,thematic.length);
-  assert.equal((page(false).match(/<a class="sub-title" href="#read-/g)||[]).length,chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
+  assert.equal(((page(false)+page(true)).match(/<a class="sub-title" href="#read-/g)||[]).length,chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
   for(const part of data.slice(0,3))assert(part.chapters.every(c=>available.has(c.id)),part.title);
   for(const id of available)assert(chapters.some(c=>c.id===id),'Orphan manuscript '+id);
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
@@ -353,4 +354,50 @@ if(checking){
   const actual=data.map(p=>[p.id,p.chapters.flatMap(c=>c.subsections).reduce((n,s)=>n+s.topics.length,0)]);
   assert.deepEqual(entries,actual,'Update the English comparison rows');
   console.log('Verified reader links, outline counts and the per-section comparison.');
+}
+// Follow rendered links, independently of the block partition used by the renderer.
+// A missing manuscript is a stop in the program, never permission to skip ahead.
+function verifyReading(parts,html){
+  const chain=parts.flatMap(p=>p.chapters);
+  const editions=new Map(Array.from(html.matchAll(/<div class="edition" id="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g),m=>[m[1],m[2]]));
+  const links=new Map();
+  for(const [id,body] of editions){
+    for(const fragment of body.split('<div class="reading-block">').slice(1)){
+      const ids=Array.from(fragment.matchAll(/<section class="passage" id="([^"]+)"/g),m=>m[1]);
+      assert(ids.length,id);
+      const next=Array.from(fragment.matchAll(/rel="next" href="#([^"]+)"/g),m=>m[1]);
+      assert(next.length<=1,id);
+      const node={ids,next:next[0]};
+      if(!links.has(id))links.set(id,node);
+      for(const key of ids)links.set(key,node);
+    }
+  }
+  const seen=new Set();
+  for(const [i,c] of chain.entries()){
+    if(!available.has(c.id))continue;
+    const queue=c.subsections.map(s=>anchors.get(s));
+    let target='read-'+c.id;
+    while(queue.length){
+      const theory=links.get(target);
+      assert(theory&&!seen.has(theory),target);
+      seen.add(theory);
+      const keys=queue.splice(0,theory.ids.length);
+      assert.deepEqual(theory.ids,keys.map(k=>'read-'+k));
+      assert.equal(theory.next,target==='read-'+c.id?'analysis-'+c.id:'analysis-'+keys[0]);
+      const example=links.get(theory.next);
+      assert(example&&!seen.has(example),theory.next);
+      seen.add(example);
+      assert.deepEqual(example.ids,keys.map(k=>'analysis-'+k));
+      target=example.next;
+      if(queue.length)assert.equal(target,'read-'+queue[0]);
+    }
+    const after=chain[i+1];
+    assert.equal(target,after&&(available.has(after.id)?'read-':'chapter-')+after.id,c.id);
+  }
+  assert.equal(seen.size,new Set(links.values()).size);
+  console.log('Verified '+seen.size+' reading blocks, including section boundaries.');
+}
+if(checking){
+  verifyReading(academic,books[0]);
+  verifyReading(thematic,books[1]);
 }

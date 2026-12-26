@@ -7,7 +7,7 @@ const reading=(()=>{
   const title=document.title;
   const preference='english.reading.sidebar.hidden';
   const aliases=JSON.parse(host.dataset.aliases);
-  const bookmark='english.reading.last-section';
+  const bookmark='english.reading.last-section'+(document.getElementById('back')?'.special':'');
   const position=document.getElementById('last-read');
   let saved=null;
   function showBookmark(node){
@@ -22,7 +22,7 @@ const reading=(()=>{
   }
   try{
     saved=localStorage.getItem(bookmark);
-    if(saved)showBookmark(document.getElementById(saved));
+    if(saved)showBookmark(document.getElementById(saved)||document.getElementById(aliases[saved]));
   }catch{}
   function remember(node){
     if(node.id===saved)return;
@@ -44,7 +44,7 @@ const reading=(()=>{
     toggle.setAttribute('aria-expanded',String(!hidden));
   }
   function toggleSidebar(){
-    const lines=Array.from(active.querySelectorAll('.essay :is(h2,h3,h4,p,table,figure,li)'));
+    const lines=Array.from(active.querySelectorAll('.essay h2,.reading-block:not([hidden]) :is(h3,h4,p,table,figure,li)'));
     const baseline=host.querySelector('.edition:not([hidden]) .chapters-nav').getBoundingClientRect().top+56;
     const ref=lines.find(el=>el.getBoundingClientRect().bottom>=baseline);
     const before=ref?.getBoundingClientRect().top;
@@ -62,7 +62,7 @@ const reading=(()=>{
     const top=Math.ceil(parseFloat(getComputedStyle(active).scrollMarginTop))+10;
     const visible=sections.filter(section=>section.getBoundingClientRect().top<=top);
     const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? sections.at(-1) : visible.at(-1);
-    remember(target||active);
+    remember(target||(active.querySelector('.reading-block')===sections[0].closest('.reading-block')?active:sections[0]));
     const prev=active.querySelector('[aria-current="location"]');
     const current=visible.findLast(el=>el.matches('.passage,[data-major]'));
     const next=current&&active.querySelector('a[href="#'+current.id+'"]');
@@ -158,7 +158,9 @@ const reading=(()=>{
     sheets.hidden=Boolean(active);
     if(!active){document.title=title;return false;}
     active.hidden=false;
-    sections=Array.from(active.querySelectorAll('.passage,.passage h4[id]'));
+    const block=target.closest('.reading-block')||active.querySelector('.reading-block');
+    for(const item of active.querySelectorAll('.reading-block'))item.hidden=item!==block;
+    sections=Array.from(block.querySelectorAll('.passage,.passage h4[id]'));
     document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
     fit();
     const section=target.closest('.passage h4[id],.passage');
@@ -167,7 +169,7 @@ const reading=(()=>{
     if(focus)(section?.matches('h4')?section:section?.querySelector('h3')||active.querySelector('h2')).focus({preventScroll:true});
     if(typeof IntersectionObserver!=='undefined'){
       observer=new IntersectionObserver(mark,{rootMargin:'-20% 0px -65% 0px'});
-      active.querySelectorAll('.passage').forEach(s=>observer.observe(s));
+      block.querySelectorAll('.passage').forEach(s=>observer.observe(s));
     }
     mark();
     return true;
