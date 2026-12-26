@@ -1,4 +1,5 @@
 // Static export. Only titles and stable identifiers are accepted.
+import {manuscript,printBook,tracks} from './reader.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
@@ -8,8 +9,8 @@ const stages=JSON.parse(fs.readFileSync(new URL('stages.json',import.meta.url),'
 const dest = new URL('../docs/', import.meta.url);
 // Bind both documents and their assets to the same release, including when Pages caches the previous files.
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...['program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
-                  ...['outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
+for(const src of [import.meta.url, ...data[0].chapters.map(c=>manuscript(c.id)), ...['studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+                  ...[...tracks.map(n=>'audio/'+n),'reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
 const version=digest.digest('hex').slice(0,12);
@@ -67,6 +68,7 @@ const totals=[
   count(subs.length,'подраздел','подраздела','подразделов'),
   count(subs.reduce((n,s)=>n+s.topics.length,0),'тема','темы','тем')
 ];
+const anchors=new Map();
 const index=[],body=[];
 const home=`./index.html?v=${version}`;
 const specialUrl=`./special.html?v=${version}`;
@@ -84,13 +86,16 @@ for(const [i,p] of data.entries()){
   const preview=[],rows=[];
   for(const c of p.chapters){
     verify(c,'subsections');
-    preview.push(`<a href="#chapter-${c.id}">${label(c.title)}</a>`);
+    preview.push(`<a href="#${i?'chapter':'read'}-${c.id}">${label(c.title)}</a>`);
     const sections=c.subsections.map(s=>{
       verify(s,'topics');
-      return `<details class="sub" id="${fragment(s.anchorFrom||c.id,s.title)}"><summary><span>${label(s.title)}</span></summary>
-<ul>${s.topics.map(t=>`<li>${topic(t)}</li>`).join('\n')}</ul></details>`;
+      const key=fragment(s.anchorFrom||c.id,s.title);
+      anchors.set(s,key);
+      return `<details class="sub" id="${key}"><summary><span>${label(s.title)}</span></summary>
+${i?'':`<a class="chapter-read" href="#read-${key}">Читать подраздел</a>`}<ul>${s.topics.map(t=>`<li>${topic(t)}</li>`).join('\n')}</ul></details>`;
     });
     rows.push(`<details class="chapter" id="chapter-${c.id}"><summary><h3>${label(c.title)}</h3></summary>
+${i?'':`<a class="chapter-read" href="#read-${c.id}">Читать главу</a>`}
 ${sections.join('\n')}</details>`);
   }
   function nearby(delta,rel,text){
@@ -98,7 +103,7 @@ ${sections.join('\n')}</details>`);
     return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
   }
   body.push(`<section class="sheet" id="part-${p.id}">
-<div class="intro"${unit}><h2><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h2></div>
+<div class="intro"${unit}><h2><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h2>${i?'':'<a class="start-reading" href="#read-english">Читать введение →</a>'}</div>
 <div class="preview"><div class="columns">${preview.join('\n')}</div></div>
 <div class="reader" id="reader-${p.id}" hidden>
 <button class="toggle">Развернуть всё</button>
@@ -106,6 +111,7 @@ ${rows.join('\n')}
 <nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${home}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
 </div></section>`);
 }
+const book=printBook(data[0],version,anchors);
 function page(special){
   const title=special?'Специальные дисциплины · English':'Академический английский · Оглавление';
   const tab=special?`<a class="course" id="back" href="${home}">Академический<br> английский</a>
@@ -129,6 +135,8 @@ function page(special){
   <link rel="icon" href="./mark.svg?v=${version}">
   <link rel="preload" href="./fonts/Manrope_400Regular.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="./outline.css?v=${version}">
+  ${special?'':`<link rel="stylesheet" href="./reading.css?v=${version}">
+  <script defer src="./reading.js?v=${version}"></script>`}
   <script defer src="./outline.js?v=${version}"></script>
   ${special?'':`<noscript><style>.tools,.preview,.toggle{display:none}.reader[hidden]{display:block!important}.heading::before{display:none}</style></noscript>`}
 </head>
@@ -146,7 +154,7 @@ function page(special){
   ${special?'<main><h1>Специальные дисциплины</h1></main>':`<main>
     <div id="status" role="status" hidden></div>
     <div id="sheets">${body.join('\n')}</div>
-    <div id="results" hidden></div>
+    <div id="results" hidden></div>\n    <div id="reading" hidden>${book}</div>
   </main>
   <dialog id="directory" aria-labelledby="dialog-title">
     <div class="directory-head">
@@ -171,10 +179,13 @@ for(const [file,special] of [['index.html',false],['special.html',true]]) {
   else fs.writeFileSync(url,html);
 }
 if(checking){
-  const files=['.nojekyll','fonts','index.html','mark.svg','outline.css','outline.js','special.html'];
+  const files=['.nojekyll','audio','fonts','index.html','mark.svg','outline.css','outline.js','reading.css','reading.js','special.html'];
   assert.deepEqual(fs.readdirSync(dest).sort(),files);
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
-  assert(!/<(?:article|blockquote|textarea|form action)\b/i.test(page(false)));
+  assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),tracks);
+  assert(!/<(?:textarea|form action)\b/i.test(page(false)));
+  assert.equal((book.match(/<article /g)||[]).length,data[0].chapters.length);
+  assert(!/https?:|препром|:::|\*\*/i.test(book),'Unparsed text in introduction');
   assert(!/<(?:li|details|section|input)\b/i.test(page(true)));
   assert(!/<(?:summary|h[1234]|li)>\s*\d+[.)]/i.test(page(false)));
   assert(!/<span class="(?:no|idx|num)">/i.test(page(false)));
@@ -227,7 +238,7 @@ if(checking){
   assert.equal(pageIds.length,unique.size,'Duplicate HTML id');
   for(const [,id] of html.matchAll(/(?:href="#|aria-controls=")([^"]+)"/g))assert(unique.has(id),'Unknown anchor '+id);
   const topicCount=subs.reduce((n,s)=>n+s.topics.length,0);
-  assert.equal((html.match(/<li>/g)||[]).length,topicCount);
+  assert.equal((body.join('').match(/<li>/g)||[]).length,topicCount);
   assert.equal((html.match(/class="sheet"/g)||[]).length,data.length);
   assert.equal((html.match(/class="chapter"/g)||[]).length,chapters.length);
   assert.equal((html.match(/class="sub"/g)||[]).length,subs.length);

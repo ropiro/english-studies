@@ -11,7 +11,7 @@
 | [Испанский, 59ac0e2](https://github.com/ropiro/spanish-atlas/tree/59ac0e2cea1665947df4b97fb71bcad457109a44/outline) | 43 | 220 | 792 | 3 571 |
 | [Испанский, 61fb4af](https://github.com/ropiro/spanish-atlas/tree/61fb4af2fbf15c73365fc9d7a17acc3fabce7c75/outline) | 51 | 238 | 893 | 4 123 |
 | [Английский до пересмотра, 7a1981c](https://github.com/ropiro/english-studies/tree/7a1981c044d43a5537d5768abd57be1776f0b2c6/outline) | 73 | 316 | 951 | 3 499 |
-| [Английский после пересмотра](program.json) | 78 | 373 | 1 446 | 5 830 |
+| [Английский после пересмотра](program.json) | 78 | 373 | 1 451 | 5 852 |
 
 Количество названий показывает степень детализации плана. Оно не измеряет время на освоение, трудность, качество объяснений или уровень владения. В одном языке отдельная крупная тема может соответствовать нескольким разным конструкциям другого языка. Поэтому набор разделов определяется английским материалом.
 
@@ -49,7 +49,7 @@
 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language) | 30 | 134 | +104 |
 | [Английское письмо, слово и предложение](https://ropiro.github.io/english-studies/#part-units) | 41 | 133 | +92 |
 | [Имя и глагол в простом предложении](https://ropiro.github.io/english-studies/#part-early-grammar) | 35 | 69 | +34 |
-| [Чтение коротких сообщений и восприятие фраз на слух](https://ropiro.github.io/english-studies/#part-first-reading) | 25 | 36 | +11 |
+| [Чтение коротких сообщений и восприятие фраз на слух](https://ropiro.github.io/english-studies/#part-first-reading) | 25 | 58 | +33 |
 | [Чем звучащая речь отличается от записи](https://ropiro.github.io/english-studies/#part-pronounced) | 19 | 21 | +2 |
 | [Звуки английской речи и их различение](https://ropiro.github.io/english-studies/#part-sounds) | 84 | 148 | +64 |
 | [Слог, ударение и ритм](https://ropiro.github.io/english-studies/#part-rhythm) | 39 | 73 | +34 |
@@ -124,7 +124,7 @@
 | [Как читать научную статью и монографию](https://ropiro.github.io/english-studies/#part-academic-reading) | 53 | 89 | +36 |
 | [Лекция, семинар и комментарий преподавателя](https://ropiro.github.io/english-studies/#part-university) | 33 | 58 | +25 |
 | [Сопоставление независимых источников](https://ropiro.github.io/english-studies/#part-sources) | 40 | 49 | +9 |
-| **Итого** | 3 499 | 5 830 | +2 331 |
+| **Итого** | 3 499 | 5 852 | +2 353 |
 
 ## Сверка с испанской программой по областям
 

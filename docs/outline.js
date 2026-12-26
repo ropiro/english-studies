@@ -3,7 +3,7 @@
 const byId = id => document.getElementById(id);
 const back = byId('back');
 if (back) {
-  if (/^#(?:part|chapter|unit|section)-[a-z0-9-]+$/.test(location.hash)) back.hash = location.hash;
+  if (/^#(?:part|chapter|unit|section|read|notes)-[a-z0-9-]+$/.test(location.hash)) back.hash = location.hash;
 } else {
   startOutline();
 }
@@ -65,6 +65,7 @@ function startOutline() {
     const target = byId(location.hash.slice(1));
     const sheet = target?.closest('.sheet');
     if (sheet !== current) collapse();
+    if (reading.open(target,focus)) { setPath(location.hash); return; }
     if (!sheet) {
       setPath('');
       if (focus) window.scrollTo(0, 0);
@@ -141,7 +142,7 @@ function startOutline() {
     title.append(searchLink(hash, part.title));
     group.append(title);
     for (const chapter of part.chapters) {
-      const link = '#' + chapter.id;
+      const link = part.id==='part-language'?'#read-'+chapter.id.slice(8):'#'+chapter.id;
       const block = node('div', 'matches');
       const heading = node('h3');
       heading.append(searchLink(link, chapter.title));
@@ -149,7 +150,7 @@ function startOutline() {
       for (const section of chapter.sections) {
         const topics = section.topics.filter(matches);
         if (!topics.length && !matches(section.title)) continue;
-        const path = '#' + section.id;
+        const path = (part.id==='part-language'?'#read-':'#') + section.id;
         const item = node('div', 'hit');
         item.append(searchLink(path, section.title));
         for (const t of topics) item.append(searchLink(path, t, 'topic'));
@@ -165,7 +166,7 @@ function startOutline() {
     if (term === next) return;
     if (!term) savedY = window.scrollY;
     term = next;
-    sheets.hidden = Boolean(term);
+    reading.search(Boolean(term));
     items.hidden = !term;
     statusLine.hidden = true;
     items.replaceChildren();
@@ -200,7 +201,7 @@ function startOutline() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
     const visible = [...sheets.children].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
-    const selected = !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
+    const selected = reading.shown() ? menu.querySelector('[href="#part-language"]') : !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
     directory.showModal();
     if (selected) {
       selected.setAttribute('aria-current', 'location');
@@ -257,7 +258,7 @@ function startOutline() {
     statusLine.hidden = true;
     window.addEventListener('hashchange', () => navigate(true));
     navigate(false);
-    if (location.hash) document.fonts.ready.then(() => byId(location.hash.slice(1))?.scrollIntoView({block:'start'}));
+    if (location.hash && !reading.shown()) document.fonts.ready.then(() => byId(location.hash.slice(1))?.scrollIntoView({block:'start'}));
   }
   start();
 }
