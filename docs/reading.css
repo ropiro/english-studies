@@ -259,3 +259,44 @@
   .essay th{border-bottom:1.5px solid}
   .essay .transcript[hidden]{display:block!important}
 }
+
+/* Letter names and the two printed forms of a and g. */
+.letterforms p svg {display:block;width:min(78%,9rem);margin:.8rem auto 1rem}
+.letterforms>div {display:grid;grid-template-columns:repeat(2,1fr);gap:1em}
+.letterforms p {text-align:center;line-height:1.35;font-size:.9em;margin:0 auto;max-width:15em}
+.alphabet-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:.95rem;gap:0 .7rem}
+.alphabet ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 1.2rem;padding:0;list-style:none;margin:.5rem 0 1rem}
+.alphabet ol li {margin:0;border-top:1px solid #d5d3d0}
+.alphabet .play {display:flex;align-items:center;gap:.45em;font-size:1.03rem;width:100%;min-height:48px;line-height:1.25}
+.alphabet .play-icon {flex:none;width:24px;height:24px}
+.alphabet [lang=en] {font-weight:700;white-space:nowrap}
+.alphabet .ipa {color:#454442;font-family:Arial,sans-serif}
+.alphabet .play:hover .ipa, .alphabet .play[aria-pressed=true] .ipa {color:var(--ink);background:var(--paper)}
+.alphabet .region {display:none}
+.alphabet small {display:block;line-height:1.45;font-size:.85rem;color:#54514f}
+@media (max-width:640px) {
+  .alphabet ol {grid-template-columns:repeat(2,minmax(0,1fr));column-gap:.7em}
+}
+@media (max-width:389px) {
+  .alphabet .play {gap:.29em;font-size:.915rem}
+  .alphabet .play-icon {width:20px;height:20px}
+  .alphabet-controls {font-size:.9rem}
+  .alphabet-controls .sound-line {font-size:.85rem}
+}
+@media print {
+  .essay .letterforms, .essay .alphabet {break-inside:avoid}
+  .alphabet .play-icon,.alphabet-controls {display:none!important}
+  .alphabet ol {grid-template-columns:repeat(3, minmax(0,1fr))}
+  .essay .alphabet .play,.essay .alphabet .play[hidden] {display:flex!important;min-height:0;padding:.3em 0;font-size:10pt}
+  .alphabet .region {display:inline;font-size:8pt}
+}
+
+.contrast .pair-line {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.3em .6em}
+.contrast .play {min-height:44px;display:flex;align-items:center;gap:.6em;line-height:1.28;text-align:left}
+.contrast small {display:block;color:#544f4d;margin-top:.24em}
+.contrast .play:hover .ipa,.contrast .play[aria-pressed=true] .ipa {background:var(--paper)}
+.contrast .ipa {font-family:Arial,sans-serif}
+.essay .contrast {padding-bottom:.5rem}
+@media print {
+ .essay .contrast {display:none!important}
+}

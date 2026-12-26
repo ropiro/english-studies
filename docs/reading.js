@@ -77,7 +77,7 @@ const reading=(()=>{
     const current=sound;
     button.setAttribute('aria-pressed','true');
     button.querySelector('.play-text').textContent='Стоп';
-    const list=Array.from(group.querySelectorAll('.play'));
+    const list=Array.from(group.querySelectorAll('.play:not([hidden])'));
     const next=list[list.indexOf(button)+1];
     sound.onended=()=>{
       if(all&&next)setTimeout(()=>{if(sound===current)play(next,all);},560);
@@ -98,13 +98,18 @@ const reading=(()=>{
     if(!button)return;
     if(button.matches('.toc-toggle'))return toggleSidebar();
     const box=button.closest('figure');
-    if(button.hasAttribute('data-variant')){
+    if(button.hasAttribute('data-voice')){
+      stop();
+      box.querySelector('.audio-status').textContent='';
+      box.querySelectorAll('[data-voice]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
+      box.querySelectorAll('[data-accent]').forEach(x=>x.hidden=x.dataset.accent!==button.dataset.voice);
+    }else if(button.hasAttribute('data-variant')){
       box.querySelectorAll('[data-variant]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
       box.querySelectorAll('.variant').forEach(x=>x.hidden=x.id!==button.getAttribute('aria-controls'));
     }else if(button.matches('.play'))play(button);
     else if(button.matches('.listen-all')) {
       if(sequence===button)stop();
-      else play(box.querySelector('.play'),button);
+      else play(box.querySelector('.play:not([hidden])'),button);
     }else if(button.matches('.reveal')){
       const hidden=box.classList.toggle('blind');
       button.setAttribute('aria-pressed',String(hidden));

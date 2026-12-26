@@ -1,3 +1,4 @@
+import {alphabet,glyphs,letterTracks,letterComparison} from './alphabet.mjs';
 import fs from 'node:fs';
 import {strict as assert} from 'node:assert';
 import {studies,audioSets} from './studies.mjs';
@@ -6,7 +7,7 @@ const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>',
 const prose=s=>escape(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
 export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
-export const tracks=Object.values(audioSets).flatMap(set=>set.lines.map(row=>row[0]+'.mp3')).sort();
+export const tracks=Object.values(audioSets).flatMap(set=>set.lines.map(row=>row[0]+'.mp3')).concat(letterTracks).sort();
 
 function comparison(id) {
   const {title,variants}=studies[id];
@@ -47,6 +48,9 @@ function render(md,sections,version){
       if(next>1)out.push('</section>');
       out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>`);
     }else if(l.startsWith('### '))out.push(`<h4>${prose(l.slice(4))}</h4>`);
+    else if(l===':::alphabet')out.push(alphabet(version));
+    else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
+    else if(l===':::glyphs')out.push(glyphs());
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));
     else if(/^(?:\||>|- )/.test(l)){
@@ -80,7 +84,7 @@ export function printBook(parts,version,anchors,available){
     const pos=chain.indexOf(c);
     const after=chain[pos+1];
     const end=part.chapters.at(-1)===c;
-    const next=after&&(available.has(after.id)?['Следующая глава','read-'+after.id,after.title]:
+    const next=after&&(available.has(after.id)?[end?'Следующий раздел · '+escape(parts[partIndex+1].title):'Следующая глава','read-'+after.id,after.title]:
          end?['Следующий раздел','part-'+parts[partIndex+1].id,parts[partIndex+1].title]:
              ['Дальше в программе','chapter-'+after.id,after.title]);
     const content=render(md,sections,version);

@@ -11,7 +11,7 @@ const dest = new URL('../docs/', import.meta.url);
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...[...available].sort().map(manuscript), ...['aliases.json','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+for(const src of [import.meta.url, ...[...available].sort().map(manuscript), ...['aliases.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
                   ...[...tracks.map(n=>'audio/'+n),'reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
@@ -109,7 +109,7 @@ ${sections.join('\n')}</details>`);
     return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
   }
   body.push(`<section class="sheet" id="part-${p.id}">
-<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${i?'':'<a class="start-reading" href="#read-english">Читать введение →</a>'}</div>
+<div class="intro"><h3><button class="heading" aria-controls="reader-${p.id}" aria-expanded="false">${label(p.title)}</button></h3>${p.chapters.every(c=>available.has(c.id))?`<a class="start-reading" href="#read-${p.chapters[0].id}">Читать ${i?'раздел':'введение'} →</a>`:''}</div>
 <div class="preview"><div class="columns">${preview.join('\n')}</div></div>
 <div class="reader" id="reader-${p.id}" hidden>
 <button class="toggle">Развернуть всё</button>
@@ -191,12 +191,18 @@ if(checking){
   assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),tracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
   assert.equal((book.match(/<article /g)||[]).length,available.size);
-  assert(data[0].chapters.every(c=>available.has(c.id)));
+  for(const part of data.slice(0,2))assert(part.chapters.every(c=>available.has(c.id)),part.title);
   for(const id of available)assert(chapters.some(c=>c.id===id),'Orphan manuscript '+id);
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
-  assert.equal((book.match(/data-sound=/g)||[]).length,tracks.length);
+  const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
+  assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
+  assert.equal(usedAudio.length,(book.match(/data-sound=/g)||[]).length);
+  assert.equal((book.match(/class="study contrast"/g)||[]).length,4);
+  assert.equal((book.match(/class="study alphabet"/g)||[]).length,1);
+  assert.equal((book.match(/data-voice=/g)||[]).length,2);
+  assert.equal((book.match(/class="study letterforms"/g)||[]).length,1);
   assert.equal((book.match(/class="passage"/g)||[]).length,chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
-  assert(!/https?:|препром|:::|\*\*/i.test(book),'Unparsed text in introduction');
+  assert(!/https?:|препром|:::|\*\*/i.test(book),'Unparsed text in manuscript');
   assert(!/<(?:li|details|section|input)\b/i.test(page(true)));
   assert(!/<(?:summary|h[1234]|li)>\s*\d+[.)]/i.test(page(false)));
   assert(!/<span class="(?:no|idx|num)">/i.test(page(false)));
