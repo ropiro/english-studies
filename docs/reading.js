@@ -5,14 +5,38 @@ const reading=(()=>{
   let active, observer, sound, playing, sequence;
   const compact=matchMedia('(max-width:930px)');
   const title=document.title;
-  function fit() {
-    if(active)active.querySelector('.contents').open=!compact.matches;
+  const preference='english.reading.sidebar.hidden';
+  const aliases=JSON.parse(host.dataset.aliases);
+  let collapsed=false;
+  try {collapsed=localStorage.getItem(preference)==='yes';} catch {}
+  function fit(){
+    if(!active)return;
+    const nav=active.querySelector('.contents');
+    const toggle=active.querySelector('.toc-toggle');
+    const hidden=collapsed&&!compact.matches;
+    active.classList.toggle('reading-alone',hidden);
+    nav.hidden=hidden;
+    nav.open=!collapsed&&!compact.matches;
+    toggle.textContent=hidden?'Показать оглавление':'Скрыть оглавление';
+    toggle.setAttribute('aria-expanded',String(!hidden));
+  }
+  function toggleSidebar(){
+    const lines=Array.from(active.querySelectorAll('.essay :is(h2,h3,h4,p,table,figure,li)'));
+    const baseline=host.querySelector('.edition:not([hidden]) .chapters-nav').getBoundingClientRect().top+56;
+    const ref=lines.find(el=>el.getBoundingClientRect().bottom>=baseline);
+    const before=ref?.getBoundingClientRect().top;
+    const reading=window.scrollY>64;
+    collapsed=!collapsed;
+    try{localStorage.setItem(preference,collapsed?'yes':'no');}catch{}
+    fit();
+    if(ref&&reading)window.scrollBy(0,ref.getBoundingClientRect().top-before);
+    mark();
   }
   compact.addEventListener('change',fit);
   function mark() {
     if (!active || host.hidden) return;
     const sections=Array.from(active.querySelectorAll('.passage'));
-    const top=window.innerWidth<=930?165:112;
+    const top=compact.matches?165:collapsed?145:112;
     const visible=sections.filter(section=>section.getBoundingClientRect().top<=top);
     const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? sections.at(-1) : visible.at(-1);
     const prev=active.querySelector('[aria-current="location"]');
@@ -20,7 +44,7 @@ const reading=(()=>{
     if(prev===next)return;
     prev?.removeAttribute('aria-current');
     next?.setAttribute('aria-current','location');
-    if(next&&!compact.matches){
+    if(next&&!compact.matches&&!collapsed){
       const nav=next.closest('nav'), rect=next.getBoundingClientRect();
       if(rect.top<nav.getBoundingClientRect().top||rect.bottom>nav.getBoundingClientRect().bottom) nav.scrollTop+=rect.top-nav.getBoundingClientRect().top-nav.clientHeight/2;
     }
@@ -69,29 +93,10 @@ const reading=(()=>{
       status.append(a);
     });
   }
-  async function copyNotes(button){
-    const section=button.closest('.passage');
-    const dest=button.parentElement.querySelector('[role=status]');
-    const clean=section.cloneNode(true);
-    clean.querySelectorAll('h3,.note-tools,.cell-label').forEach(el=>el.remove());
-    const text=Array.from(clean.children,el=>el.matches('table')?
-      Array.from(el.rows,row=>Array.from(row.cells,cell=>cell.textContent).join(' — ')).join('\n'):
-      el.matches('ul')?Array.from(el.children,li=>'• '+li.textContent).join('\n'):el.textContent).join('\n\n');
-    try{
-      await navigator.clipboard.writeText(active.querySelector('h2').textContent+'\n\n'+text);
-      dest.textContent='Конспект скопирован.';
-    }catch{
-      const range=document.createRange(),selection=getSelection();
-      range.setStartAfter(button.parentElement);
-      range.setEndAfter(section.lastElementChild);
-      selection.removeAllRanges();
-      selection.addRange(range);
-      dest.textContent='Текст выделен. Выберите «Копировать».';
-    }
-  }
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.matches('.toc-toggle'))return toggleSidebar();
     const box=button.closest('figure');
     if(button.hasAttribute('data-variant')){
       box.querySelectorAll('[data-variant]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
@@ -105,15 +110,13 @@ const reading=(()=>{
       button.setAttribute('aria-pressed',String(hidden));
       button.textContent=hidden?'Показать текст':'Скрыть текст';
       box.querySelectorAll('.transcript').forEach(el=>el.hidden=hidden);
-    }else if(button.matches('[data-copy]'))copyNotes(button);
-    else if(button.matches('[data-print]')){
-      document.body.classList.add('only-notes');
-      window.print();
     }
   });
-  window.addEventListener('afterprint',()=>document.body.classList.remove('only-notes'));
   window.addEventListener('pagehide',stop);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&compact.matches)active.querySelector('.contents').open=false;});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&compact.matches){
+    const details=active.querySelector('.contents');
+    if(details.open){details.open=false;details.querySelector('summary').focus({preventScroll:true});}
+  }});
   document.addEventListener('click',e=>{if(active&&compact.matches&&!e.target.closest('.contents'))active.querySelector('.contents').open=false;});
   function open(target,focus){
     stop();
@@ -140,7 +143,7 @@ const reading=(()=>{
   }
   let frame=0;
   addEventListener('scroll',()=>{if(active&&!frame)frame=requestAnimationFrame(()=>{frame=0;mark()})},{passive:true});
-  return {open,stop,shown:()=>Boolean(active), search:on=>{
+  return {open,stop,part:()=>active?.dataset.part,resolve:hash=>Object.hasOwn(aliases,hash)?document.getElementById(aliases[hash]):null,shown:()=>Boolean(active), search:on=>{
     stop();host.hidden=on||!active;
     sheets.hidden=on||Boolean(active);
   }};

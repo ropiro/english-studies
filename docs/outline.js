@@ -62,10 +62,11 @@ function startOutline() {
   }
   function navigate(focus) {
     closeSearch(false);
-    const target = byId(location.hash.slice(1));
+    const hash=location.hash.slice(1);
+    const target = byId(hash) || reading.resolve(hash);
     const sheet = target?.closest('.sheet');
     if (sheet !== current) collapse();
-    if (reading.open(target,focus)) { setPath(location.hash); return; }
+    if (reading.open(target,focus)) { setPath('#'+target.id); return; }
     if (!sheet) {
       setPath('');
       if (focus) window.scrollTo(0, 0);
@@ -142,7 +143,7 @@ function startOutline() {
     title.append(searchLink(hash, part.title));
     group.append(title);
     for (const chapter of part.chapters) {
-      const link = part.id==='part-language'?'#read-'+chapter.id.slice(8):'#'+chapter.id;
+      const link = byId('read-'+chapter.id.slice(8))?'#read-'+chapter.id.slice(8):'#'+chapter.id;
       const block = node('div', 'matches');
       const heading = node('h3');
       heading.append(searchLink(link, chapter.title));
@@ -150,7 +151,7 @@ function startOutline() {
       for (const section of chapter.sections) {
         const topics = section.topics.filter(matches);
         if (!topics.length && !matches(section.title)) continue;
-        const path = (part.id==='part-language'?'#read-':'#') + section.id;
+        const path = (byId('read-'+section.id)?'#read-':'#') + section.id;
         const item = node('div', 'hit');
         item.append(searchLink(path, section.title));
         for (const t of topics) item.append(searchLink(path, t, 'topic'));
@@ -201,7 +202,7 @@ function startOutline() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
     const visible = [...sheets.children].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
-    const selected = reading.shown() ? menu.querySelector('[href="#part-language"]') : !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
+    const selected = reading.shown() ? menu.querySelector('[href="#part-'+reading.part()+'"]') : !term && visible && menu.querySelector('[href="#' + visible.id + '"]');
     directory.showModal();
     if (selected) {
       selected.setAttribute('aria-current', 'location');

@@ -186,12 +186,6 @@
 .cell-label {display:none}
 .essay tr {break-inside:avoid}
 .essay td:first-child {padding-left:0}
-.essay .passage + .passage:has(.note-tools) {border-block:3px solid var(--paper);padding-bottom:1rem;margin-top:3rem}
-.essay .passage:has(.note-tools) h3 {border:none;margin-top:0;margin-bottom:.6em}
-.note-tools {margin-bottom:1.35rem;display:flex;align-items:center;gap:.15em 1.25em;flex-wrap:wrap;font-size:.91rem}
-.note-tools button {text-decoration:underline;min-height:44px}
-.note-tools [role=status]:empty {display:none}
-.note-tools [role=status] {color:#454442}
 .essay .study {margin-inline:0}
 .study [lang=en] {font-variant-ligatures:none}
 .study .spoken, .study .translation, .study .explanation {margin-left:0;margin-right:0}
@@ -234,23 +228,34 @@
  .essay .spoken {font-size:1.13em}
 }
 @media print{
- .note-tools,.essay .sound-line,.play,.audio-study small {display:none!important}
- .only-notes .essay .passage:not(:has(.note-tools)),.only-notes .essay>:not(h2,.passage){display:none}
- .essay .passage:has(.note-tools){margin-top:0!important}
+ .essay .sound-line,.play,.variation-line {display:none!important}
  .essay .transcript[hidden],.essay .variant[hidden]{display:block!important}
  .essay .voice-row{display:block}
  .essay h2,.essay h3,.essay h4{break-after:avoid}
  .essay .study{break-inside:auto}
  .essay .variant{break-inside:avoid}
+ .essay .variant::before{content:attr(data-caption);font-weight:bold}
  .essay mark{font-weight:bold;text-decoration:underline}
  .essay .variant+.variant{border-top:1px dotted gray;margin-top:1em}
 }
 
-@media print {
- .only-notes .essay h2 {font-size:20pt;margin:0 0 .4em}
- .only-notes .essay h3 {font-size:14pt;padding-top:.45em}
- .only-notes .essay p {margin-block:.65em}
- .only-notes .essay {line-height:1.35}
- .only-notes .essay table {margin-block:.65em;line-height:1.3}
- .only-notes .essay td,.only-notes .essay th {padding-block:.42rem}
+
+/* Reading with or without the chapter list */
+.toc-toggle {display:none}
+@media screen and (min-width:931px) {
+  .edition .chapters-nav {scrollbar-width:thin}
+  .nav-options {position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .4rem;background:white;padding-bottom:.6rem;font-size:.81rem}
+  .chapters-nav .outline-return,.toc-toggle {display:inline-flex;align-items:center;min-height:38px;margin:0;padding:0}
+  .toc-toggle {text-decoration:underline;text-underline-offset:.2em;color:#484540}
+  .toc-toggle:hover {color:var(--ink)}
+  .reading-alone {--offset:calc(var(--mast) + 4.3rem);grid-template-columns:minmax(0,42rem);padding-top:0}
+  .reading-alone .chapters-nav {top:var(--mast);z-index:2;max-height:none;overflow:visible;margin-bottom:1.55rem}
+  .reading-alone .nav-options {position:static;font-size:.93rem;min-height:48px;border-bottom:1px solid #ccc;padding-bottom:0}
+}
+.essay p>strong:only-child {font-weight:700}
+.essay .principle {margin-block:1.6em;padding:.1em 0 .1em 1em;border-left:4px solid var(--paper);line-height:1.55}
+@media print{
+  .essay .principle{break-inside:avoid}
+  .essay th{border-bottom:1.5px solid}
+  .essay .transcript[hidden]{display:block!important}
 }

@@ -3,15 +3,15 @@ import {strict as assert} from 'node:assert';
 import {studies,audioSets} from './studies.mjs';
 
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const prose=s=>escape(s).replace(/\*\*([^*]+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,'<i lang="en">$1</i>');
+const prose=s=>escape(s).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
-export const manuscript=id=>new URL('introduction/'+id+'.md',import.meta.url);
+export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
 export const tracks=Object.values(audioSets).flatMap(set=>set.lines.map(row=>row[0]+'.mp3')).sort();
 
 function comparison(id) {
   const {title,variants}=studies[id];
   const buttons=variants.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="${id}-${i}" data-variant="${i}">${escape(name)}</button>`).join('');
-  const texts=variants.map(([,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
+  const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
   return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}</div><div aria-live="polite">${texts}</div></figure>`;
 }
 function listen(id,version) {
@@ -46,7 +46,6 @@ function render(md,sections,version){
       assert.equal(l.slice(3).trim(),sec?.title,'Missing or unexpected heading '+l);
       if(next>1)out.push('</section>');
       out.push(`<section class="passage" id="${sec.key}"><h3 tabindex="-1">${prose(sec.title)}</h3>`);
-      if(sec.notes)out.push('<div class="note-tools"><button data-copy>Скопировать конспект</button><button data-print>Распечатать конспект</button><span role="status"></span></div>');
     }else if(l.startsWith('### '))out.push(`<h4>${prose(l.slice(4))}</h4>`);
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));
@@ -58,34 +57,45 @@ function render(md,sections,version){
       else out.push('<ul>'+group.map(x=>'<li>'+prose(x.slice(2))+'</li>').join('')+'</ul>');
     }else{
       assert(!l.startsWith('#')&&!l.startsWith(':::'),l);
-      out.push('<p>'+prose(l)+'</p>');
+      const text=prose(l);
+      const principle=/^<strong>(?:(?!<\/strong>).)+<\/strong>$/.test(text);
+      out.push((principle?'<p class="principle">':'<p>')+text+'</p>');
     }
   }
   assert.equal(next,sections.length);
   return out.join('\n')+'</section>';
 }
 
-export function printBook(first,version,anchors){
- const chapters=first.chapters;
- return chapters.map((chapter,i)=>{
-   const md=fs.readFileSync(manuscript(chapter.id),'utf8');
-   const sections=chapter.subsections.map(s=>({title:s.title,key:'read-'+anchors.get(s)}));
-   sections.push({title:'Для конспекта',key:'notes-'+chapter.id,notes:true});
-   const items=chapters.map(c=>{
-    const same=c===chapter;
-    const jump=`<a class="chapter-jump" href="#read-${c.id}"${same?' aria-current="page"':''}>${escape(c.title)}</a>`;
-    return jump+(same?sections.map(s=>`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`).join(''):'');
-   });
-   const after=chapters[i+1];
-   const content=render(md,sections,version);
-   return `<div class="edition" id="read-${chapter.id}" data-chapter="${i+1}" hidden>
-    <nav class="chapters-nav" aria-label="Введение в английский язык">
-      <a class="outline-return" href="#chapter-${chapter.id}">← Оглавление</a>
-      <details class="contents" open><summary>Во введении</summary><div class="chapter-list">${items.join('')}</div></details>
+export function printBook(parts,version,anchors,available){
+  const chain=parts.flatMap(part=>part.chapters);
+  return parts.flatMap((part,partIndex)=>part.chapters.filter(c=>available.has(c.id)).map(c=>{
+    const md=fs.readFileSync(manuscript(c.id),'utf8');
+    const sections=c.subsections.map(s=>({title:s.title,key:'read-'+anchors.get(s)}));
+    const items=part.chapters.map(target=>{
+      const same=c===target;
+      const path=available.has(target.id)?'read':'chapter';
+      const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
+      return link+(same?sections.map(s=>`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`).join(''):'');
+    });
+    const pos=chain.indexOf(c);
+    const after=chain[pos+1];
+    const end=part.chapters.at(-1)===c;
+    const next=after&&(available.has(after.id)?['Следующая глава','read-'+after.id,after.title]:
+         end?['Следующий раздел','part-'+parts[partIndex+1].id,parts[partIndex+1].title]:
+             ['Дальше в программе','chapter-'+after.id,after.title]);
+    const content=render(md,sections,version);
+    const navId='contents-'+c.id;
+    return `<div class="edition" id="read-${c.id}" data-chapter="${pos+1}" data-part="${part.id}" hidden>
+    <nav class="chapters-nav" aria-label="${escape(part.title)}">
+      <div class="nav-options">
+        <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
+        <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
+      </div>
+      <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${items.join('')}</div></details>
     </nav>
-    <article class="essay"><h2 tabindex="-1">${escape(chapter.title)}</h2>
+    <article class="essay"><h2 tabindex="-1">${escape(c.title)}</h2>
     ${content}
-    <nav class="after-text" aria-label="Дальше по курсу">${after?`<span>Следующая глава</span><a rel="next" href="#read-${after.id}">${escape(after.title)} →</a>`:'<span>Введение завершено</span><a href="#part-units">К плану следующего раздела →</a>'}</nav></article>
+    ${next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${next[0]}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:''}</article>
    </div>`;
- }).join('\n');
+  })).join('\n');
 }
