@@ -1,10 +1,18 @@
 // Static export. Only titles and stable identifiers are accepted.
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
 const data = JSON.parse(fs.readFileSync(new URL('program.json', import.meta.url), 'utf8'));
 const divisions=JSON.parse(fs.readFileSync(new URL('divisions.json',import.meta.url),'utf8'));
 const stages=JSON.parse(fs.readFileSync(new URL('stages.json',import.meta.url),'utf8'));
 const dest = new URL('../docs/', import.meta.url);
+// Bind both documents and their assets to the same release, including when Pages caches the previous files.
+const digest=createHash('sha256');
+for(const src of [import.meta.url, ...['program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+                  ...['outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
+  digest.update(fs.readFileSync(new URL(src)));
+}
+const version=digest.digest('hex').slice(0,12);
 const ids = new Set(), checking = process.argv.includes('--check');
 function verify(item, field) {
   const hasId = field !== 'topics';
@@ -109,20 +117,20 @@ ${items.join('\n')}
 function page(special) {
   const title=special?'Специальные дисциплины':'Академический английский';
   const tabs=[['index.html','Основной курс'],['special.html','Специальные дисциплины']].map(([url,name],i)=>
-    i===Number(special)?`<span aria-current="page">${name}</span>`:`<a id="switch" href="${url}">${name}</a>`);
+    i===Number(special)?`<span aria-current="page">${name}</span>`:`<a id="switch" href="${url}?v=${version}">${name}</a>`);
   return `<!doctype html>
 <html lang="ru"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>${title} · English</title>
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="outline.css">
+<link rel="icon" href="mark.svg?v=${version}"><link rel="stylesheet" href="outline.css?v=${version}">
 <link rel="preload" href="fonts/Manrope_400Regular.woff" as="font" type="font/woff" crossorigin>
-<script defer src="outline.js"></script>
+<script defer src="outline.js?v=${version}"></script>
 </head><body${special?' class="special"':''}>
 <a class="skip" href="#text">Перейти к содержимому</a>
 <header><div class="top">
 ${special?'':'<button id="menu" aria-label="Содержание" aria-controls="panel" aria-expanded="false"></button>'}
-<a class="brand" href="index.html#part-${data[0].id}" lang="en"><img src="mark.svg" width="30" height="30" alt="">English</a>
+<a class="brand" href="index.html?v=${version}#part-${data[0].id}" lang="en"><img src="mark.svg?v=${version}" width="30" height="30" alt="">English</a>
 <nav class="tabs" aria-label="Страницы курса">${tabs.join('')}</nav>
 ${special?'':`<div class="tools" hidden><button id="find" aria-label="Поиск по оглавлению"></button><button id="saved" aria-label="Закладки" aria-pressed="false"></button><button id="font" aria-label="Настройки чтения" aria-haspopup="dialog">Aa</button></div>`}
 </div></header>
@@ -147,7 +155,12 @@ ${special?`<main class="pending" id="text" tabindex="-1"><h1>Специальн�
 }
 for(const [file,special] of [['index.html',false],['special.html',true]]) {
   const url = new URL(file,dest), html=page(special);
-  if (checking) assert.equal(fs.readFileSync(url,'utf8')===html,true,file+' is out of sync');
+  if (checking) {
+    assert.equal(fs.readFileSync(url,'utf8')===html,true,file+' is out of sync');
+    for(const asset of ['outline.js','outline.css',special?'index.html':'special.html']){
+      assert(html.includes(asset+'?v='+version),file+' has an unversioned link to '+asset);
+    }
+  }
   else fs.writeFileSync(url,html);
 }
 if(checking){
