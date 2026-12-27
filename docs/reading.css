@@ -374,3 +374,10 @@
 .pitch-now {stroke:#b43e1d;stroke-width:1.6}
 .blind .pitch {display:none}
 @media print {.pitch-now {display:none}.blind .pitch {display:block}}
+
+.pitch-cut {stroke:#536968;stroke-dasharray:3 3;fill:none}
+.transcript [data-phrase-start],.transcript .phrase-break {color:inherit}
+.transcript .phrase-break {color:#0c615b;font-weight:700}
+@media screen and (prefers-reduced-motion:no-preference) {
+ .transcript .phrase-current {text-decoration:underline .1em #0c615b;text-underline-offset:.18em}
+}

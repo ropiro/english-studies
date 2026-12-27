@@ -85,7 +85,16 @@ function terrain(){
 // Milliseconds from the start of the decoded MP3, then F0 samples at 10 ms.
 // Zero is a missing estimate. Never draw a line through it.
 const contours=JSON.parse(fs.readFileSync(new URL('pitch.json',import.meta.url),'utf8'));
-function contour(clip,detail){
+function phrasedText(words,cuts){
+  if(!cuts.length)return highlight(words);
+  const parts=words.split(' | ');
+  assert.equal(parts.length,cuts.length+1,words);
+  return parts.map((part,i)=>{
+    assert(part.trim()&&!part.includes('|')&&!part.replace(/\[[^\]]+\]/g,'').match(/[\[\]]/),words);
+    return `<span data-phrase-start="${i?cuts[i-1]:0}">${highlight(part)}</span>`;
+  }).join(' <span class="phrase-break" aria-hidden="true">|</span> ');
+}
+function contour(clip,detail,cuts){
   const [duration,offset,values,sha]=contours[clip];
   assert.equal(sha,createHash('sha256').update(fs.readFileSync(new URL('../docs/audio/'+clip+'.mp3',import.meta.url))).digest('hex'),'Pitch recording changed: '+clip);
   assert(values.length>0&&offset>=0&&offset+10*(values.length-1)<=duration&&values.some(Boolean),clip);
@@ -95,11 +104,15 @@ function contour(clip,detail){
     return hz?(values[i-1]?'L':'M')+x(offset+i*10).toFixed(1)+' '+y(hz).toFixed(1):'';
   }).join('');
   const grid=[100,200,300].map(hz=>`<path d="M42 ${y(hz)}h300"/><text x="34" y="${y(hz)+4}" text-anchor="end">${hz}</text>`).join('');
+  const boundaries=cuts.map((time,i)=>{
+    assert(Number.isInteger(time)&&time>(cuts[i-1]??0)&&time<duration,clip);
+    return `<path class="pitch-cut" d="M${x(time).toFixed(1)} 6v109"/>`;
+  }).join('');
   const label=escape(detail)+' Длина записи '+duration+' мс. Разрывы там, где нет надёжной оценки.';
   return `<svg class="pitch" viewBox="0 0 360 142" role="img" aria-label="Частота основного тона, Гц. ${label}">
     <g class="pitch-grid">${grid}<text x="34" y="115" text-anchor="end">Гц</text><text x="42" y="133">0</text>
       <text x="192" y="133" text-anchor="middle">${Math.round(duration/2)}</text><text x="342" y="133" text-anchor="end">${duration} мс</text></g>
-    <path d="${path}" class="pitch-line"/><path class="pitch-now" d="M42 6v109" visibility="hidden"/></svg>`;
+    ${boundaries}<path d="${path}" class="pitch-line"/><path class="pitch-now" d="M42 6v109" visibility="hidden"/></svg>`;
 }
 
 function listen(id,version) {
@@ -108,12 +121,13 @@ function listen(id,version) {
   const recorded=corpus==='fsdd';
   const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
   const credit=corpus==='librispeech'?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">LibriSpeech · CC BY 4.0</a>`:corpus==='nasa'?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">NASA · Источники записей</a>`:recorded?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">FSDD · CC BY-SA 4.0</a>`:'';
-  const rows=lines.map(([clip,words,detail],i)=>{
+  const rows=lines.map(([clip,words,detail,cuts=[]],i)=>{
+    assert(!cuts.length||pitch,clip);
     const meta=recorded&&clip.match(/^v-(?:acc|str)-([0478])-(jackson|theo)-([01])$/);
     if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
     return `<div class="voice-row"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
-    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div>${pitch?contour(clip,detail):''}</div>`;
+    <div class="transcript"${blind?" hidden":""}><span lang="en">${phrasedText(words,cuts)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div>${pitch?contour(clip,detail,cuts):''}</div>`;
   }).join('');
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
   <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст${pitch?" и график":""}</button><button class="listen-all">Слушать подряд</button></div>

@@ -266,6 +266,7 @@ const reading=(()=>{
   let pitchFrame;
   function stop(){
     cancelAnimationFrame(pitchFrame);
+    playing?.closest('.voice-row')?.querySelector('.phrase-current')?.classList.remove('phrase-current');
     playing?.closest(".voice-row")?.querySelector(".pitch-now")?.setAttribute("visibility","hidden");
     stopSegment();
     if(sound){
@@ -295,9 +296,20 @@ const reading=(()=>{
     const current=sound;
     const cursor=button.closest('.voice-row')?.querySelector('.pitch-now');
     if(cursor&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const phrases=button.closest('.voice-row').querySelectorAll('[data-phrase-start]');
+      let active=-1;
       function tick(){
         if(current!==sound||current.ended)return;
         if(current.duration>0){
+          if(phrases.length){
+            let i=0;
+            while(i+1<phrases.length&&Number(phrases[i+1].dataset.phraseStart)<=current.currentTime*1000)i++;
+            if(i!==active){
+              phrases[active]?.classList.remove('phrase-current');
+              phrases[i].classList.add('phrase-current');
+              active=i;
+            }
+          }
           cursor.setAttribute('transform','translate('+300*current.currentTime/current.duration+' 0)');
           cursor.setAttribute('visibility','visible');
         }
