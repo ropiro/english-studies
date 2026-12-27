@@ -2005,3 +2005,93 @@ Object.assign(audioSets,{
     note:'Та же синтетическая запись из разбора словесных границ.'
   }
 });
+
+Object.assign(audioSets,{
+  'mo-form-return':speech('Слово form в знакомой просьбе',[
+    ['gp-c-finish-form','Please finish the [form].','Пожалуйста, заполните бланк до конца.']
+  ],'Та же запись из главы о буквенном составе.',true),
+  'mo-boundaries':speech('Похожие части и разное строение',[
+    ['mo-a-replay-reply','We can [replay] the last sentence before we [reply].','Мы можем ещё раз воспроизвести последнее предложение, прежде чем ответить.'],
+    ['mo-a-reader-corner','The [reader] paused in the [corner].','Читатель в углу сделал паузу.']
+  ],'Сходство букв сравнивается с ролью частей слова.',true),
+  'mo-clude':speech('Связанный корень в трёх глаголах',[
+    ['mo-a-prices','The total [includes] delivery but [excludes] installation.','В общую сумму входит доставка, а установка в неё не входит.'],
+    ['mo-a-review','The delay does not [preclude] a review this week.','Задержка не исключает возможности рассмотреть вопрос на этой неделе.']
+  ],'Значение всего глагола устанавливается по контексту.',true)
+});
+
+Object.assign(audioSets,{
+  'mo-h-sh':speech('Щелевой и граница после s',[
+    ['mo-h-bishop','bi[sh]op','Епископ. Буквы ⟨sh⟩ передают /ʃ/.'],
+    ['mo-h-mishap','mi[s][h]ap','Неприятность. Стык ⟨mis⟩ и ⟨hap⟩.']
+  ],'Изолированные американские модели.',true),
+  'mo-h-th':speech('Зубной щелевой и граница после t',[
+    ['mo-h-method','me[th]od','Метод, способ. Сочетание передаёт /θ/.'],
+    ['mo-h-foothold','foo[t][h]old','Опора для ноги. Стык ⟨foot⟩ и ⟨hold⟩.']
+  ],'Изолированные американские модели.',true),
+  'mo-h-ph':speech('Губно-зубной щелевой и граница после p',[
+    ['mo-h-phrase','[ph]rase','Фраза, выражение. Сочетание передаёт /f/.'],
+    ['mo-h-uphill','u[p][h]ill','В гору. Стык ⟨up⟩ и ⟨hill⟩.']
+  ],'Изолированные американские модели.',true),
+  'mo-h-guide':speech('Как уточнили описание маршрута',[
+    ['mo-h-visit','The bi[sh]op mentioned a minor mi[s][h]ap on the u[p][h]ill path.','Епископ упомянул небольшую неприятность на тропе, идущей в гору.'],
+    ['mo-h-test','We used a different me[th]od to test each foo[t][h]old.','Мы проверяли каждую опору для ноги другим способом.'],
+    ['mo-h-guide','The [ph]rase, a short walk u[p][h]ill, was removed from the guide.','Выражение «короткая прогулка в гору» убрали из путеводителя.']
+  ],'Части сравнения в трёх связанных высказываниях.',true)
+});
+Object.assign(audioSets,{
+ 'mo-v-negative':speech('Четыре варианта отрицательной приставки',[
+  ['mo-v-inaccurate','[In]accurate','Неточный. После носового слышен гласный.'],
+  ['mo-v-impossible','[Im]possible','Невозможный. Перед /p/ слышен губной /m/.'],
+  ['mo-v-illegal','[Il]legal','Незаконный. Двум l соответствует один /l/.'],
+  ['mo-v-irregular','[Ir]regular','Нерегулярный, неправильный. Двум r соответствует один /r/.']
+ ],'Четыре изолированные формы.',true),
+ 'mo-v-import':speech('Похожее начало и другое значение',[
+  ['mo-v-import','We [import] the data every week.','Мы каждую неделю импортируем данные.']
+ ],'Глагол обозначает перенос данных в систему.',true),
+ 'mo-v-ed':speech('Три звучания окончания прошедшего времени',[
+  ['syl-worked','wor[ked]','Работал. Окончание произносится /t/.'],
+  ['mo-v-lived','liv[ed]','Жил. Окончание произносится /d/.'],
+  ['mo-v-needed','need[ed]','Нуждался. Окончание образует дополнительный слог.']
+ ],'Запись worked уже звучала при сравнении числа слогов.',true),
+ 'mo-v-oxen':speech('Два способа выразить множественное число',[
+  ['mo-v-oxen-foxes','We saw two [oxen] and two [foxes].','Мы увидели двух волов и двух лисиц.']
+ ],'В обоих существительных основа заканчивается на /ks/.',true),
+ 'mo-v-deer':speech('Где выражено число у deer',[
+  ['mo-v-one-deer','[One] deer crossed the road.','Один олень пересёк дорогу.'],
+  ['mo-v-two-deer','[Two] deer crossed the road.','Два оленя пересекли дорогу.'],
+  ['mo-v-the-deer','We saw [the deer] from the road.','С дороги мы увидели оленя или оленей.']
+ ],'Существительное сохраняет написание deer и фонемный состав. В последней реплике число оставлено открытым.',true)
+});
+
+Object.assign(audioSets,{
+  'mo-c-ing':speech('Буквы ing в корне и в суффиксе',[
+    ['r-sing','si[ng]','Петь. Вся буквенная последовательность входит в корень.'],
+    ['mo-c-doing','do[ing]','Форма глагола do «делать» с суффиксом -ing.'],
+    ['mo-c-singing','s[ing][ing]','Форма глагола sing «петь» с суффиксом -ing.']
+  ],'В первой строке звучит знакомая запись из главы о сонорных.',true),
+  'mo-c-soundcheck':speech('Начальная и длительная формы в одной фразе',[
+    ['mo-c-soundcheck','The choir will [sing] while we are [doing] the sound check.','Хор будет петь, пока мы проверяем звук.']
+  ],'Начальная форма после will, форма с -ing после are.',true),
+  'mo-c-ea':speech('Одно ядро внутри корня и два на границе',[
+    ['mo-c-reach','r[ea]ch','Достигать, связываться. Одно ядро /iː/.'],
+    ['mo-c-reapply','r[e][a]pply','Подавать заявление повторно. На стыке /iː/ и /ə/.']
+  ],'Изолированные американские модели.',true),
+  'mo-c-admissions':speech('Связь с комиссией и повторная подача',[
+    ['mo-c-admissions','You can [reach] the admissions office by phone. If they return your application, you may need to [reapply].','С приёмной комиссией можно связаться по телефону. Если вам вернут заявление, возможно, придётся подать его заново.']
+  ],'Две связанные фразы в одной записи.',true),
+  'mo-c-compounds':speech('Граница двух основ',[
+    ['mo-c-handmade','[hand][made]','Сделанный вручную.'],
+    ['mo-c-bookkeeper','[book][keeper]','Сотрудник, который ведёт бухгалтерский учёт.']
+  ],'Соседние согласные на стыках произносятся в составе целых слов.',true),
+  'mo-c-register':speech('Кто внёс запись и как изготовлены стойки',[
+    ['mo-c-register','The [bookkeeper] recorded two [handmade] display stands.','Сотрудник бухгалтерии внёс в учёт две выставочные стойки, сделанные вручную.']
+  ],'Граница основ видна при раскрытии написания.',true),
+  'mo-c-family':speech('Глагол и существительное одного семейства',[
+    ['mo-c-reclassify','[re]classify','Отнести к другой категории.'],
+    ['mo-c-reclassification','[re]classification','Переклассификация.']
+  ],'Две американские словарные модели по составу звуков.',true),
+  'mo-c-equipment':speech('Что изменилось в журнале учёта',[
+    ['mo-c-equipment','After [reclassification], the stands appeared under equipment in the register.','После переклассификации стойки были указаны в журнале в категории «Оборудование».']
+  ],'Многосложное слово употреблено в именной группе после after.',true)
+});
