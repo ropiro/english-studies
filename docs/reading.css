@@ -387,3 +387,37 @@
 .gate-options button {min-height:44px;text-decoration:underline;text-underline-offset:.18em}
 .gate-options button[aria-pressed=true] {font-weight:700}
 .gate-options .play {margin-left:auto;text-decoration:none}
+
+
+@font-face {
+  font-family: CourseSourceSerif;
+  src: url(./fonts/source-serif-4-latin-wght-normal.woff2) format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+.office-ligature-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: .75rem 1rem;
+}
+.office-ligature-pair > div {
+  padding: .3rem 0;
+  border-top: 1px solid currentColor;
+}
+.office-ligature-pair strong[lang=en] {
+  display: block;
+  font-family: CourseSourceSerif, serif;
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  font-weight: 400;
+  font-kerning: none;
+  letter-spacing: normal;
+  line-height: 1.15;
+}
+.office-ligature-pair .office-separated[lang=en] {
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0;
+}
+.office-ligature-pair .office-joined[lang=en] {
+  font-variant-ligatures: common-ligatures;
+  font-feature-settings: "liga" 1;
+}

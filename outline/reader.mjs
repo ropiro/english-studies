@@ -237,6 +237,12 @@ function render(md,sections,version){
     else if(l===':::alphabet')out.push(alphabet(version));
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
     else if(l===':::glyphs')out.push(glyphs());
+    else if(l===':::glyph office')out.push(
+      '<figure class="study office-ligature"><figcaption>Одна строка в двух режимах набора</figcaption>'+
+      '<div class="office-ligature-pair">'+
+      '<div><span>Без лигатуры</span><strong lang="en" class="office-separated">office</strong></div>'+
+      '<div><span>С лигатурой ffi</span><strong lang="en" class="office-joined">office</strong></div>'+
+      '</div></figure>');
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
     else if(l===':::terrain')out.push(terrain());
     else if(l.startsWith(':::signal '))out.push(signal(l.split(' ').slice(1),version));
@@ -304,7 +310,7 @@ export function printBook(parts,version,anchors,available){
         const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
         assert(!md.includes(':::aim '),'Remove chapter aims');
         if(theory){
-          assert(!/^:::(?:switch|listen|signal|letters|glyphs)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
+          assert(!/^:::(?:switch|listen|signal|letters|glyphs?)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
         }
         const keys=c.subsections.map(s=>({title:s.title,key:kind+'-'+anchors.get(s)}));
         let content=render(md,keys,version);

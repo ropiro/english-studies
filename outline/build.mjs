@@ -17,7 +17,7 @@ const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).fil
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
 for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['gates.json','pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
-                  ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
+                  ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg','fonts/source-serif-4-latin-wght-normal.woff2'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
 const version=digest.digest('hex').slice(0,12);
@@ -287,7 +287,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','listener-text','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','listener-text','grapheme','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -326,6 +326,8 @@ if(checking){
   assert.equal(gatedRows.length,Object.keys(sourceGates).length,'Gated audio rows');
   const intervals=Object.fromEntries(gatedRows.map(m=>[m[1],[...m[0].matchAll(/data-gate-start="(\d+)" data-gate-end="(\d+)"/g)].map(g=>g.slice(1).map(Number))]));
   assert.deepEqual(Object.keys(intervals).sort(),Object.keys(sourceGates).sort());
+  const ligatures=[...books[0].matchAll(/class="office-(separated|joined)">([^<]+)<\/strong>/g)];
+  if(available.has('grapheme'))assert.deepEqual(ligatures.map(row=>row.slice(1)),[['separated','office'],['joined','office']]);
   assert.deepEqual(intervals,{
     'v-sp-break':[[0,1990],[1990,3280]],'v-hw-pay':[[0,478]],'v-hw-payment':[[0,316],[0,388]],
     'v-hw-pavement':[[0,439],[0,501]],'v-hw-part':[[0,478],[0,600]],'v-hw-partner':[[0,418],[0,438],[0,513]],
