@@ -2,12 +2,12 @@ import {cues} from './learning.mjs';
 import {alphabet,glyphs,letterTracks,letterComparison} from './alphabet.mjs';
 import fs from 'node:fs';
 import {strict as assert} from 'node:assert';
-import {studies,audioSets} from './studies.mjs';
+import {studies,audioSets,signalNotes} from './studies.mjs';
 
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 // Keep short phonemic transcriptions intact in narrow columns.
 const prose=s=>escape(s)
-  .replace(/\/[a-z\u0250-\u02FF\u0300-\u036F.θðæœ]{1,28}\//gu,t=>`<span class="phonemic">${t}</span>`)
+  .replace(/\/[a-z\u0250-\u02FF\u0300-\u036F.θðæœŋ()ⁿ]{1,34}\/|\[[a-z\u0250-\u02FF\u0300-\u036F.θðæœŋ()ⁿ]{1,34}\]/gu,t=>`<span class="phonemic">${t}</span>`)
   .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\*([^*]+?)\*/g,(_,word)=>/[а-яё]/i.test(word)?`<i>${word}</i>`:`<i lang="en">${word}</i>`);
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
 export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
@@ -38,6 +38,24 @@ function listen(id,version) {
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
   <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
   ${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
+}
+function signal(key,version){
+  const name=transcripts.get('v-'+key);
+  assert(name&&Object.hasOwn(signalNotes,key),'Unknown signal '+key);
+  const title=escape(name);
+  return `<figure class="study signal" data-trace="./audio/v-${key}.mp3?v=${version}">
+    <figcaption>Осциллограмма и спектрограмма · <span lang="en">${title}</span></figcaption>
+    <div class="trace-view" hidden>
+      <canvas role="img" aria-label="${escape(signalNotes[key])}"></canvas>
+      <div class="variation-line" role="group" aria-label="Интервал для ${title}">
+        <button data-span="0" aria-pressed="true">Вся запись</button><button data-span="200" aria-pressed="false">200 мс</button><button data-span="50" aria-pressed="false">50 мс</button>
+      </div>
+      <label hidden>Начало участка <input type="range" min="0" step="1" value="0"></label>
+      <div class="sound-line"><button class="slice" aria-pressed="false">Слушать участок</button><output></output></div>
+    </div>
+    <small>Время от начала файла. Размах волны показан относительно максимума в этой записи. Чем темнее участок спектрограммы, тем больше энергии в этой полосе частот. Окно анализа 6 мс.</small>
+    <span class="audio-status" role="status">${escape(signalNotes[key])}</span>
+  </figure>`;
 }
 function table(group){
   const cells=line=>line.trim().slice(1,-1).split('|').map(v=>prose(v.trim()));
@@ -94,6 +112,7 @@ function render(md,sections,version){
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
     else if(l===':::glyphs')out.push(glyphs());
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
+    else if(l.startsWith(':::signal '))out.push(signal(l.split(' ')[1],version));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));
     else if(/^(?:\||>|- )/.test(l)){
       const group=[l];
@@ -158,7 +177,7 @@ export function printBook(parts,version,anchors,available){
         const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
         assert(!md.includes(':::aim '),'Remove chapter aims');
         if(theory){
-          assert(!/^:::(?:switch|listen|letters|glyphs)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
+          assert(!/^:::(?:switch|listen|signal|letters|glyphs)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
         }
         const keys=c.subsections.map(s=>({title:s.title,key:kind+'-'+anchors.get(s)}));
         let content=render(md,keys,version);

@@ -74,7 +74,157 @@ const reading=(()=>{
       if(rect.top<nav.getBoundingClientRect().top||rect.bottom>nav.getBoundingClientRect().bottom) nav.scrollTop+=rect.top-nav.getBoundingClientRect().top-nav.clientHeight/2;
     }
   }
+  // Decode the same MP3 as the listening exercise. Time zero includes leading silence.
+  let segment, audioContext;
+  function stopSegment(){
+    if(!segment)return;
+    const {source,button,started}=segment;
+    segment=null;
+    source.onended=null;
+    if(started)source.stop();
+    button.textContent='Слушать участок';
+    button.setAttribute('aria-pressed','false');
+  }
+  // 6 ms Hann window, zero padded to 512 samples at 24 kHz. Return power by bin.
+  function spectrum(samples,centre){
+    const re=new Float64Array(512), im=new Float64Array(512);
+    for(let i=0;i<144;i++){
+      let j=0;
+      for(let k=i,b=0;b<9;k>>=1,b++)j=2*j+(k&1);
+      re[j]=(samples[centre+i-72]||0)*(.5-.5*Math.cos(2*Math.PI*i/143));
+    }
+    for(let half=1;half<512;half*=2){
+      for(let i=0;i<half;i++){
+        const c=Math.cos(Math.PI*i/half),s=-Math.sin(Math.PI*i/half);
+        for(let j=i;j<512;j+=2*half){
+          const k=j+half,r=c*re[k]-s*im[k],t=s*re[k]+c*im[k];
+          re[k]=re[j]-r; im[k]=im[j]-t;
+          re[j]+=r; im[j]+=t;
+        }
+      }
+    }
+    for(let i=0;i<=171;i++)re[i]=re[i]*re[i]+im[i]*im[i];
+    return re;
+  }
+  function drawTrace(canvas,data,start,end,peak){
+    const width=Math.max(254,Math.floor(canvas.getBoundingClientRect().width));
+    const left=39,w=width-left-20,top=113,h=171;
+    canvas.width=width*2;canvas.height=624;
+    const ctx=canvas.getContext('2d');
+    ctx.scale(2,2);
+    ctx.font='12px Arial, sans-serif';
+    ctx.fillStyle='#25242a';
+    ctx.fillText('Амплитуда',left,14);
+    ctx.fillText('Частота, кГц',left,103);
+    ctx.textAlign='right';
+    for(let k=0;k<=8;k+=2)ctx.fillText(k,left-8,top+h-k*h/8+4);
+    ctx.fillText('0',left-8,54);
+    const image=ctx.createImageData(w,h);
+    const pos=x=>start+Math.floor((end-start)*x/w);
+    ctx.fillStyle='#14485b';
+    ctx.fillRect(left,50,w,.5);
+    for(let x=0;x<w;x++){
+      const i=pos(x),j=Math.max(i+1,pos(x+1));
+      let low=1,high=-1;
+      for(let a=Math.max(start,i-1);a<j;a++){low=Math.min(low,data[a]);high=Math.max(high,data[a]);}
+      ctx.fillRect(left+x,50-high*31/peak,1,Math.max(1,(high-low)*31/peak));
+      const bins=spectrum(data,(i+j)>>1);
+      for(let y=0;y<h;y++){
+        const at=4*((h-1-y)*w+x);
+        // Same fixed scale in all views, roughly -75 to -15 dBFS.
+        const level=Math.min(1,Math.max(0,(10*Math.log10(bins[y]/1280+1e-12)+75)/60));
+        image.data[at]=249-234*level;
+        image.data[at+1]=248-200*level;
+        image.data[at+2]=245-176*level;
+        image.data[at+3]=255;
+      }
+    }
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);
+    const temp=document.createElement('canvas');
+    temp.width=w;temp.height=h;
+    temp.getContext('2d').putImageData(image,0,0);
+    ctx.drawImage(temp,2*left,2*top,2*w,2*h);
+    ctx.restore();
+    const divisions=w>390?5:2;
+    ctx.textAlign='center';
+    ctx.fillText('мс',14,304);
+    for(let k=0;k<=divisions;k++){
+      const x=left+k*w/divisions;
+      ctx.fillStyle='rgba(35,42,52,.18)';
+      ctx.fillRect(x,18,1,64);ctx.fillRect(x,top,1,h+5);
+      ctx.fillStyle='#25242a';
+      ctx.fillText(Math.round(pos(x-left)/24),x,304);
+    }
+  }
+  async function showTrace(box){
+    if(box.dataset.loading)return;
+    box.dataset.loading='1';
+    const view=box.querySelector('.trace-view'), canvas=view.querySelector('canvas');
+    const status=box.querySelector('.audio-status'),note=status.textContent;
+    try{
+      const response=await fetch(box.dataset.trace);
+      if(!response.ok)throw Error('Missing recording');
+      const decoder=new OfflineAudioContext(1,1,24000);
+      const clip=await decoder.decodeAudioData(await response.arrayBuffer());
+      const samples=clip.getChannelData(0),limit=Math.floor(samples.length/24);
+      const peak=samples.reduce((m,x)=>Math.max(m,Math.abs(x)),.001);
+      const range=view.querySelector('input'),out=view.querySelector('output'),playPart=view.querySelector('.slice');
+      let span=0,from=0,to=samples.length,frame=0;
+      view.hidden=false;
+      function update(){
+        const ms=span?Number(range.value):0;
+        from=ms*24;
+        to=span?from+span*24:samples.length;
+        range.setAttribute('aria-valuetext',ms+' мс');
+        out.textContent=ms+'–'+Math.round(to/24)+' мс';
+        cancelAnimationFrame(frame);
+        frame=requestAnimationFrame(()=>{if(canvas.offsetWidth)drawTrace(canvas,samples,from,to,peak);});
+      }
+      range.addEventListener('input',()=>{stop();update();});
+      for(const b of view.querySelectorAll('[data-span]'))b.onclick=()=>{
+        stop();
+        const centre=span?(from+to)/48:limit/2;
+        span=Number(b.dataset.span);
+        range.parentElement.hidden=!span;
+        range.max=limit-span;
+        range.value=Math.round(centre-span/2);
+        for(const other of view.querySelectorAll('[data-span]'))other.setAttribute('aria-pressed',String(other===b));
+        update();
+      };
+      playPart.onclick=()=>{
+        const same=segment?.button===playPart;
+        function failed(){
+          if(segment?.button===playPart)stopSegment();
+          status.textContent=note+' Воспроизведение участка недоступно.';
+        }
+        stop();
+        if(same)return;
+        try{
+          audioContext??=new AudioContext();
+          const source=audioContext.createBufferSource();
+          source.buffer=clip;
+          source.connect(audioContext.destination);
+          segment={source,button:playPart,started:false};
+          source.onended=()=>{if(segment?.source===source)stopSegment();};
+          playPart.setAttribute('aria-pressed','true');
+          playPart.textContent='Стоп';
+          audioContext.resume().then(()=>{
+            if(segment?.source!==source)return;
+            source.start(0,from/24000,(to-from)/24000);
+            segment.started=true;
+          }).catch(()=>{if(segment?.source===source)failed();});
+        }catch{failed();}
+      };
+      new ResizeObserver(update).observe(canvas);
+      update();
+    }catch{
+      view.hidden=true;
+      status.textContent=note+' График недоступен.';
+      delete box.dataset.loading;
+    }
+  }
   function stop(){
+    stopSegment();
     if(sound){
       sound.onended=null;
       sound.pause();
@@ -160,6 +310,7 @@ const reading=(()=>{
     active.hidden=false;
     const block=target.closest('.reading-block')||active.querySelector('.reading-block');
     for(const item of active.querySelectorAll('.reading-block'))item.hidden=item!==block;
+    block.querySelectorAll('.signal').forEach(showTrace);
     sections=Array.from(block.querySelectorAll('.passage,.passage h4[id]'));
     document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
     fit();

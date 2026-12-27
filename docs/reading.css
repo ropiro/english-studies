@@ -342,3 +342,13 @@
 @media print {.topic-choice {display:none!important}}
 
 .essay .phonemic {font-family:Arial,"DejaVu Sans",sans-serif;white-space:nowrap;letter-spacing:normal}
+
+.essay .signal canvas {display:block;width:100%;height:312px;background:#fff}
+.essay .signal .trace-view:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr);gap:.45rem}
+.signal label:not([hidden]) {display:flex;align-items:center;gap:1em;font-size:.91rem}
+.signal input {min-width:0;flex:1;height:44px;accent-color:#14485b}
+.signal output {font-variant-numeric:tabular-nums}
+.signal small,.signal .audio-status {display:block;margin:.52rem 0 0;line-height:1.45}
+.signal .slice {min-height:44px;text-decoration:underline}
+.signal .variation-line {font-size:.96rem}
+.signal button:focus-visible,.signal input:focus-visible {outline:2px solid #14485b;outline-offset:1px}
