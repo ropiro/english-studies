@@ -314,3 +314,74 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   .bar { font-size: 13px }
   .bar br { display: initial }
 }
+
+/* The default route contains only lectures. The full catalogue keeps old URLs. */
+.view-links {
+  display:flex;
+  gap:clamp(1.25rem,3vw,3rem);
+  padding:0 var(--gutter);
+  border-top:1px solid var(--grey);
+}
+.view-links a {
+  display:flex;
+  align-items:center;
+  min-height:48px;
+  scroll-margin-top:calc(var(--mast) + 1px);
+  line-height:1.25;
+  border-bottom:2px solid transparent;
+}
+.view-links [aria-current="page"] { border-color:currentColor; font-weight:700; text-decoration:none }
+.lecture-row, #read-now {
+  display:grid;
+  grid-template-columns:var(--left-col) minmax(0,1fr);
+  gap:var(--gap);
+  padding-inline:var(--gutter);
+}
+#read-now {
+  position:relative;
+  background:var(--yellow);
+  align-items:center;
+  padding-block:clamp(18px,2vw,36px);
+}
+#read-now strong { font-size:var(--display); letter-spacing:-.04em }
+#read-now span { padding-right:3rem; font-size:clamp(17px,1.4vw,22px); line-height:1.35 }
+#read-now::after {
+  content:'→';
+  position:absolute;
+  right:var(--gutter);
+  font-size:1.8rem;
+  line-height:1;
+}
+#read-now:focus-visible { outline-offset:-4px }
+#lecture-route h2.lecture-heading {
+  font-size:clamp(20px,1.8vw,30px);
+  margin:clamp(26px,3vw,48px) var(--gutter) 1rem;
+  font-weight:700;
+}
+.lecture-row { padding-block:.6rem; border-top:1px solid #c8c5be }
+.lecture-row h3 {
+  font-size:clamp(17px,1.47vw,23px);
+  letter-spacing:-.025em;
+  line-height:1.25;
+  padding-top:.65rem;
+  max-width:32ch;
+}
+.lecture-row a { display:flex; justify-content:space-between; align-items:baseline; gap:1rem; line-height:1.38; padding:.8rem 0 }
+.lecture-row a + a { border-top:1px solid var(--grey) }
+.lecture-row a::after { content:'→'; flex:none }
+#lecture-route { padding-bottom:3rem }
+.planned, .plan-label, .example-label { font-size:.88em; font-weight:400; letter-spacing:0 }
+.planned { margin-left:.65em; font-style:italic }
+.plan-label { padding:.6em 0; font-size:.88rem }
+.chapter .plan-label { padding:0 0 .45em }
+@media (max-width:760px) {
+  #read-now, .lecture-row { display:block }
+  #read-now { padding-right:calc(var(--gutter) + 2.5rem) }
+  #read-now span { display:block; margin-top:.3em; padding-right:0; font-size:1rem }
+  #read-now::after { top:50%; transform:translateY(-50%) }
+  #lecture-route h2.lecture-heading { margin-bottom:1rem }
+  .lecture-row { padding-block:.35rem }
+  .lecture-row h3 { font-weight:700; max-width:none; margin-bottom:.25rem }
+  .lecture-row a { padding:.82em 0 }
+  .intro .plan-label { padding:0 0 .65em }
+}

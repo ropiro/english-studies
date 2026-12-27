@@ -135,18 +135,24 @@ function catalog(special){
   const own=home;
   const index=[],body=[],programs=[];
   const titles=new Map();
+  const planned='<span class="planned">План</span>';
   for(const group of groups){
     titles.set(group.blocks[0],group);
     index.push(`<h3 class="stage">${label(group.title)}</h3>`);
-    for(const id of group.blocks)index.push(`<a href="#part-${id}">${label(sections.get(id).title)}</a>`);
+    for(const id of group.blocks){
+      const section=sections.get(id);
+      index.push(`<a href="#part-${id}">${label(section.title)}${section.chapters.some(c=>available.has(c.id))?'':planned}</a>`);
+    }
   }
   for(const [i,p] of program.entries()){
     const unit=titles.get(p.id);
     if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
     const preview=[],rows=[];
+    const readyChapters=p.chapters.filter(c=>available.has(c.id));
+    const hasText=readyChapters.length>0;
     for(const c of p.chapters){
       const ready=available.has(c.id);
-      preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
+      preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}${!ready&&hasText?planned:''}</a>`);
       const links=c.subsections.map(s=>{
         const key=anchors.get(s);
         const title=label(s.title);
@@ -157,13 +163,12 @@ function catalog(special){
           `<div class="sub" id="${key}" tabindex="-1"><h4 class="sub-title">${title}</h4><ul>${list}</ul></div>`;
       });
       const heading=ready?`<a href="#read-${c.id}">${label(c.title)}</a>`:label(c.title);
-      rows.push(`<div class="chapter" id="chapter-${c.id}" tabindex="-1"><h3>${heading}</h3>
+      rows.push(`<div class="chapter" id="chapter-${c.id}" tabindex="-1">${ready?'':'<div class="plan-label">План главы</div>'}<h3>${heading}</h3>
 ${links.join('\n')}</div>`);
     }
-    const ready=p.chapters.filter(c=>available.has(c.id));
-    const first=ready[0];
-    const start=ready.length===p.chapters.length?`<a class="start-reading" href="#read-${first.id}">Читать ${i?'раздел':'введение'} →</a>`:
-      (first?`<a class="start-reading" href="#read-${first.id}">Открыть доступную главу →</a>`:'');
+    const first=readyChapters[0];
+    const start=readyChapters.length===p.chapters.length?`<a class="start-reading" href="#read-${first.id}">Читать ${i?'раздел':'введение'} →</a>`:
+      (first?`<a class="start-reading" href="#read-${first.id}">Перейти к лекциям →</a>`:'<div class="plan-label">План раздела</div>');
     function nearby(delta,rel,text){
       const ref=program[i+delta];
       return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
@@ -178,11 +183,41 @@ ${links.join('\n')}</div>`);
         <nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${own}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
       </div></section>`);
   }
+  if(!special){
+    // Keep the continuous sequence separate from chapters beyond the first gap.
+    const sequence=[],standalone=[];
+    let beyondGap=false;
+    for(const p of program){
+      const groups=[[],[]];
+      for(const c of p.chapters){
+        if(!available.has(c.id)){beyondGap=true;continue;}
+        groups[Number(beyondGap)].push(`<a href="#read-${c.id}">${label(c.title)}</a>`);
+      }
+      for(const [i,links] of groups.entries()){
+        if(!links.length)continue;
+        (i?standalone:sequence).push(`<section class="lecture-row" data-part="${p.id}"><h3>${label(p.title)}</h3><div>${links.join('')}</div></section>`);
+      }
+    }
+    const first=program[0].chapters[0];
+    const route=`<nav class="view-links" aria-label="Обзор курса">
+        <a id="lectures" href="#lectures" aria-controls="lecture-route">Лекции</a>
+        <a id="catalog" href="#catalog" aria-controls="full-program">Полная программа</a>
+      </nav>
+      <div id="lecture-route">
+        <a id="read-now" href="#read-${first.id}"><strong>Начать курс</strong><span>${label(first.subsections[0].title)}</span></a>
+        <h2 class="lecture-heading">Лекции по порядку</h2>
+        ${sequence.join('\n')}
+        ${standalone.length?'<h2 class="lecture-heading">Отдельные лекции</h2>'+standalone.join('\n'):''}
+      </div>`;
+    body.unshift(route+'<div id="full-program">');
+    body.push('</div>');
+  }
   return {body:body.join('\n'),programs:programs.join('\n'),index:index.join('\n')};
 }
 const core=catalog(false), fields=catalog(true);
 const books=[academic,thematic].map(parts=>printBook(parts,version,anchors,available));
 const book=books.join('');
+const lectures=new Set([...available].filter(id=>/^:::turn /m.test(fs.readFileSync(manuscript(id),'utf8'))));
 function page(special){
   const view=special?fields:core;
   const title=special?'Специальные дисциплины · English':'Академический английский · Программа';
@@ -275,7 +310,7 @@ if(checking){
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
   assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),liveTracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
-  assert.equal((book.match(/<article /g)||[]).length,2*available.size);
+  assert.equal((book.match(/<article /g)||[]).length,2*available.size-lectures.size);
   for(const doc of [page(false),page(true)]){
     assert(!/Цель главы|Цель раздела|course-start|Читать подраздел|С чего начать|Порядок изучения|<details class="(?:sub|chapter)"/i.test(doc));
   }
@@ -284,6 +319,7 @@ if(checking){
   assert.equal(((page(false)+page(true)).match(/<a class="sub-title" href="#read-/g)||[]).length,chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
   for(const part of data.slice(0,3))assert(part.chapters.every(c=>available.has(c.id)),part.title);
   for(const id of available)assert(chapters.some(c=>c.id===id),'Orphan manuscript '+id);
+  assert(!/Запишите|Запомните/.test(published),'Unexpected dictation prompt');
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
@@ -380,7 +416,19 @@ if(checking){
   assert.equal((book.match(/class="study alphabet"/g)||[]).length,1);
   assert.equal((book.match(/data-voice=/g)||[]).length,2);
   assert.equal((book.match(/class="study letterforms"/g)||[]).length,1);
-  assert.equal((book.match(/class="passage"/g)||[]).length,2*chapters.filter(c=>available.has(c.id)).flatMap(c=>c.subsections).length);
+  assert.equal((book.match(/class="passage"/g)||[]).length,chapters.filter(c=>available.has(c.id)).reduce((n,c)=>n+c.subsections.length*(lectures.has(c.id)?1:2),0));
+  // Check the published questions against both source files, including old entry points.
+  for(const id of lectures){
+    const chapter=chapters.find(c=>c.id===id);
+    assert(book.includes('id="analysis-'+id+'" class="first-example"'),id);
+    assert(!book.includes('id="analysis-'+id+'" data-kind='),id);
+    const area=book.split('id="read-'+id+'" data-kind=')[1].split('</article>')[0];
+    const pairs=[...area.matchAll(/<div class="explanation-part" data-question="([^"]+)">([\s\S]*?)<!--end-question-->/g)];
+    const questionKeys=file=>[...fs.readFileSync(file,'utf8').matchAll(/^:::turn (.+)$/gm)].map(m=>m[1]);
+    for(const path of [manuscript(id),analysis(id)])assert.deepEqual(pairs.map(m=>m[1]),questionKeys(path),id);
+    for(const [,key,html] of pairs)assert.equal(html.split('<div class="worked"').length,2,key);
+    for(const sub of chapter.subsections)assert(area.includes('id="analysis-'+anchors.get(sub)+'"'),sub.title);
+  }
   assert(!/https?:|препром|:::|\*\*/i.test(book),'Unparsed text in manuscript');
   assert(!/<(?:summary|h[1234]|li)>\s*\d+[.)]/i.test(page(false)));
   assert(!/<span class="(?:no|idx|num)">/i.test(page(false)));
@@ -471,7 +519,7 @@ function verifyReading(parts,html){
       assert(ids.length,id);
       const next=Array.from(fragment.matchAll(/rel="next" href="#([^"]+)"/g),m=>m[1]);
       assert(next.length<=1,id);
-      const node={ids,next:next[0]};
+      const node={ids,next:next[0],fragment};
       if(!links.has(id))links.set(id,node);
       for(const key of ids)links.set(key,node);
     }
@@ -487,6 +535,14 @@ function verifyReading(parts,html){
       seen.add(theory);
       const keys=queue.splice(0,theory.ids.length);
       assert.deepEqual(theory.ids,keys.map(k=>'read-'+k));
+      if(lectures.has(c.id)){
+        assert.equal(keys.length,1,c.id);
+        assert(theory.fragment.includes('id="analysis-'+keys[0]+'"'),target);
+        assert(theory.fragment.indexOf('class="explanation-part"')<theory.fragment.indexOf('class="worked"'),target);
+        target=theory.next;
+        if(queue.length)assert.equal(target,'read-'+queue[0]);
+        continue;
+      }
       assert.equal(theory.next,target==='read-'+c.id?'analysis-'+c.id:'analysis-'+keys[0]);
       const example=links.get(theory.next);
       assert(example&&!seen.has(example),theory.next);

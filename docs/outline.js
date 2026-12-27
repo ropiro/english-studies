@@ -40,6 +40,34 @@ function startOutline() {
   function setPath(hash) {
     if (hash !== location.hash) history.replaceState(null, '', hash || location.pathname + location.search);
   }
+  // Existing row and discipline links always open the full program.
+  function showIndex(target) {
+    const full=target===byId('catalog') || !!target?.closest('#full-program');
+    byId('lecture-route').hidden=full;
+    byId('full-program').hidden=!full;
+    for(const link of sheets.querySelectorAll('.view-links a')){
+      if(link.id===(full?'catalog':'lectures'))link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    if(full)document.title='Полная программа · English';
+  }
+  function followBookmark() {
+    const position=byId('last-read');
+    const button=byId('read-now');
+    const first=button.cloneNode(true);
+    function update() {
+      const saved=position.querySelector('a');
+      if(position.hidden||!saved.hash){
+        button.href=first.hash;
+        button.replaceChildren(...first.cloneNode(true).childNodes);
+      }else{
+        button.href=saved.hash;
+        button.replaceChildren(node('strong','','Продолжить'),node('span','',saved.textContent.replace(/ →$/,'')));
+      }
+    }
+    update();
+    new MutationObserver(update).observe(position,{attributes:true,childList:true,subtree:true});
+  }
   function navigate(focus) {
     closeSearch(false);
     const hash=location.hash.slice(1);
@@ -50,6 +78,7 @@ function startOutline() {
     if (reading.open(target,focus)) { setPath('#'+target.id); return; }
     current=target?.closest('.program');
     sheets.hidden=Boolean(current);
+    if(!current)showIndex(target);
     if(current){
       current.hidden=false;
       document.title=current.querySelector('h2').textContent+' · Программа';
@@ -63,19 +92,28 @@ function startOutline() {
     target.scrollIntoView({block:'start'});
     if (focus)target.focus({preventScroll:true});
   }
-  function searchableTopics(section){
+  function searchableTopics(section,examples){
     const labels=new Map();
     const source=section.querySelector('template')?.content||section;
     for(const li of source.querySelectorAll('li')){
       labels.set(fold(li.textContent),{name:li.textContent,theory:li.dataset.theory});
     }
     const theory=byId('read-'+section.id);
-    if(theory)for(const h of theory.querySelectorAll('h4[id]')){
+    if(theory)for(const h of theory.querySelectorAll('h4[id^="read-"]')){
       labels.set(fold(h.textContent),{name:h.textContent,theory:h.id});
     }
-    return [...labels.values()];
+    const topics=[...labels.values()];
+    for(const h of examples.get(section.id)||[])topics.push({name:h.textContent,analysis:h.id});
+    return topics;
   }
   function searchIndex() {
+    // A worked example can sit in a separate edition or next to its explanation.
+    const examples=new Map();
+    for(const h of byId('reading').querySelectorAll('h4[id^="analysis-"]')){
+      const key=h.id.slice('analysis-'.length,h.id.lastIndexOf('-'));
+      if(!examples.has(key))examples.set(key,[]);
+      examples.get(key).push(h);
+    }
     return Array.from(programs.querySelectorAll('.program'), part => ({
       group:byId('row-'+part.id.slice(5)).previousElementSibling,
       id:part.id, title:part.querySelector('h2').textContent,
@@ -83,7 +121,7 @@ function startOutline() {
         id:chapter.id, title:chapter.querySelector('h3').textContent,
         sections:Array.from(chapter.querySelectorAll('.sub'), section => ({
           id:section.id, title:section.querySelector('.sub-title').textContent,
-          topics:searchableTopics(section)
+          topics:searchableTopics(section,examples)
         }))
       }))
     }));
@@ -108,6 +146,7 @@ function startOutline() {
       const block = node('div', 'matches');
       const heading = node('h3');
       heading.append(searchLink(link, chapter.title));
+      if(link.startsWith('#chapter-'))heading.append(node('span','planned','План'));
       block.append(heading);
       for (const section of chapter.sections) {
         const topics = section.topics.filter(t=>matches(t.name));
@@ -115,7 +154,12 @@ function startOutline() {
         const path = (byId('read-'+section.id)?'#read-':'#') + section.id;
         const item = node('div', 'hit');
         item.append(searchLink(path, section.title));
-        for (const t of topics) item.append(searchLink(t.theory?'#'+t.theory:path, t.name, 'topic'));
+        for (const t of topics) {
+          const target=t.analysis||t.theory;
+          const entry=searchLink(target?'#'+target:path,t.name,'topic');
+          if(t.analysis)entry.prepend(node('span','example-label','Разбор · '));
+          item.append(entry);
+        }
         block.append(item);
       }
       if (block.childElementCount > 1 || matches(chapter.title)) group.append(block);
@@ -173,8 +217,10 @@ function startOutline() {
   function openDirectory() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    const visible = [...sheets.querySelectorAll('.sheet')].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
-    const selected = reading.shown() ? menu.querySelector('[href="#part-'+reading.part()+'"]') : !term && (current||visible) && menu.querySelector('[href="#' + (current?.id||visible.id.replace('row-','part-')) + '"]');
+    const visible = [...sheets.querySelectorAll('.sheet,.lecture-row')].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
+    const target = reading.shown() ? 'part-'+reading.part() : current?.id ||
+      (visible?.dataset.part?'part-'+visible.dataset.part:visible?.id.replace('row-','part-'));
+    const selected = !term && target && menu.querySelector('[href="#'+target+'"]');
     directory.showModal();
     if (selected) {
       selected.setAttribute('aria-current', 'location');
@@ -195,6 +241,7 @@ function startOutline() {
 
   function start() {
     includeSavedLinks();
+    followBookmark();
     byId('reading').addEventListener('change',event=>{
       const control=event.target.closest('.topic-choice');
       if(!control||!control.value)return;
@@ -243,7 +290,7 @@ function startOutline() {
     if(initialHash)document.fonts.ready.then(()=>{
       if(initialHash!==location.hash||term)return;
       const target=byId(initialHash.slice(1));
-      if(target && (!reading.shown()||target.matches('.passage,.passage h4[id]')))target.scrollIntoView({block:'start'});
+      if(target && (!reading.shown()||target.matches('.passage,.passage h4[id],.worked,.first-example')))target.scrollIntoView({block:'start'});
     });
   }
   start();

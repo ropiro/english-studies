@@ -17,7 +17,7 @@ const reading=(()=>{
     const link=position.querySelector('a');
     link.href='#'+node.id;
     link.textContent=label+' →';
-    position.querySelector('span').textContent='Продолжить · '+(chapter.dataset.kind==='read'?'Теория':'Разборы');
+    position.querySelector('span').textContent='Продолжить · '+(chapter.dataset.lecture?'Лекция':chapter.dataset.kind==='read'?'Теория':'Разборы');
     position.hidden=node.id==='read-english';
   }
   try{
@@ -60,8 +60,10 @@ const reading=(()=>{
     if (!active || host.hidden) return;
 
     const top=Math.ceil(parseFloat(getComputedStyle(active).scrollMarginTop))+10;
-    const visible=sections.filter(section=>section.getBoundingClientRect().top<=top);
-    const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? sections.at(-1) : visible.at(-1);
+    const shown=sections.filter(section=>section.getClientRects().length);
+    if(!shown.length)return;
+    const visible=shown.filter(section=>section.getBoundingClientRect().top<=top);
+    const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? shown.at(-1) : visible.at(-1);
     remember(target||(active.querySelector('.reading-block')===sections[0].closest('.reading-block')?active:sections[0]));
     const prev=active.querySelector('[aria-current="location"]');
     const current=visible.findLast(el=>el.matches('.passage,[data-major]'));
@@ -451,16 +453,18 @@ const reading=(()=>{
     sheets.hidden=Boolean(active);
     if(!active){document.title=title;return false;}
     active.hidden=false;
+    const ref=target.closest('details.aside');
+    if(ref)ref.open=true;
     const block=target.closest('.reading-block')||active.querySelector('.reading-block');
     for(const item of active.querySelectorAll('.reading-block'))item.hidden=item!==block;
     block.querySelectorAll('.signal').forEach(showTrace);
     sections=Array.from(block.querySelectorAll('.passage,.passage h4[id]'));
     document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
     fit();
-    const section=target.closest('.passage h4[id],.passage');
+    const section=target.closest('.passage h4[id],.worked,.first-example,.passage');
     if(section)section.scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
-    if(focus)(section?.matches('h4')?section:section?.querySelector('h3')||active.querySelector('h2')).focus({preventScroll:true});
+    if(focus)(section?.matches('h4,.worked,.first-example')?section:section?.querySelector('h3')||active.querySelector('h2')).focus({preventScroll:true});
     if(typeof IntersectionObserver!=='undefined'){
       observer=new IntersectionObserver(mark,{rootMargin:'-20% 0px -65% 0px'});
       block.querySelectorAll('.passage').forEach(s=>observer.observe(s));

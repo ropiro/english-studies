@@ -421,3 +421,41 @@
   font-variant-ligatures: common-ligatures;
   font-feature-settings: "liga" 1;
 }
+
+/* One continuous argument. The subsection is the title on this screen. */
+.edition[data-lecture] .essay h2 {
+  font-size: 1rem; line-height: 1.4; letter-spacing: -.01em;
+  margin: 0 0 1rem; font-weight: 400; color: #54514f;
+}
+.edition[data-lecture] .essay h2::after { display: none }
+.edition[data-lecture] .essay h3 {
+  font-size: clamp(1.7rem,3vw,2.36rem);
+  border: 0; padding: 0; line-height: 1.19; margin: 0 0 1.35rem;
+}
+.edition[data-lecture] .reading-context { margin-bottom: .25rem }
+.explanation-part > h4:first-child { margin-top: 1.4rem }
+.worked,.first-example { scroll-margin-top: var(--offset); outline: none }
+.essay .worked > h4:first-child {
+  font-size: 1.12em; margin-top: 1.3em; margin-bottom: .75em;
+}
+.worked + .explanation-part,.first-example + .explanation-part {
+  margin-top: 2.35rem; border-top: 1px solid #c7c4c1; padding-top: 1.4rem;
+}
+.essay :is(.worked,.first-example) + .explanation-part > h4:first-child {margin-top:0}
+.essay details.aside {
+  font-size: .95em; line-height: 1.56;
+  margin: 1.4rem 0; border-block: 1px solid #ccc9c4;
+}
+.essay details.aside > summary { padding: .85rem 0; font-weight: 700; line-height: 1.4 }
+.essay details.aside[open] > summary { margin-bottom:.5rem }
+.essay details.aside > summary::marker { color:#595551 }
+.essay .compare { margin-block: 1.45rem; border-color:#ccc9c4 }
+.essay .compare .variation-line { gap: .25em .55em; margin-top:.9rem }
+.essay .compare .variation-line button { font-size: .9rem; padding: .45rem .68rem; border: 1px solid #c6c3bf; border-radius: .32rem; color:var(--ink) }
+.essay .compare .variation-line [aria-pressed="true"] { background:var(--ink); color:white; border-color:var(--ink) }
+.essay .compare .spoken { line-height:1.5; margin-top:1.1rem }
+#letter-clusters-0 mark,#letter-clusters-1 mark,#letter-clusters-2 mark { padding: .04em .12em }
+:is(#letter-clusters-1,#letter-clusters-2) mark:nth-of-type(even) { background:#c9ebe2 }
+@media print {
+  .essay details.aside::details-content { content-visibility: visible }
+}

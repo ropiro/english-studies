@@ -27,6 +27,8 @@ export const tracks=[...transcripts.keys()].map(id=>id+'.mp3').concat(letterTrac
 
 function comparison(id) {
   const {title,variants}=studies[id];
+  assert(title.trim()&&variants.length>1 && new Set(variants.map(v=>v[0])).size===variants.length,id);
+  for(const v of variants)assert(v.length===4 && v.every(item=>item.trim()) && !/[\[\]]/.test(v[1].replace(/\[[^\[\]]+\]/g,'')),id);
   const buttons=variants.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="${id}-${i}" data-variant="${i}">${escape(name)}</button>`).join('');
   const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
   return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}</div><div aria-live="polite">${texts}</div></figure>`;
@@ -220,14 +222,27 @@ function render(md,sections,version){
     return `<h4 id="${id}" tabindex="-1"${topic?' data-major="true"':''}>${prose(name)}</h4>`;
   }
   const lines=md.split(/\r?\n/), out=[];
-  let i=0, next=0;
+  let i=0, next=0, aside=false;
   while(i<lines.length){
     const l=lines[i++].trimEnd();
     if(!l) continue;
     const cue=l.match(/^:::(note|reference|remember|use|outcome) (.+)$/);
-    if(cue){
+    if(aside)assert(!/^(?:#|:::turn)/.test(l),'Close the aside before a heading or turn');
+    if(l.startsWith(':::turn ')){
+      assert(next>0 && /^:::turn [a-z][a-z0-9-]*$/.test(l),l);
+      out.push('<!--turn '+l.slice(8)+'-->');
+    }else if(l.startsWith(':::aside ')){
+      assert(!aside && l.slice(9).trim(),l);
+      aside=true;
+      out.push('<details class="aside"><summary>'+prose(l.slice(9))+'</summary>');
+    }else if(l===':::end'){
+      assert(aside,l);
+      aside=false;
+      out.push('</details>');
+    }else if(cue){
       const [,kind,meaning]=cue;
-      out.push(`<div class="guide ${kind}"><strong class="cue">${cues[kind]}</strong><p>${prose(meaning)}</p></div>`);
+      if(cues[kind]===null)out.push(`<p data-editorial="${kind}">${prose(meaning)}</p>`);
+      else out.push(`<div class="guide ${kind}"><strong class="cue">${cues[kind]}</strong><p>${prose(meaning)}</p></div>`);
     }else if(l.startsWith('## ')){
       const sec=sections[next++];
       assert.equal(l.slice(3).trim(),sec?.title,'Missing or unexpected heading '+l);
@@ -260,6 +275,7 @@ function render(md,sections,version){
       out.push((principle?'<p class="principle">':'<p>')+text+'</p>');
     }
   }
+  assert(!aside,"Unclosed aside");
   assert.equal(next,sections.length);
   return out.join('\n')+'</section>';
 }
@@ -280,11 +296,10 @@ function contentsSelect(keys,letters=false){
 // neighbouring manuscript is added. Only split at matching ## boundaries.
 function courseBlocks(c){
   // The early examples about groups use heads and embedding. The opening
-  // noun contrasts need both countability and definiteness. Letter values
-  // in the first spellings require the inventory of sound correspondences.
+  // noun contrasts need both countability and definiteness.
   const together={
-    category:[5], 'first-nouns':[2], 'writing-system-entry':[5],
-    'clause-basics':[5], 'first-verbs':[4], 'utterance-units':[3],
+    category:[5], 'first-nouns':[2],
+    'clause-basics':[5], 'first-verbs':[4],
     frames:[c.subsections.length], 'event-context':[c.subsections.length]
   };
   const blocks=[];
@@ -297,17 +312,61 @@ function courseBlocks(c){
   return blocks.concat(c.subsections.slice(start).map(s=>[s]));
 }
 
+// The manuscript pair keeps separate sources and stable subsection/heading IDs.
+// A named turn is one independently explained question, followed by its analysis.
+function pairPassages(theory,examples,keys,other,id){
+  const split=html=>html.split(/(?=<section class="passage")/);
+  const t=split(theory), a=split(examples);
+  const intro=t.length>keys.length?t.shift():'';
+  assert.equal(a.length,keys.length,id+' — move introductory examples into the first question');
+  assert.equal(t.length,keys.length,id);
+  function unpack(fragment){
+    const [start,heading,body]=fragment.trim().match(/^(<section [^>]+><h3[^>]*>.*?<\/h3>)([\s\S]*)<\/section>$/)||[];
+    assert(start,'Malformed passage '+id);
+    const [preface,...bits]=body.split(/<!--turn ([a-z][a-z0-9-]*)-->/);
+    assert(!preface.trim() && bits.length>0,'Start with :::turn after '+heading);
+    const turns=new Map();
+    for(let i=0;i<bits.length;i+=2){
+      assert(!turns.has(bits[i])&&bits[i+1].replace(/<h4.*?<\/h4>/g,'').trim(),id+' empty or repeated '+bits[i]);
+      turns.set(bits[i],bits[i+1].trim());
+    }
+    return {heading,turns};
+  }
+  return intro+t.map((fragment,i)=>{
+    const text=unpack(fragment), sample=unpack(a[i]);
+    const key=keys[i].key, exampleKey=other[i].key;
+    assert.deepEqual([...text.turns.keys()],[...sample.turns.keys()],'Mismatched questions '+key);
+    const joined=Array.from(text.turns,([name,body],n)=>{
+      const worked=sample.turns.get(name);
+      const target=n?exampleKey+'-turn-'+name:exampleKey;
+      const analysis='<div class="worked" id="'+target+'" tabindex="-1">'+worked+'</div>';
+      const entry=!i&&!n?'<div id="analysis-'+id+'" class="first-example" tabindex="-1">'+analysis+'</div>':analysis;
+      return '<div class="explanation-part" data-question="'+name+'">'+body+'</div>\n'+entry+'\n<!--end-question-->';
+    }).join('\n');
+    // Both sets of headings in the actual reading order, with no duplicated text.
+    const all=[...(keys[i].headings||[]),...(other[i].headings||[])];
+    const order=new Map([...joined.matchAll(/<h4 id="([^"]+)"/g)].map((x,j)=>[x[1],j]));
+    assert.equal(order.size,all.length,key);
+    keys[i].headings=all.sort((x,y)=>order.get(x.id)-order.get(y.id));
+    return text.heading+joined+'</section>';
+  }).join('\n');
+}
+
 export function printBook(parts,version,anchors,available){
   const chain=parts.flatMap(part=>part.chapters);
   const markup=[];
   const slug=(kind,x)=>kind+'-'+x.id;
   for(const [pos,c] of chain.entries()){
     if(!available.has(c.id))continue;
-    const blocks=courseBlocks(c);
-    for(const kind of ['read','analysis']){
+    const sources={read:fs.readFileSync(manuscript(c.id),'utf8').trim(),
+      analysis:fs.readFileSync(analysis(c.id),'utf8').trim()};
+    const lecture=/^:::turn /m.test(sources.read);
+    assert.equal(lecture,/^:::turn /m.test(sources.analysis),c.id);
+    const blocks=lecture?c.subsections.map(s=>[s]):courseBlocks(c);
+    for(const kind of lecture?['read']:['read','analysis']){
         const theory=kind==='read';
         const part=parts.find(p=>p.chapters.includes(c));
-        const md=fs.readFileSync(theory?manuscript(c.id):analysis(c.id),'utf8').trim();
+        const md=sources[kind];
         assert(!md.includes(':::aim '),'Remove chapter aims');
         if(theory){
           assert(!/^:::(?:switch|listen|signal|letters|glyphs?)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
@@ -318,7 +377,16 @@ export function printBook(parts,version,anchors,available){
           const order=keys.flatMap(s=>s.headings||[]).filter(x=>x.letter).map(x=>x.id.slice(-1)).join('');
           assert.equal(order,'abcdefghijklmnopqrstuvwxyz','Each letter needs its own explanation, in order');
           const start='<h4 id="read-letter-a"';
-          content=content.replace(start,contentsSelect(keys,true)+start);
+          const end='>Общие закономерности и словарные ограничения</h4>';
+          const close=content.lastIndexOf('<h4 ',content.indexOf(end));
+          assert(close>content.indexOf(start)&&content.includes(end),'Missing end of letter reference');
+          content=content.slice(0,close)+'</details>'+content.slice(close);
+          content=content.replace(start,'<details class="aside alphabet-reference"><summary>Справочник по буквам A–Z</summary>'+contentsSelect(keys,true)+start);
+        }
+        if(lecture){
+          const other=c.subsections.map(s=>({title:s.title,key:'analysis-'+anchors.get(s)}));
+          assert(!sources.analysis.includes(':::aim '));
+          content=pairPassages(content,render(sources.analysis,other,version),keys,other,c.id);
         }
         function sectionLink(s){
           const links=[`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`];
@@ -344,8 +412,8 @@ export function printBook(parts,version,anchors,available){
         content=blocks.map((group,i)=>{
           const key=anchors.get(group[0]);
           const following=blocks[i+1]?.[0];
-          const next=theory?['Разбор',i?'analysis-'+key:slug('analysis',c),group[0].title]:
-            following?['Теория','read-'+anchors.get(following),following.title]:
+          const next=theory&&!lecture?['Разбор',i?'analysis-'+key:slug('analysis',c),group[0].title]:
+            following?[lecture?'Следующая лекция':'Теория','read-'+anchors.get(following),following.title]:
             after&&available.has(after.id)?[part.chapters.includes(after)?'Следующая глава':'Следующий раздел · '+parts.find(p=>p.chapters.includes(after)).title,slug('read',after),after.title]:
             after?['Дальше в программе','chapter-'+after.id,after.title]:null;
           const back=theory?'':`<div class="theory-back"><a href="#read-${i?key:c.id}">К теории</a></div>`;
@@ -353,8 +421,8 @@ export function printBook(parts,version,anchors,available){
           return `<div class="reading-block">${back}${i?'':intro}${fragments.splice(0,group.length).join('')}${nav}</div>`;
         }).join('');
         const navId='contents-'+(theory?c.id:slug(kind,c));
-        const context=theory?'Теория':'Разборы после теории';
-        markup.push(`<div class="edition" id="${slug(kind,c)}" data-kind="${kind}" data-chapter="${pos+1}" data-part="${part.id}" hidden>
+        const context=lecture?'Лекция':theory?'Теория':'Разборы после теории';
+        markup.push(`<div class="edition" id="${slug(kind,c)}" data-kind="${kind}"${lecture?' data-lecture="true"':''} data-chapter="${pos+1}" data-part="${part.id}" hidden>
           <nav class="chapters-nav" aria-label="${escape(part.title)}">
             <div class="nav-options">
               <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
