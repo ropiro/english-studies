@@ -271,7 +271,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','contact-force','object-properties','fabrication'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','contact-force','object-properties','fabrication','inhabited-space'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -290,13 +290,17 @@ if(checking){
     ['c-white','c-choose'],['c-backrms','c-bagrms'],['c-saferms','c-saverms'],['r-try','r-dry'],
     ['u-fitr','u-feetr'],['u-lot','u-thought'],['u-seatr','u-seedr'],['u-photograph','u-photography'],
     ['u-mouth','u-goat'],['n-pool'],['acc-write','acc-ride'],['acc-low','acc-high'],
-    ['acc-4-jackson-0','acc-4-theo-0'],['syl-text','syl-texts'],['syl-worked','syl-it']]);
+    ['acc-4-jackson-0','acc-4-theo-0'],['syl-text','syl-texts'],['syl-worked','syl-it'],
+    ['str-7-jackson-0','str-7-theo-0'],['str-canweak','str-canfull'],['str-obnoun','str-obverb'],
+    ['str-banana'],['str-calculate'],['str-economy','str-economic'],['fam-sbb','fam-sb'],['fam-bearly','fam-blate']]);
+  assert.equal((book.match(/data-window=/g)||[]).length,13);
+  assert.equal((book.match(/aria-label="Участки слова"/g)||[]).length,6);
   const credit=fs.readFileSync(new URL('audio-credits.txt',dest),'utf8');
   assert(credit.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
   assert(book.includes('href="./audio-credits.txt?v='+version+'"'));
-  const takes=tracks.filter(name=>name.startsWith('v-acc-4-')||name.startsWith('v-acc-8-'));
-  assert.equal(takes.length,8);
-  assert.equal((book.match(/data-speaker=/g)||[]).length,8);
+  const takes=tracks.filter(name=>/^v-(?:acc-[48]|str-[07])-/.test(name));
+  assert.equal(takes.length,16);
+  assert.equal((book.match(/data-speaker=/g)||[]).length,16);
   for(const name of takes)assert(credit.includes(name),'Missing credit for '+name);
   assert.equal((book.match(/class="vowel-map"/g)||[]).length,1);
   assert.deepEqual(Array.from(book.matchAll(/data-point="(\d+)"/g),m=>Number(m[1])),[0,1,2,3]);

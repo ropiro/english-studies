@@ -801,3 +801,188 @@ Object.assign(audioSets,{
   ["fab-reprints", "Just [one]. But we need [two reproductions] of the drawing.", "Только один. Но нам нужны две репродукции рисунка."],
  ],'Два собеседника.',true),
 });
+
+Object.assign(audioSets,{
+ 'str-numbers':{title:'Два слога у двух говорящих',corpus:'fsdd',blind:false,
+  lines:[0,7].flatMap(digit=>['jackson','theo'].flatMap((speaker,i)=>[0,1].map(take=>[
+   'v-str-'+digit+'-'+speaker+'-'+take,digit===0?'[ze]ro':'[sev]en',
+   (digit===0?'Ноль.':'Семь.')+' Голос '+(i?'B':'A')+', '+(take?'повтор.':'первое произнесение.')
+  ]))),
+  note:'Живая речь. Free Spoken Digit Dataset, jackson (A) и theo (B). Изменены уровень, тишина по краям и формат.'},
+ 'str-can':speech('Одно место для двух вариантов can',[
+  ['syl-plan','[plan]','План.'],['syl-man','[man]','Мужчина.'],['syl-can','[can]','Консервная банка.'],
+  ['str-canweak','We [can] meet in Spring Street.','Можем встретиться на Спринг-стрит. Слабая форма.'],
+  ['str-canfull','We [can] meet in Spring Street.','Мы всё-таки можем встретиться на Спринг-стрит. Полная форма.']
+ ],'В двух вариантах одной фразы задано разное качество гласного и разная выделенность can.',true),
+ 'str-focus':speech('На какой слог приходится выделение',[
+  ['actor','[She] called on Monday.','В понедельник звонила она.'],
+  ['day','She called on [Mon]day.','Она звонила в понедельник.'],
+  ['t-education','[ed]u[ca]tion','Образование.'],
+  ['t-taxi','Yes, the job is in edu[ca]tion.','Да, это работа в сфере образования.']
+ ],'В первой паре выделение изменено при обработке. Два последних примера возвращают знакомое слово в двух позициях.',true),
+ 'str-object':speech('Предмет и возражение',[
+  ['str-obnoun','[ob]ject','Предмет.'],['str-obverb','ob[ject]','Возражать.'],
+  ['str-obj','The [object] is on the table.','Предмет на столе.'],
+  ['str-objectto','I [object] to the price.','Я возражаю против такой цены.']
+ ],'Для одного написания заданы два словарных чтения.',true),
+ 'str-record':speech('Запись и действие',[
+  ['str-renoun','[rec]ord','Запись.'],['str-reverb','re[cord]','Записывать.'],
+  ['str-log','A [record].','Запись.'],['str-add','We [record] each interview.','Мы записываем каждое интервью.'],
+  ['str-keep','We keep a [record] of each interview.','Мы ведём учёт всех интервью.']
+ ],'Американские варианты. В первой паре чтения заданы отдельно.',true),
+ 'str-source':speech('Как обозначен участник',[
+  ['str-old','The first interview of the day was [recorded].','Первое за этот день интервью было записано.'],
+  ['str-new','Each researcher [recorded] the first interview of the day.','Каждый исследователь записал первое за день интервью.']
+ ],'Два предложения с одной глагольной формой.',true),
+ 'str-answer':speech('Две роли слова и отдельное объявление',[
+  ['str-answer1','We need an [answer].','Нам нужен ответ.'],
+  ['str-answer2','Please [answer] the question.','Пожалуйста, ответьте на вопрос.'],
+  ['str-adus','adver[tise]ment','Рекламное объявление.']
+ ],'Американская модель. Последнее слово дано отдельно.',true),
+ 'str-weak':speech('Что осталось от безударного гласного',[
+  ['str-banana','b[a]nan[a]','Банан.'],['str-begin','b[e]gin','Начинать.'],['str-happy','happ[y]','Счастливый.'],
+  ['str-notice','The meeting will [begin] at eleven.','Встреча начнётся в одиннадцать.']
+ ],'Один американский голос.',true),
+ 'str-ends':speech('Две пары похожих написаний',[
+  ['str-hotel','ho[tel]','Гостиница.'],['str-label','[la]bel','Этикетка.'],
+  ['str-police','po[lice]','Полиция.'],['str-offis','[of]fice','Офис.']
+ ],'Американские варианты. В последнем слове для слабого слога задан /ɪ/.',true),
+ 'str-verbs':speech('Четыре глагола с разной последней рифмой',[
+  ['str-enter','[en]ter','Входить.'],['str-offer','[of]fer','Предлагать.'],
+  ['str-arrive','ar[rive]','Прибывать.'],['str-maintain','main[tain]','Поддерживать.']
+ ],'Американский голос с окраской /r/.',true),
+ 'str-long':speech('Как найти предпоследний слог',[
+  ['str-agenda','a[gen]da','Повестка дня.'],['str-america','A[mer]ica','Америка.'],
+  ['str-plan','The first item on the [agenda] is the budget.','Первый пункт повестки дня — бюджет.']
+ ],'В слове America за ударным слогом следуют два слабых.',true),
+ 'str-calc':speech('Два полных гласных в одном слове',[
+  ['str-calculate','[cal]culate','Вычислять.'],
+  ['str-cal','We [calculate] the total cost.','Мы рассчитываем общую стоимость.']
+ ],'В обоих случаях последний слог содержит дифтонг.',true),
+ 'str-nouns':speech('Четыре основы и одна перемена числа',[
+  ['str-analys','a[nal]ysis','Анализ.'],['str-analyses','a[nal]yses','Несколько исследований, анализы.'],
+  ['str-industry','[in]dustry','Промышленность, отрасль.'],
+  ['str-docnoun','[doc]ument','Документ.'],['str-instrument','[in]strument','Инструмент.']
+ ],'У document задано чтение существительного.',true),
+ 'str-fields':speech('Ударение в двух парах родственных слов',[
+  ['str-politics','[pol]itics','Политика как сфера деятельности.'],
+  ['str-political','po[lit]ical','Политический.'],
+  ['str-economy','e[con]omy','Экономика.'],['str-economic','eco[nom]ic','Экономический.']
+ ],'В последнем слове выбран вариант с начальным гласным DRESS. Выделено главное ударение.',true),
+ 'str-costs':speech('Заголовок и две реплики об отчёте',[
+  ['str-costs','A detailed [analysis] of transport costs.','Подробный анализ транспортных расходов.'],
+  ['str-report','The report is about the local [economy].','Отчёт посвящён местной экономике.'],
+  ['str-final','We need an [economic analysis].','Нам нужен экономический анализ.']
+ ],'Три самостоятельные записи.',true)
+});
+Object.assign(signalNotes,{
+ 'str-7-jackson-0':'После начального свиста регулярные колебания отчётливы около 200–260 мс. Затем амплитуда снижается и снова возрастает.',
+ 'str-7-theo-0':'Сильный участок первого гласного приходится примерно на 280–370 мс. До него слышен более продолжительный свист.',
+ 'str-canweak':'В районе 430 мс слышен слабый гласный, к 600 мс уже звучит гласный meet.',
+ 'str-canfull':'Около 600 мс ещё видны полосы открытого гласного can. Следующий гласный вступает позже.',
+ 'str-obnoun':'Около 320 мс ещё видны форманты открытого гласного. Второй гласный отчётливо слышен после 600 мс.',
+ 'str-obverb':'Уже около 320 мс голос ослаблен смычкой. Второй гласный отчётливо слышен около 520–640 мс.',
+ 'str-banana':'Около 440 мс первая форманта проходит примерно у 800 Гц. В конце слова амплитуда снова увеличивается.',
+ 'str-calculate':'Около 400 мс слышен гласный первого слога, около 800–950 мс дифтонг последнего.',
+ 'str-economy':'За коротким первым гласным и смычкой слышен ударный гласный, хорошо заметный примерно с 430 мс.',
+ 'str-economic':'В начале различим полный гласный. Гласный с главным ударением отчётлив после 520 мс.'
+});
+// Equal-size listening windows. On a change of voice the window follows the selected event.
+export const signalWindows={
+ 'str-7-jackson-0':[['Первый гласный',50,200,300],['Начало слова',200,120,120]],
+ 'str-canweak':[['Гласный can',50,405,475],['Начало meet',200,505,665]],
+ 'str-obnoun':[['Начало слова',200,210,210],['Второй гласный',50,625,550]],
+ 'str-banana':[['Первый гласный',50,240],['Второй гласный',50,400],['Конец слова',50,555]],
+ 'str-calculate':[['Первый гласный',50,365],['Конец слова',200,780]],
+ 'str-economy':[['Начало слова',200,200,200],['Главное ударение',50,440,555]]
+};
+
+Object.assign(audioSets,{
+ 'fam-care':speech('Что остаётся ударным в растущем слове',[
+  ['fam-care','[care]','Забота, внимание.'],['fam-careless','[care]less','Небрежный.'],['fam-carelessness','[care]lessness','Небрежность.']
+ ],'Американский голос.',true),
+ 'fam-attract':speech('Перед суффиксом или на самом суффиксе',[
+  ['fam-electric','e[lec]tric','Электрический.'],['fam-electricity','elec[tric]ity','Электричество.'],
+  ['fam-traineef','train[ee]','Стажёр.'],['fam-japanese','Japan[ese]','Японский.']
+ ],'В trainee усилен и удлинён конечный гласный, изменена его высота.',true),
+ 'fam-photo':speech('Снимок, занятие и способ документирования',[
+  ['u-photograph','[pho]tograph','Фотоснимок.'],['u-photography','pho[tog]raphy','Фотография как занятие.'],
+  ['fam-photographic','photo[graph]ic','Фотографический.'],['fam-press','A photo[graph]ic record.','Фотодокументация.']
+ ],'В первых двух строках уже знакомые произнесения. Во всех четырёх один американский голос.',true),
+ 'fam-black':speech('Название птицы и описание окраски',[
+  ['fam-sbb','[black]bird','Чёрный дрозд.'],['fam-sb','black [bird]','Чёрная птица.']
+ ],'Из одной записи смоделированы два распределения выделенности. Изменены высота, длительность и уровень отдельных участков.',true),
+ 'fam-years':speech('Число отдельно и перед единицей времени',[
+  ['fam-bnumber','thir[teen]','Тринадцать.'],
+  ['fam-bearly','[thir]teen years','Тринадцать лет. Раннее выделение в числительном.'],
+  ['fam-blate','thir[teen] years','Тринадцать лет. Позднее выделение в числительном.'],
+  ['fam-years3','She worked here for [thirteen years].','Она проработала здесь тринадцать лет.']
+ ],'В первых трёх строках выделение дополнительно смоделировано. Вторая и третья получены из одной записи. Последняя фраза дана без такого изменения.',true),
+ 'fam-nation':speech('Два положения первого слога',[
+  ['fam-nation','[na]tion','Нация.'],['fam-national','[na]tional','Национальный.'],['fam-nationality','nation[al]ity','Гражданство, национальная принадлежность.']
+ ],'Выделено место главного ударения.',true),
+ 'fam-ion':speech('Два глагола и два названия',[
+  ['fam-inform','in[form]','Сообщать.'],['fam-information','infor[ma]tion','Сведения.'],
+  ['fam-educate','[ed]ucate','Давать образование.'],['fam-education','edu[ca]tion','Образование.']
+ ],'В глаголах главное ударение стоит на разном расстоянии от конца.',true),
+ 'fam-graph':speech('Где находится гласный под главным ударением',[
+  ['fam-graph','[graph]','График.'],['fam-graphic','[graph]ic','Графический, наглядный.'],
+  ['fam-graphical','[graph]ical','Графический.'],['fam-graphically','[graph]ically','Графически, наглядно.']
+ ],'Американское произношение. В последней записи после /k/ слышен переход к /l/ без отдельного полного гласного.',true),
+ 'fam-analysis':speech('Глагол, существительное и два прилагательных',[
+  ['fam-analyse','[an]alyse','Анализировать.'],['fam-analysis','a[nal]ysis','Анализ.'],
+  ['fam-analytic','ana[lyt]ic','Аналитический.'],['fam-analytical','ana[lyt]ical','Аналитический.']
+ ],'В тексте британское написание глагола. Американское analyze произносится так же в этом варианте.',true),
+ 'fam-politics':speech('Три места ударения и два исключения',[
+  ['fam-politics','[pol]itics','Политика.'],['fam-political','po[lit]ical','Политический.'],
+  ['fam-politician','poli[ti]cian','Политик.'],['fam-arabic','[Ar]abic','Арабский язык.'],['fam-rhetoric','[rhet]oric','Риторика.']
+ ],'Один голос.',true),
+ 'fam-rise':speech('Две позиции для increase',[
+  ['fam-bmore','An [in]crease in costs.','Рост расходов.'],['fam-bcosts','Costs may in[crease].','Расходы могут возрасти.']
+ ],'В каждой записи усилен соответствующий слог с изменением высоты и длительности.',true),
+ 'fam-control':speech('Переход управления и название сделки',[
+  ['fam-bphrasal','take [o]ver','Перенять управление.'],['fam-bnoun','[take]over','Поглощение компании.']
+ ],'Из одной записи смоделированы два варианта выделения.',true),
+ 'fam-teacher':speech('Одна строка в двух прочтениях',[
+  ['fam-bsubject','[Eng]lish teacher','Преподаватель английского языка. Одно из возможных прочтений.'],
+  ['fam-borigin','English [teach]er','Преподаватель из Англии. Одно из возможных прочтений.']
+ ],'Два варианта выделения смоделированы из одной записи. Значение зависит от контекста.',true)
+});
+Object.assign(signalNotes,{
+ 'fam-sbb':'В первой части на участке 300–390 мс колебания повторяются примерно 214 раз в секунду. Второй гласный звучит ниже.',
+ 'fam-sb':'В первой части около 300 мс частота голоса примерно 180 Гц. Во второй около 570 мс она близка к 210 Гц.',
+ 'fam-bearly':'Примерно в 270 мс частота голоса близка к 135 Гц. В районе 570 мс она уже ниже 100 Гц.',
+ 'fam-blate':'Примерно в 270 мс частота голоса близка к 110 Гц. В районе 510 мс она выше 120 Гц.'
+});
+Object.assign(audioSets,{
+ 'hab-gate':speech('Разговор у ворот',[
+  ["hab-gate", "I’m at the [main gate]. Is this the right [place]?", "Я у главных ворот. Я правильно пришла?"],
+  ["hab-garden", "Yes. The [reading room] is in the old [house].", "Да. Читальный зал в старом доме."],
+  ["hab-path", "Can I walk through the [grounds]?", "Можно пройти по территории?"],
+  ["hab-left", "Yes. Take the path on your [left].", "Да. Идите по дорожке слева."],
+ ],'Два собеседника.',true),
+ 'hab-base':speech('Место работы и место жительства',[
+  ["hab-base", "Are you still [based in] London?", "Ты по-прежнему работаешь в Лондоне?"],
+  ["hab-live", "Yes, but I [live in] York now.", "Да, но живу теперь в Йорке."],
+  ["hab-train", "Do you take the train [every day]?", "Ты каждый день ездишь на поезде?"],
+  ["hab-home", "No, I work [from home] most days.", "Нет, обычно я работаю из дома."],
+ ],'Два собеседника.',true),
+ 'hab-limits':speech('Уточнение для курьера',[
+  ["hab-limits", "Do you deliver [outside the city limits]?", "Вы доставляете за пределы города?"],
+  ["hab-town", "Which [town] do you mean?", "Какой город вы имеете в виду?"],
+  ["hab-road", "The house is on [Mill Road], just past the bridge.", "Дом на Милл-роуд, сразу за мостом."],
+  ["hab-code", "Could you give me the [postcode]?", "Назовите, пожалуйста, почтовый индекс."],
+ ],'Два собеседника.',true),
+ 'hab-closet':speech('Разговор при осмотре квартиры',[
+  ["hab-stay", "Does the [wardrobe] stay?", "Шкаф для одежды остаётся?"],
+  ["hab-take", "No. The [owner] is taking it.", "Нет. Владелец его забирает."],
+  ["hab-built", "What about the [cupboard] in the hall?", "А шкаф в прихожей?"],
+  ["hab-fixed", "That one is [built in]. It stays.", "Он встроенный. Он остаётся."],
+ ],'Два собеседника.',true),
+ 'hab-move':speech('Передача ключей',[
+  ["hab-out", "When are you moving [out]?", "Когда вы съезжаете?"],
+  ["hab-sat", "On [Saturday]. I’m staying with friends for two nights.", "В субботу. Две ночи поживу у друзей."],
+  ["hab-in", "So you’re moving [in] on Monday?", "Значит, въезжаете в понедельник?"],
+  ["hab-keys", "I get the [keys] on Monday. I’m moving [in] on Tuesday.", "В понедельник я получаю ключи. Въезжаю во вторник."],
+ ],'Два собеседника.',true),
+});

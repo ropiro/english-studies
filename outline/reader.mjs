@@ -2,7 +2,7 @@ import {cues} from './learning.mjs';
 import {alphabet,glyphs,letterTracks,letterComparison} from './alphabet.mjs';
 import fs from 'node:fs';
 import {strict as assert} from 'node:assert';
-import {studies,audioSets,signalNotes} from './studies.mjs';
+import {studies,audioSets,signalNotes,signalWindows} from './studies.mjs';
 
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 // Keep short phonemic transcriptions intact in narrow columns.
@@ -53,7 +53,7 @@ function listen(id,version) {
   const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
   const credit=recorded?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">FSDD · CC BY-SA 4.0</a>`:'';
   const rows=lines.map(([clip,words,detail],i)=>{
-    const meta=recorded&&clip.match(/^v-acc-([48])-(jackson|theo)-([01])$/);
+    const meta=recorded&&clip.match(/^v-(?:acc|str)-([0478])-(jackson|theo)-([01])$/);
     if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
     return `<div class="voice-row"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
@@ -78,10 +78,17 @@ function signal(keys,version){
   const title=clips.map(c=>c.title).join(' / '),pair=clips.length===2;
   const selector=pair?`<div class="variation-line" role="group" aria-label="Записи для сравнения">${clips.map(({title,note},i)=>
     `<button lang="en" data-recording="${i}" data-description="${note}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>`:'';
+  const windows=signalWindows[keys[0]]||[];
+  const presets=windows.map(([label,ms,...starts])=>{
+    assert([50,200].includes(ms)&&label.trim()&&starts.length===clips.length&&
+      starts.every(x=>Number.isSafeInteger(x)&&x>=0),'Invalid listening window for '+keys[0]);
+    return `<button data-window="${starts.join(',')}" data-width="${ms}" aria-pressed="false">${escape(label)}</button>`;
+  }).join('');
   return `<figure class="study signal" data-trace="${clips[0].url}"${pair?' data-second="'+clips[1].url+'"':''}>
     <figcaption>Осциллограмма и спектрограмма · <span lang="en">${title}</span></figcaption>
     <div class="trace-view" hidden>
       ${selector}
+      ${presets?`<div class="variation-line" role="group" aria-label="Участки слова">${presets}</div>`:''}
       <canvas role="img" aria-label="${clips[0].title}. ${clips[0].note}"></canvas>
       <div class="variation-line" role="group" aria-label="Интервал для ${title}">
         <button data-span="0" aria-pressed="true">${pair?'Общий интервал':'Вся запись'}</button><button data-span="200" aria-pressed="false">200 мс</button><button data-span="50" aria-pressed="false">50 мс</button>
@@ -89,7 +96,7 @@ function signal(keys,version){
       <label hidden>Начало участка <input type="range" min="0" step="1" value="0"></label>
       <div class="sound-line"><button class="slice" aria-pressed="false">Слушать участок</button><output></output></div>
     </div>
-    <small>${pair?'Одна шкала до конца более короткой записи. ':''}Время от начала файла. Размах волны показан относительно максимума в этой записи. Чем темнее участок спектрограммы, тем больше энергии в этой полосе частот. Окно анализа 6 мс.</small>
+    <small>${pair?'Одна шкала до конца более короткой записи. ':''}${pair&&presets?'При выборе части слова время подстраивается под запись. При ручном выборе интервал сохраняется. ':''}Время от начала файла. Размах волны показан относительно максимума в этой записи. Чем темнее участок спектрограммы, тем больше энергии в этой полосе частот. Окно анализа 6 мс.</small>
     <span class="audio-status" role="status">${clips.map(c=>'<span lang="en">'+c.title+'</span> — '+c.note).join(' ')}</span>
   </figure>`;
 }

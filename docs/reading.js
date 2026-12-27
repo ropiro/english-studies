@@ -174,7 +174,7 @@ const reading=(()=>{
         return {clip,samples,peak};
       }));
       let {clip,samples,peak}=items[0];
-      // The time scale and the listening window stay fixed on a recording change.
+      // Manual windows use a shared time scale. Named windows follow the sound.
       const end=Math.min(...items.map(item=>item.samples.length)),limit=Math.floor(end/24);
       const range=view.querySelector('input'),out=view.querySelector('output'),playPart=view.querySelector('.slice');
       let span=0,from=0,to=end,frame=0;
@@ -188,9 +188,26 @@ const reading=(()=>{
         cancelAnimationFrame(frame);
         frame=requestAnimationFrame(()=>{if(canvas.offsetWidth)drawTrace(canvas,samples,from,to,peak);});
       }
-      range.addEventListener('input',()=>{stop();update();});
+      const presets=view.querySelectorAll('[data-window]');
+      let selected=null,which=0;
+      function chooseWindow(button){
+        selected=button;
+        for(const other of presets)other.setAttribute('aria-pressed',String(other===button));
+        if(!button)return;
+        span=Number(button.dataset.width);
+        range.parentElement.hidden=false;
+        range.max=limit-span;
+        range.value=button.dataset.window.split(',')[which];
+        for(const b of view.querySelectorAll('[data-span]'))b.setAttribute('aria-pressed',String(Number(b.dataset.span)===span));
+      }
+      for(const b of presets){
+        b.disabled=b.dataset.window.split(',').some(t=>Number(t)+Number(b.dataset.width)>limit);
+        b.onclick=()=>{stop();chooseWindow(b);update();};
+      }
+      range.addEventListener('input',()=>{stop();chooseWindow(null);update();});
       for(const b of view.querySelectorAll('[data-span]'))b.onclick=()=>{
         stop();
+        chooseWindow(null);
         const centre=span?(from+to)/48:limit/2;
         span=Number(b.dataset.span);
         range.parentElement.hidden=!span;
@@ -201,7 +218,9 @@ const reading=(()=>{
       };
       const recordings=view.querySelectorAll('[data-recording]');
       function selectRecording(b){
-        ({clip,samples,peak}=items[Number(b.dataset.recording)]);
+        which=Number(b.dataset.recording);
+        ({clip,samples,peak}=items[which]);
+        if(selected)chooseWindow(selected);
         for(const other of recordings)other.setAttribute('aria-pressed',String(other===b));
         note=b.textContent+' — '+b.dataset.description;
         canvas.setAttribute('aria-label',note);

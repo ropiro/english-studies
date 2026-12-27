@@ -19,3 +19,11 @@ Silence added, levels normalized and audio re-encoded. No change of speed.
 8_jackson_1.wav  →  v-acc-8-jackson-1.mp3
 8_theo_0.wav  →  v-acc-8-theo-0.mp3
 8_theo_1.wav  →  v-acc-8-theo-1.mp3
+0_jackson_0.wav  →  v-str-0-jackson-0.mp3
+0_jackson_1.wav  →  v-str-0-jackson-1.mp3
+0_theo_0.wav  →  v-str-0-theo-0.mp3
+0_theo_1.wav  →  v-str-0-theo-1.mp3
+7_jackson_0.wav  →  v-str-7-jackson-0.mp3
+7_jackson_1.wav  →  v-str-7-jackson-1.mp3
+7_theo_0.wav  →  v-str-7-theo-0.mp3
+7_theo_1.wav  →  v-str-7-theo-1.mp3
