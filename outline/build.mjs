@@ -16,7 +16,7 @@ const liveTracks=tracks.filter(name=>!archivedTracks.includes(name));
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
                   ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
@@ -287,7 +287,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -299,6 +299,14 @@ if(checking){
     const passage=pageBook.slice(start,pageBook.indexOf('</section>',start));
     assert(passage.includes('data-sound='),'Missing listening example in '+section.title);
     assert.equal((passage.match(/data-sound=/g)||[]).length,(passage.match(/class="transcript"/g)||[]).length,id);
+  }
+  const contours=JSON.parse(fs.readFileSync(new URL('pitch.json',import.meta.url),'utf8'));
+  const pitchRows=[...books[0].matchAll(/data-sound="\.\/audio\/([^?]+)\.mp3\?[^"]+"[^\n]*\n[^\n]*<svg class="pitch"/g)];
+  assert.deepEqual([...new Set(pitchRows.map(m=>m[1]))].sort(),Object.keys(contours).sort());
+  assert.equal(pitchRows.length,33,'Check the number of F0 plots');
+  for(const [id,count] of Object.entries({'time-register':3,'time-retelling':4,'event-reading':4,'event-deadline':4})){
+    assert.equal(books[0].split('aria-controls="'+id+'-').length-1,count,id);
+    for(let i=0;i<count;i++)assert(books[0].includes('id="'+id+'-'+i+'" class="variant"'),id);
   }
   const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
     m=>m.slice(1).filter(Boolean));

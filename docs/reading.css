@@ -365,3 +365,12 @@
   margin:1rem auto 0;
   font:17px/1.2 system-ui,sans-serif;
 }
+
+.pitch {grid-column:1/-1;width:100%;max-width:34rem;justify-self:center;display:block;margin:.1rem auto .5rem}
+.pitch-grid {font:13px system-ui,sans-serif;fill:#46413d}
+.pitch-grid path {stroke:#d9d5ce;stroke-width:1}
+.pitch-line,.pitch-now {fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.pitch-line {stroke:#0c615b}
+.pitch-now {stroke:#b43e1d;stroke-width:1.6}
+.blind .pitch {display:none}
+@media print {.pitch-now {display:none}.blind .pitch {display:block}}

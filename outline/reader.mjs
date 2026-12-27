@@ -1,6 +1,7 @@
 import {cues} from './learning.mjs';
 import {alphabet,glyphs,letterTracks,letterComparison} from './alphabet.mjs';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import {strict as assert} from 'node:assert';
 import {studies,audioSets,signalNotes,signalWindows} from './studies.mjs';
 
@@ -81,8 +82,28 @@ function terrain(){
   return `<figure class="study compare terrain"><figcaption>Уэстфорд · схема без масштаба</figcaption><div class="variation-line" role="group" aria-label="Путь к дому 18">${buttons}</div><div aria-live="polite">${views}</div></figure>`;
 }
 
+// Milliseconds from the start of the decoded MP3, then F0 samples at 10 ms.
+// Zero is a missing estimate. Never draw a line through it.
+const contours=JSON.parse(fs.readFileSync(new URL('pitch.json',import.meta.url),'utf8'));
+function contour(clip,detail){
+  const [duration,offset,values,sha]=contours[clip];
+  assert.equal(sha,createHash('sha256').update(fs.readFileSync(new URL('../docs/audio/'+clip+'.mp3',import.meta.url))).digest('hex'),'Pitch recording changed: '+clip);
+  assert(values.length>0&&offset>=0&&offset+10*(values.length-1)<=duration&&values.some(Boolean),clip);
+  const x=t=>42+300*t/duration, y=f=>12+(300-f)*.4;
+  const path=values.map((hz,i)=>{
+    assert(Number.isInteger(hz)&&(hz===0||hz>=50&&hz<=300),clip);
+    return hz?(values[i-1]?'L':'M')+x(offset+i*10).toFixed(1)+' '+y(hz).toFixed(1):'';
+  }).join('');
+  const grid=[100,200,300].map(hz=>`<path d="M42 ${y(hz)}h300"/><text x="34" y="${y(hz)+4}" text-anchor="end">${hz}</text>`).join('');
+  const label=escape(detail)+' Длина записи '+duration+' мс. Разрывы там, где нет надёжной оценки.';
+  return `<svg class="pitch" viewBox="0 0 360 142" role="img" aria-label="Частота основного тона, Гц. ${label}">
+    <g class="pitch-grid">${grid}<text x="34" y="115" text-anchor="end">Гц</text><text x="42" y="133">0</text>
+      <text x="192" y="133" text-anchor="middle">${Math.round(duration/2)}</text><text x="342" y="133" text-anchor="end">${duration} мс</text></g>
+    <path d="${path}" class="pitch-line"/><path class="pitch-now" d="M42 6v109" visibility="hidden"/></svg>`;
+}
+
 function listen(id,version) {
-  const {title,note,lines,blind=false,formants,corpus}=audioSets[id];
+  const {title,note,lines,blind=false,formants,corpus,pitch}=audioSets[id];
   const plot=formants?vowelMap(lines,formants):'';
   const recorded=corpus==='fsdd';
   const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
@@ -92,10 +113,10 @@ function listen(id,version) {
     if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
     return `<div class="voice-row"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
-    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div></div>`;
+    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div>${pitch?contour(clip,detail):''}</div>`;
   }).join('');
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
-  <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
+  <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст${pitch?" и график":""}</button><button class="listen-all">Слушать подряд</button></div>
   ${order}${plot}${rows}<small>${note}${credit}</small><span class="audio-status" role="status"></span></figure>`;
 }
 function signal(keys,version){

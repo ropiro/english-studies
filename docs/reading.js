@@ -263,7 +263,10 @@ const reading=(()=>{
       delete box.dataset.loading;
     }
   }
+  let pitchFrame;
   function stop(){
+    cancelAnimationFrame(pitchFrame);
+    playing?.closest(".voice-row")?.querySelector(".pitch-now")?.setAttribute("visibility","hidden");
     stopSegment();
     if(sound){
       sound.onended=null;
@@ -290,6 +293,18 @@ const reading=(()=>{
     status.textContent='';
     sound=new Audio(button.dataset.sound);
     const current=sound;
+    const cursor=button.closest('.voice-row')?.querySelector('.pitch-now');
+    if(cursor&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      function tick(){
+        if(current!==sound||current.ended)return;
+        if(current.duration>0){
+          cursor.setAttribute('transform','translate('+300*current.currentTime/current.duration+' 0)');
+          cursor.setAttribute('visibility','visible');
+        }
+        pitchFrame=requestAnimationFrame(tick);
+      }
+      tick();
+    }
     button.setAttribute('aria-pressed','true');
     button.querySelector('.play-text').textContent='Стоп';
     const list=Array.from(group.querySelectorAll('.play:not([hidden])'));
@@ -345,7 +360,7 @@ const reading=(()=>{
       const map=box.querySelector('.vowel-map');
       if(map)map.hidden=hidden;
       button.setAttribute('aria-pressed',String(hidden));
-      button.textContent=hidden?'Показать текст':'Скрыть текст';
+      button.textContent=(hidden?'Показать текст':'Скрыть текст')+(box.querySelector('.pitch')?' и график':'');
       box.querySelectorAll('.transcript').forEach(el=>el.hidden=hidden);
     }
   });
