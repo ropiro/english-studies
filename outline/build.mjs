@@ -271,9 +271,11 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listening=chapters.find(c=>c.id==='first-voice');
-  assert(available.has(listening.id),'Missing listening manuscript');
-  for(const section of listening.subsections){
+  const listeningSections=['first-voice','form-in-speech'].flatMap(id=>{
+    assert(available.has(id),'Missing listening manuscript '+id);
+    return chapters.find(c=>c.id===id).subsections;
+  });
+  for(const section of listeningSections){
     const id='analysis-'+anchors.get(section);
     const start=books[0].indexOf('<section class="passage" id="'+id+'">');
     assert(start>=0,id);

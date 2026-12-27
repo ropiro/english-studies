@@ -203,3 +203,84 @@ audioSets['repeat-focus']=speech('Что изменилось в повторе'
   ['alt-mon','She called on [Monday].','Она позвонила в понедельник.'],
   ['alt-tue','She called on [Tuesday].','Она позвонила во вторник.']
  ],'Два голоса. Фразовое выделение смоделировано.',true);
+
+// f-* contrasts use one voice. Repeated lines refer to the same underlying MP3.
+Object.assign(audioSets,{
+ 'sheep-number':speech('Число в вопросе и в сообщении о прошлом',[
+  ['f-does','[Does] the sheep need water?','Овце нужна вода?'],
+  ['f-do','[Do] the sheep need water?','Овцам нужна вода?'],
+  ['f-sheep','The sheep [escaped] during the night.','Овца сбежала ночью. Возможно и «Овцы сбежали ночью».']
+ ],'',true),
+ 'editors':speech('Редактор и редакторы',[
+  ['f-one','The editor work[s].','Редактор работает.'],
+  ['f-many','The editor[s] work.','Редакторы работают.']
+ ],'',true),
+ 'work-cut':speech('Те же реплики без конца',[
+  ['f-broken','The editor wor…','После editor сразу начинается следующее слово.'],
+  ['f-brokenmany','The editor[s] wor…','Перед началом следующего слова слышен /z/.']
+ ],'Концы обеих записей удалены при монтаже.',true),
+ 'editor-roles':speech('Два продолжения после work',[
+  ['f-pairs','The editor[s] [work] in pairs.','Редакторы работают в парах.'],
+  ['f-owner','The editor[’s] [work] is finished.','Работа редактора закончена.']
+ ],'Положение апострофа во второй строке известно из исходной рукописи.',true),
+ 'head-agreement':speech('Между вершиной подлежащего и глаголом',[
+  ['f-group','The [editor] of the two reports [works] here.','Редактор этих двух отчётов работает здесь.'],
+  ['f-groups','The [editors] of the report [work] here.','Редакторы этого отчёта работают здесь.']
+ ],'',true),
+ 'series':speech('Один цикл или несколько',[
+  ['f-seriesone','The series [was] successful.','Цикл имел успех.'],
+  ['f-seriesmany','The series [were] successful.','Циклы имели успех.'],
+  ['f-series','The series [ended] in May.','Цикл закончился в мае. Возможно и «Циклы закончились в мае».']
+ ],'',true),
+ 'clinics':speech('Граница слова в отчёте',[
+  ['f-clinicword','Clinic.','Клиника.'],
+  ['f-clinicsword','Clinic[s].','Клиники.'],
+  ['f-clinic','Each clinic [s]ubmitted a monthly summary.','Каждая клиника представила ежемесячную сводку.'],
+  ['f-clinics','Three of the summar[ies] contained figures that the auditors could not verify.','В трёх сводках содержались данные, которые проверяющим не удалось подтвердить.'],
+  ['f-again','The clinic[s] that supplied those figures [were] contacted again.','С клиниками, предоставившими эти данные, связались повторно.']
+ ],'',true),
+ 'positive-end':speech('Связка перед признаком и в конце ответа',[
+  ['f-is','[Is] she ready?','Она готова?'],
+  ['f-yes','Yes, she [is].','Да, готова.'],
+  ['ready','She[’s] ready.','Она готова.']
+ ]),
+ 'am-are':speech('Первые два лица',[
+  ['f-iam','I [am] ready.','Я готова.'],
+  ['f-im','I[’m] ready.','Я готова.'],
+  ['f-weare','We [are] ready.','Мы готовы.'],
+  ['f-were','We[’re] ready.','Мы готовы.'],
+  ['f-youare','You [are] ready.','Вы готовы.'],
+  ['f-youre','You[’re] ready.','Вы готовы.']
+ ],'',true),
+ 'is-are':speech('Третье лицо',[
+  ['f-heis','He [is] ready.','Он готов.'],
+  ['f-hes','He[’s] ready.','Он готов.'],
+  ['f-sheis','She [is] ready.','Она готова.'],
+  ['ready','She[’s] ready.','Она готова.'],
+  ['f-itis','It [is] ready.','Всё готово.'],
+  ['f-its','It[’s] ready.','Всё готово.'],
+  ['f-theyare','They [are] ready.','Они готовы.'],
+  ['f-theyre','They[’re] ready.','Они готовы.']
+ ],'',true),
+ 'finish':speech('Где появляется основание для выбора',[
+  ['f-start','She[’s]…','Слышно начало фразы.'],
+  ['ready','She’s [ready].','Она готова.'],
+  ['f-done','She’s [finished].','Она закончила. В другом контексте — «Для неё всё кончено».'],
+  ['f-shes','She’s finished [the work].','Она закончила работу.'],
+  ['f-shehas','She [has] finished the work.','Она закончила работу.']
+ ],'В начале подборки звучит специально обрезанный фрагмент.',true),
+ 'finished-focus':speech('Одна строка в трёх ответах',[
+  ['f-who','[She]’s finished the work.','Работу закончила она.'],
+  ['f-action','She’s [finished] the work.','Она уже закончила работу.'],
+  ['f-what','She’s finished [the work].','Она закончила работу.']
+ ],'На одной записи изменены высота, длительность и громкость выделенных участков.',true)
+});
+
+studies['editor-boundaries']={
+ title:'Звучание до work и три способа продолжить запись',
+ variants:[
+  ['Действие','The editor[s] [work] in pairs.','Редакторы работают в парах.','Подлежащее заканчивается перед work. Глагол work согласован с editors.'],
+  ['Один редактор','The editor[’s] work [is] finished.','Работа редактора закончена.','Вершина подлежащего — work. За указанием на одного редактора следует название его работы.'],
+  ['Несколько редакторов','The editor[s’] work [is] finished.','Работа редакторов закончена.','Форма is по-прежнему связана с work. Изменилась численность исполнителей. Апостроф после s дополнительного звука не обозначает.']
+ ]
+};
