@@ -1,4 +1,4 @@
-Free Spoken Digit Dataset (FSDD)
+﻿Free Spoken Digit Dataset (FSDD)
 Jakobovski and FSDD contributors. Speakers: jackson (A), theo (B).
 https://github.com/Jakobovski/free-spoken-digit-dataset/tree/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings
 https://github.com/Jakobovski/free-spoken-digit-dataset/blob/26eb9aaf76e81b692f806f9140c2d2777410d7a1/README.md
@@ -27,3 +27,15 @@ Silence added, levels normalized and audio re-encoded. No change of speed.
 7_jackson_1.wav  →  v-str-7-jackson-1.mp3
 7_theo_0.wav  →  v-str-7-theo-0.mp3
 7_theo_1.wav  →  v-str-7-theo-1.mp3
+
+NASA · Apollo 11 · Historical Sounds
+https://www.nasa.gov/historical-sounds/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+16 July 1969 · 590320main_ringtone_apollo11_countdown.mp3 → v-rhy-count.mp3
+20 July 1969 · 590333main_ringtone_eagleHasLanded_extended.mp3 → v-rhy-eagle.mp3
+Neil Armstrong and Charles Duke in the second excerpt.
+Educational excerpts of NASA audio, separate from the FSDD recordings above.
+Intermediate copies and excerpt timings:
+https://github.com/sajided/nasa-spaceapp-2026/blob/261ed0dfc78ab4563481e620e901406195346cfc/scripts/prepare-mission-audio.mjs
+s2-03b.m4a 2.350–9.355 s and s4-04b.m4a 0–9.590 s. Short fades, level adjustment,
+trailing silence on the exchange and MP3 encoding. No change of speed.

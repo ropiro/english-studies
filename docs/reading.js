@@ -184,7 +184,7 @@ const reading=(()=>{
         from=ms*24;
         to=span?from+span*24:end;
         range.setAttribute('aria-valuetext',ms+' мс');
-        out.textContent=ms+'–'+Math.round(to/24)+' мс';
+        out.textContent=ms+'–'+Math.round(to/24)+' мс'+(span?' ('+span+' мс)':'');
         cancelAnimationFrame(frame);
         frame=requestAnimationFrame(()=>{if(canvas.offsetWidth)drawTrace(canvas,samples,from,to,peak);});
       }
@@ -194,14 +194,14 @@ const reading=(()=>{
         selected=button;
         for(const other of presets)other.setAttribute('aria-pressed',String(other===button));
         if(!button)return;
-        span=Number(button.dataset.width);
+        span=Number(button.dataset.width.split(',')[which]);
         range.parentElement.hidden=false;
         range.max=limit-span;
         range.value=button.dataset.window.split(',')[which];
         for(const b of view.querySelectorAll('[data-span]'))b.setAttribute('aria-pressed',String(Number(b.dataset.span)===span));
       }
       for(const b of presets){
-        b.disabled=b.dataset.window.split(',').some(t=>Number(t)+Number(b.dataset.width)>limit);
+        b.disabled=b.dataset.window.split(',').some((t,i)=>Number(t)+Number(b.dataset.width.split(',')[i])>limit);
         b.onclick=()=>{stop();chooseWindow(b);update();};
       }
       range.addEventListener('input',()=>{stop();chooseWindow(null);update();});

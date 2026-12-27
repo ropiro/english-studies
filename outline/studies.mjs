@@ -986,3 +986,176 @@ Object.assign(audioSets,{
   ["hab-keys", "I get the [keys] on Monday. I’m moving [in] on Tuesday.", "В понедельник я получаю ключи. Въезжаю во вторник."],
  ],'Два собеседника.',true),
 });
+
+Object.assign(audioSets,{
+ 'rhy-spring':speech('Сколько времени остаётся до meet',[
+  ['str-canweak','We [can] meet in Spring Street.','Можем встретиться на Спринг-стрит.'],
+  ['str-canfull','We [can] meet in Spring Street.','Встретиться на Спринг-стрит мы всё-таки можем.'],
+  ['fam-bearly','[thir]teen years','Тринадцать лет.'],
+  ['fam-blate','thir[teen] years','Тринадцать лет.']
+ ],'В первой паре различаются формы глагола. Во второй смоделированы два места выделения.',true),
+ 'rhy-rose':speech('Имя внутри группы и на её краю',[
+  ['rhy-rose','We met [Rose] in June.','Мы встретили Роуз в июне.'],
+  ['rhy-roseend','We met [Rose].','Мы встретили Роуз.']
+ ],'Два произнесения одним голосом.',true),
+ 'rhy-train':speech('Два варианта сообщения о поезде',[
+  ['rhy-read','She [could have] read the message on the train.','Она могла прочесть сообщение в поезде.'],
+  ['rhy-old2','She [could have] read the message on the train.','Она могла прочесть сообщение в поезде.']
+ ],'Во второй записи заданы слабые гласные. Меняется и длительность соседних звуков.',true),
+ 'rhy-live':{title:'Отсчёт перед стартом и ответ с Земли',blind:true,corpus:'nasa',lines:[
+  ['v-rhy-count','Six, five, four, three, two, one, [zero].','Шесть, пять, четыре, три, два, один, ноль.'],
+  ['v-rhy-eagle','Houston, uh… [Tranquility Base] here. The Eagle has landed. — Roger, Twan… [Tranquility]. We copy you on the ground.','Хьюстон, э… Говорит База Спокойствия. «Орёл» совершил посадку. — Принял, Туан… Спокойствие. Слышим вас, вы на поверхности.']
+ ],note:'Архив NASA, «Аполлон-11». 16 и 20 июля 1969 года. В радиопереговорах сохранены заминка и незавершённое начало позывного. Запись обрыва условна.'},
+ 'rhy-groups':speech('Имя, номер, дата и сумма',[
+  ['rhy-place','Send it to [Ann Green] at [fourteen Park Street].','Отправьте это Энн Грин по адресу Парк-стрит, дом 14.'],
+  ['rhy-number','[Fourteen], one four. Not forty.','Четырнадцать, один четыре. Не сорок.'],
+  ['rhy-date','Friday, the [fourteenth] of June.','Пятница, четырнадцатое июня.'],
+  ['rhy-price','The total is [fourteen hundred] dollars.','Итого тысяча четыреста долларов.']
+ ],'Американское произношение.',true),
+ 'rhy-both':speech('От действия к возможности',[
+  ['rhy-both','[Both] signed.','Оба подписали.'],
+  ['rhy-cle','Both [could have] signed.','Оба могли подписать. Слабые формы.'],
+  ['rhy-could','Both [could have] signed.','Оба могли подписать. Отчётливые гласные.']
+ ],'Длительность промежутка между гласными не выравнивалась.',true),
+ 'rhy-evidence':speech('Что известно о подписях',[
+  ['rhy-smooth','Both could have signed. [The last page is missing.]','Возможно, подписали оба. Последней страницы нет.'],
+  ['rhy-deny','Both could have signed, but [neither did].','Оба могли подписать, но никто из двоих не подписал.']
+ ],'Начало одинаково по составу слов.',true),
+ 'rhy-time':speech('Объявление на станции',[
+  ['rhy-pause','The train leaves at [four]. Platform six.','Поезд отправляется в четыре. Платформа номер шесть.'],
+  ['rhy-less','The train leaves at [four]. Platform six.','Поезд отправляется в четыре. Платформа номер шесть.'],
+  ['rhy-fast','The train leaves at [four]. Platform six.','Поезд отправляется в четыре. Платформа номер шесть.']
+ ],'Из одной записи получены три варианта с разной паузой или скоростью звучащих частей.',true),
+ 'rhy-finn':speech('Когда имя приходится уточнять',[
+  ['rhy-name','I spoke to [Finn] about the loan.','Я говорил с Финном о кредите.'],
+  ['rhy-namepause','I spoke to [Finn]. About the loan.','Я говорил с Финном. О кредите.']
+ ],'Во второй записи после имени начинается отдельная группа.',true)
+});
+Object.assign(signalNotes,{
+ 'rhy-rose':'Около 950 мс после свиста уже начинается in.',
+ 'rhy-roseend':'После 950 мс всё ещё слышен свистящий конец имени.',
+ 'rhy-count':'Отчётливые гласные three, two и one слышны примерно у отметок 3, 4 и 5 секунд.',
+ 'rhy-eagle':'Между заминкой и названием базы остаётся шум радиоканала. В районе 6 секунд перед ответом слышен сигнал.',
+ 'rhy-both':'Гласный в both начинается около 220 мс, в signed около 480 мс.',
+ 'rhy-cle':'Гласный в both начинается около 220 мс, в signed около 820 мс. В середине видны две короткие голосовые части.',
+ 'rhy-pause':'Первая часть заканчивается примерно у 1460 мс, выход из смычки в platform слышен после 2100 мс.',
+ 'rhy-less':'Первая часть сохранилась, выход из смычки слышен уже около 1720 мс.',
+ 'rhy-name':'После носового в имени без паузы начинается слабый гласный about.',
+ 'rhy-namepause':'Голос затихает около 1210 мс и возобновляется около 1330 мс.'
+});
+// Per-clip lengths in ms for comparable stretches that differ in duration.
+Object.assign(signalWindows,{
+ 'rhy-rose':[['От начала имени до конца свиста',[305,465],655,655],['Конец имени и продолжение',200,860,860]],
+ 'rhy-count':[['Three и two',[1920],2810],['One и zero',[1990],4910]],
+ 'rhy-eagle':[['Первый вызов',[1150],0],['Название базы',[1440],2850],['Начало ответа',[1960],6140],['Подтверждение',[1480],8100]],
+ 'rhy-both':[['От гласного до гласного',[260,600],220,220],['Начало signed',200,400,690]],
+ 'rhy-pause':[['От four до platform',[1020,620],1240,1240],['Начало platform',200,2100,1700]],
+ 'rhy-name':[['Имя целиком',[250,355],855,855],['Переход к about',200,1120,1120]],
+ 'con-gra':[['После раскрытия смычки',50,460,455],['Стык слов',200,365,365]],
+ 'con-but':[['Перед not',50,615,615]],
+ 'str-canfull':[['Между гласными',200,540,540]]
+});
+
+Object.assign(audioSets,{
+ 'con-name':speech('К чему относится носовой согласный',[
+  ['con-project','The project needs [a name].','Проекту нужно название. Написание исходной фразы.'],
+  ['con-call','What shall we [call] it?','Как мы его назовём?'],
+  ['con-achieve','What do we want to [achieve]?','Чего мы хотим добиться?'],
+  ['con-names','Two [names].','Два названия.'],
+  ['con-aims','Two [aims].','Две цели.']
+ ],'К первой реплике даны два возможных продолжения для сравнения.',true),
+ 'con-tape':speech('Два перехода между дифтонгами',[
+  ['con-gra','Grey [t]ape.','Серая лента.'],
+  ['con-gra2','Grea[t] ape.','Крупная человекообразная обезьяна.']
+ ],'Два прочтения одной последовательности фонем.',true),
+ 'con-copy':speech('Какой экземпляр проверяют',[
+  ['con-a','[A] copy.','Один экземпляр.'],
+  ['con-the','[The] copy.','Тот самый экземпляр.'],
+  ['con-copy','Please check [her] copy.','Проверьте, пожалуйста, её экземпляр.'],
+  ['con-bher','Please check [her] copy.','Проверьте, пожалуйста, именно её экземпляр.']
+ ],'В последнем варианте выделение her смоделировано изменением высоты, длительности и уровня.',true),
+ 'con-for':speech('Один и тот же предлог в трёх позициях',[
+  ['con-for','A copy [for] Kim.','Экземпляр для Ким.'],
+  ['con-forq','Who is the copy [for]?','Для кого этот экземпляр?'],
+  ['con-from','Is it [for] Kim or [from] Kim?','Это для Ким или от Ким?']
+ ],'Для двух вопросов задан полный гласный предлога.',true),
+ 'con-seal':speech('Какие сведения удалось получить',[
+  ['con-on','Signed [and] sealed.','Подписано и скреплено печатью. В and задан конечный согласный /d/.'],
+  ['con-off','Signed [and] sealed.','Подписано и скреплено печатью. Без /d/ в and.'],
+  ['con-w1','Signed, [but] when?','Подписано, но когда? С /t/ в but.'],
+  ['con-w2','Signed, [but] when?','Подписано, но когда? Без /t/ в but.'],
+  ['con-but','Signed [but] not dated.','Подписано, но дата не проставлена. С /t/ в but.'],
+  ['con-bt','Signed [but] not dated.','Подписано, но дата не проставлена. Без /t/ в but.']
+ ],'Для сравнения в каждой паре изменён состав согласных союза. Это модели возможной степени сокращения.',true),
+ 'con-sent':speech('Что осталось от have',[
+  ['con-asked','[Have] you sent the report?','Вы отправили отчёт?'],
+  ['con-wehave','We [have] sent the report.','Мы отправили отчёт. Слабый гласный в have.'],
+  ['con-wev','We[’ve] sent the report.','Мы отправили отчёт. Сокращение.'],
+  ['con-reply','Yes, we [have].','Да, отправили.']
+ ],'Ответы различаются по форме. Каждый относится к первому вопросу.',true),
+ 'con-can':speech('Возможна ли встреча',[
+  ['str-canweak','We [can] meet in Spring Street.','Можем встретиться на Спринг-стрит.'],
+  ['str-canfull','We [can] meet in Spring Street.','Мы всё-таки можем встретиться на Спринг-стрит.'],
+  ['con-negative','We [can’t] meet in Spring Street.','Мы не можем встретиться на Спринг-стрит.'],
+  ['con-can','Yes, we [can].','Да, можем.'],
+  ['con-cant','No, we [can’t].','Нет, не можем.'],
+  ['con-photo','Rina [can] read the original, but she [can’t] photograph it.','Рине можно читать оригинал, но фотографировать его нельзя.']
+ ],'Американские формы с /æ/ в полном can и в can’t. Последняя фраза передаёт правила архива.',true),
+ 'con-kate':speech('Бронирование поездки',[
+  ['con-sbook3','Kate[’s] flight is full.','На рейсе Кейт нет свободных мест.'],
+  ['con-sbook2','Kate[’s] booking two seats.','Кейт бронирует два места.'],
+  ['con-katebook','Kate[’s] booked two seats.','Кейт забронировала два места.'],
+  ['con-katetrain','Kate[’s] booked on the first flight.','Для Кейт забронировано место на первом рейсе.']
+ ],'Четыре самостоятельных сообщения.',true),
+ 'con-cut':speech('Какая форма глагола последует',[
+  ['con-swrite','She[’d] write to the editor.','Она написала бы редактору.'],
+  ['con-swritten','She[’d] written to the editor.','Она уже написала редактору.'],
+  ['con-sh','She [cut] the costs.','Она сократила расходы.'],
+  ['con-scut','She[’d] cut the costs.','Она бы сократила расходы. Другое чтение — она к тому времени уже сократила расходы.']
+ ],'В последней паре меняется также длительность she.',true)
+});
+Object.assign(signalNotes,{
+ 'con-gra':'Шум раскрытия и придыхания /t/ заметен примерно с 460 до 505–510 мс. Затем хорошо различимы регулярные колебания.',
+ 'con-gra2':'Шум около 450–465 мс гораздо короче. Уже около 475 мс хорошо видны регулярные колебания.',
+ 'con-but':'Перед началом not размах колебаний заметно уменьшается примерно на участке 620–665 мс.',
+ 'con-bt':'В районе 620–665 мс голос продолжает звучать без столь заметного ослабления.',
+ 'con-negative':'Между носовыми в конце can’t и начале meet голос сильно ослабевает около 640–670 мс. Отдельный взрыв различить трудно.'
+});
+Object.assign(audioSets,{
+ 'jour-door':speech('Куда идти за пропуском',[
+  ["jour-corner", "I’m [on the corner] of Mill Road and Park Street.", "Я на углу Милл-роуд и Парк-стрит."],
+  ["jour-gate", "Can you see the [main gate]?", "Вы видите главные ворота?"],
+  ["jour-reach", "Yes. Do I [go into] the old house?", "Да. Мне заходить в старый дом?"],
+  ["jour-office", "No. Go into the [office] by the gate. The [counter] is in the corner on your right.", "Нет. Зайдите в офис у ворот. Стойка в углу справа от вас."],
+ ],'Два собеседника.',true),
+ 'jour-york':speech('Рабочая неделя',[
+  ["jour-often", "How often do you [go to London]?", "Как часто ты ездишь в Лондон?"],
+  ["jour-train", "I take the train [every Tuesday].", "Каждый вторник езжу на поезде."],
+  ["jour-time", "How long is your [commute]?", "Сколько времени у тебя уходит на дорогу до работы?"],
+  ["jour-hours", "About two and a half hours [each way], from door to door.", "Около двух с половиной часов в каждую сторону, от двери до двери."],
+ ],'Два собеседника.',true),
+ 'jour-box':speech('Как передать коробку',[
+  ["jour-come", "Are you [coming] to the office today?", "Ты сегодня придёшь в офис?"],
+  ["jour-bring", "Yes. Shall I [bring] the box?", "Да. Принести коробку?"],
+  ["jour-take", "Please [take] it to the old house first.", "Сначала отнеси её в старый дом, пожалуйста."],
+  ["jour-go", "All right. I’ll [go] there now.", "Хорошо. Сейчас туда схожу."],
+ ],'Два собеседника.',true),
+ 'jour-change':speech('Короткая пересадка',[
+  ["jour-change", "Do I have to [change trains]?", "Мне нужно пересаживаться?"],
+  ["jour-mill", "Yes, [at Mill Park]. Your train gets in at five ten.", "Да, в Милл-парке. Ваш поезд прибывает в 17:10."],
+  ["jour-connection", "Will I make my [connection] if we’re late?", "Если мы опоздаем, я успею на следующий поезд?"],
+  ["jour-leave", "It depends. The next train [leaves] at five eighteen.", "Смотря насколько. Следующий поезд отправляется в 17:18."],
+ ],'Два собеседника.',true),
+ 'jour-announcement':speech('Перемена платформы',[
+  ["jour-attention", "The [five eighteen] to Westford will now leave from [platform four].", "Поезд на 17:18 до Уэстфорда теперь отправится с платформы 4."],
+  ["jour-call", "This train [calls at] Green Hill and [terminates at] Westford.", "Поезд останавливается в Грин-Хилле и следует до конечной станции Уэстфорд."],
+  ["jour-mistake", "Did he say [platform five]?", "Он сказал «платформа пять»?"],
+  ["jour-four", "[Four]. [Five eighteen] is the time.", "Четыре. Пять восемнадцать — это время."],
+ ],'Объявление и две реплики.',true),
+ 'jour-flight':speech('Два рейса',[
+  ["jour-flight", "My flight [was delayed].", "Мой рейс задержали."],
+  ["jour-which", "The flight [from Boston]?", "Рейс из Бостона?"],
+  ["jour-missed", "Yes. I [missed] my flight to London.", "Да. Я не успела на свой рейс в Лондон."],
+  ["jour-book", "Did they [book] you on another flight?", "Тебе забронировали место на другом рейсе?"],
+ ],'Два собеседника.',true),
+});
