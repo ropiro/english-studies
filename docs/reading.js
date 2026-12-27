@@ -160,21 +160,29 @@ const reading=(()=>{
     if(box.dataset.loading)return;
     box.dataset.loading='1';
     const view=box.querySelector('.trace-view'), canvas=view.querySelector('canvas');
-    const status=box.querySelector('.audio-status'),note=status.textContent;
+    const status=box.querySelector('.audio-status'),fallback=status.textContent;
+    let note=fallback;
     try{
-      const response=await fetch(box.dataset.trace);
-      if(!response.ok)throw Error('Missing recording');
       const decoder=new OfflineAudioContext(1,1,24000);
-      const clip=await decoder.decodeAudioData(await response.arrayBuffer());
-      const samples=clip.getChannelData(0),limit=Math.floor(samples.length/24);
-      const peak=samples.reduce((m,x)=>Math.max(m,Math.abs(x)),.001);
+      const urls=[box.dataset.trace,box.dataset.second].filter(Boolean);
+      const items=await Promise.all(urls.map(async url=>{
+        const response=await fetch(url);
+        if(!response.ok)throw Error('Missing recording');
+        const clip=await decoder.decodeAudioData(await response.arrayBuffer());
+        const samples=clip.getChannelData(0);
+        const peak=samples.reduce((m,x)=>Math.max(m,Math.abs(x)),.001);
+        return {clip,samples,peak};
+      }));
+      let {clip,samples,peak}=items[0];
+      // The time scale and the listening window stay fixed on a recording change.
+      const end=Math.min(...items.map(item=>item.samples.length)),limit=Math.floor(end/24);
       const range=view.querySelector('input'),out=view.querySelector('output'),playPart=view.querySelector('.slice');
-      let span=0,from=0,to=samples.length,frame=0;
+      let span=0,from=0,to=end,frame=0;
       view.hidden=false;
       function update(){
         const ms=span?Number(range.value):0;
         from=ms*24;
-        to=span?from+span*24:samples.length;
+        to=span?from+span*24:end;
         range.setAttribute('aria-valuetext',ms+' мс');
         out.textContent=ms+'–'+Math.round(to/24)+' мс';
         cancelAnimationFrame(frame);
@@ -191,6 +199,19 @@ const reading=(()=>{
         for(const other of view.querySelectorAll('[data-span]'))other.setAttribute('aria-pressed',String(other===b));
         update();
       };
+      const recordings=view.querySelectorAll('[data-recording]');
+      function selectRecording(b){
+        ({clip,samples,peak}=items[Number(b.dataset.recording)]);
+        for(const other of recordings)other.setAttribute('aria-pressed',String(other===b));
+        note=b.textContent+' — '+b.dataset.description;
+        canvas.setAttribute('aria-label',note);
+        status.textContent=note;
+        update();
+      }
+      if(recordings.length){
+        selectRecording(recordings[0]);
+        for(const b of recordings)b.onclick=()=>{stop();selectRecording(b);};
+      }
       playPart.onclick=()=>{
         const same=segment?.button===playPart;
         function failed(){
@@ -219,7 +240,7 @@ const reading=(()=>{
       update();
     }catch{
       view.hidden=true;
-      status.textContent=note+' График недоступен.';
+      status.textContent=fallback+' График недоступен.';
       delete box.dataset.loading;
     }
   }

@@ -39,22 +39,30 @@ function listen(id,version) {
   <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
   ${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
 }
-function signal(key,version){
-  const name=transcripts.get('v-'+key);
-  assert(name&&Object.hasOwn(signalNotes,key),'Unknown signal '+key);
-  const title=escape(name);
-  return `<figure class="study signal" data-trace="./audio/v-${key}.mp3?v=${version}">
+function signal(keys,version){
+  assert(keys.length===1||keys.length===2,'One or two recordings per plot');
+  assert.equal(new Set(keys).size,keys.length,'Duplicate recording in plot');
+  const clips=keys.map(key=>{
+    const name=transcripts.get('v-'+key);
+    assert(name&&Object.hasOwn(signalNotes,key),'Unknown signal '+key);
+    return {title:escape(name),note:escape(signalNotes[key]),url:`./audio/v-${key}.mp3?v=${version}`};
+  });
+  const title=clips.map(c=>c.title).join(' / '),pair=clips.length===2;
+  const selector=pair?`<div class="variation-line" role="group" aria-label="Записи для сравнения">${clips.map(({title,note},i)=>
+    `<button lang="en" data-recording="${i}" data-description="${note}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>`:'';
+  return `<figure class="study signal" data-trace="${clips[0].url}"${pair?' data-second="'+clips[1].url+'"':''}>
     <figcaption>Осциллограмма и спектрограмма · <span lang="en">${title}</span></figcaption>
     <div class="trace-view" hidden>
-      <canvas role="img" aria-label="${escape(signalNotes[key])}"></canvas>
+      ${selector}
+      <canvas role="img" aria-label="${clips[0].title}. ${clips[0].note}"></canvas>
       <div class="variation-line" role="group" aria-label="Интервал для ${title}">
-        <button data-span="0" aria-pressed="true">Вся запись</button><button data-span="200" aria-pressed="false">200 мс</button><button data-span="50" aria-pressed="false">50 мс</button>
+        <button data-span="0" aria-pressed="true">${pair?'Общий интервал':'Вся запись'}</button><button data-span="200" aria-pressed="false">200 мс</button><button data-span="50" aria-pressed="false">50 мс</button>
       </div>
       <label hidden>Начало участка <input type="range" min="0" step="1" value="0"></label>
       <div class="sound-line"><button class="slice" aria-pressed="false">Слушать участок</button><output></output></div>
     </div>
-    <small>Время от начала файла. Размах волны показан относительно максимума в этой записи. Чем темнее участок спектрограммы, тем больше энергии в этой полосе частот. Окно анализа 6 мс.</small>
-    <span class="audio-status" role="status">${escape(signalNotes[key])}</span>
+    <small>${pair?'Одна шкала до конца более короткой записи. ':''}Время от начала файла. Размах волны показан относительно максимума в этой записи. Чем темнее участок спектрограммы, тем больше энергии в этой полосе частот. Окно анализа 6 мс.</small>
+    <span class="audio-status" role="status">${clips.map(c=>'<span lang="en">'+c.title+'</span> — '+c.note).join(' ')}</span>
   </figure>`;
 }
 function table(group){
@@ -112,7 +120,7 @@ function render(md,sections,version){
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
     else if(l===':::glyphs')out.push(glyphs());
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
-    else if(l.startsWith(':::signal '))out.push(signal(l.split(' ')[1],version));
+    else if(l.startsWith(':::signal '))out.push(signal(l.split(' ').slice(1),version));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));
     else if(/^(?:\||>|- )/.test(l)){
       const group=[l];

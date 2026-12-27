@@ -271,21 +271,25 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','contact-force'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
-    return chapters.find(c=>c.id===id).subsections;
+    const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
+    return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
   });
-  for(const section of listeningSections){
+  for(const {section,pageBook} of listeningSections){
     const id='analysis-'+anchors.get(section);
-    const start=books[0].indexOf('<section class="passage" id="'+id+'">');
+    const start=pageBook.indexOf('<section class="passage" id="'+id+'">');
     assert(start>=0,id);
-    const passage=books[0].slice(start,books[0].indexOf('</section>',start));
+    const passage=pageBook.slice(start,pageBook.indexOf('</section>',start));
     assert(passage.includes('data-sound='),'Missing listening example in '+section.title);
     assert.equal((passage.match(/data-sound=/g)||[]).length,(passage.match(/class="transcript"/g)||[]).length,id);
   }
-  const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
-  assert.deepEqual(plots.sort(),['v-a-bay.mp3','v-a-easy.mp3','v-a-pay.mp3','v-a-sight.mp3']);
-  for(const plot of plots)assert(usedAudio.includes(plot),'Missing audio for '+plot);
+  const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
+    m=>m.slice(1).filter(Boolean));
+  assert.deepEqual(plots,[['a-pay'],['a-bay'],['a-easy'],['a-sight'],['c-keyrms','c-skirms'],
+    ['c-white','c-choose'],['c-backrms','c-bagrms'],['c-saferms','c-saverms'],['r-try','r-dry']]);
+  assert.equal(plots.length,(book.match(/data-trace=/g)||[]).length);
+  for(const plot of plots.flat())assert(usedAudio.includes('v-'+plot+'.mp3'),'Missing audio for '+plot);
   assert.equal(usedAudio.length,(book.match(/data-sound=/g)||[]).length);
   assert.equal((book.match(/class="study contrast"/g)||[]).length,4);
   assert.equal((book.match(/class="study alphabet"/g)||[]).length,1);
