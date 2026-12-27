@@ -55,3 +55,9 @@ Flite voice slt, авторские учебные фразы. Синтетич�
 https://github.com/festvox/flite
 v-clause-there-presence.mp3 · v-clause-there-place.mp3 · v-clause-there-both.mp3
 Дорожки содержат тишину перед началом и после окончания фразы. MP3, моно, 24 кГц.
+
+noun-article-sound
+Flite voice slt, авторские учебные фразы. Синтетическая речь.
+https://github.com/festvox/flite
+v-noun-article-university.mp3 · v-noun-article-annual.mp3 · v-noun-article-pages.mp3
+Дорожки содержат тишину перед началом и после окончания фразы. MP3, моно, 24 кГц.
