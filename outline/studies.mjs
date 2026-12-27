@@ -1777,3 +1777,81 @@ Object.assign(audioSets,{
     gates:[[['До уточнения',0,5400]]]
   }
 });
+
+Object.assign(audioSets,{
+  'hg-p-words':speech('Устойчивое сочетание и имя',[
+    ['hg-p-bear-mind','Bear in … that Nora Vale will send the final list.','На месте одного слова шум. Нора Вейл пришлёт окончательный список.'],
+    ['hg-p-bear-name','Bear in mind that … will send the final list.','Имейте в виду, что … пришлёт окончательный список. На месте имени шум.'],
+    ['hg-p-bear','Bear in [mind] that [Nora Vale] will send the final list.','Имейте в виду, что Нора Вейл пришлёт окончательный список.']
+  ],'Две замены шумом в одной исходной записи. Последняя строка звучит целиком.',true),
+  'hg-p-detail':speech('Количество, отрицание и условие',[
+    ['hg-p-quantity-noise','We need exactly … visitor passes.','Нам нужно ровно … пропусков для посетителей. Число не слышно.'],
+    ['hg-p-quantity','We need exactly [four] visitor passes.','Нам нужно ровно четыре пропуска для посетителей.'],
+    ['hg-p-print-noise','Do … print the passes today.','Речь о печати пропусков сегодня. Участок после do заменён шумом.'],
+    ['hg-p-print','Do [not] print the passes today.','Не печатайте пропуска сегодня.'],
+    ['hg-p-send-condition-noise','You may send the list …','Вы можете отправить список … Заключительный участок заменён шумом.'],
+    ['hg-p-send','You may send the list, but [only if I confirm the room].','Вы можете отправить список, но только если я подтвержу помещение.']
+  ],'В каждой паре первая запись содержит замену шумом. Следом та же реплика без помехи.',true),
+  'hg-p-ellipsis':speech('Краткий ответ на вопрос о пропусках',[
+    ['hg-p-print-q','Have you printed the passes?','Вы распечатали пропуска?'],
+    ['hg-p-print-a','Not yet. I [haven’t].','Пока нет. Не распечатал.']
+  ],'Обе реплики целиком. В ответе часть сказуемого подразумевается.',true),
+  'hg-p-check-four':speech('Переспрос о количестве',[
+    ['hg-p-quantity-noise','We need exactly … visitor passes.','Нам нужно ровно … пропусков для посетителей. Число не слышно.'],
+    ['hg-p-four-q','Was that [four] visitor passes?','Вы сказали четыре пропуска для посетителей?'],
+    ['hg-p-four-a','Yes, [four in total].','Да, всего четыре.']
+  ],'После исходной записи с помехой звучат переспрос и подтверждение.',true),
+  'hg-p-check-print':speech('Уточнение о печати',[
+    ['hg-p-print-noise','Do … print the passes today.','Речь о печати пропусков сегодня. Участок после do заменён шумом.'],
+    ['hg-p-now-q','So I should print them [now]?','Значит, мне нужно распечатать их сейчас?'],
+    ['hg-p-now-a','[No]. Leave the printing [until tomorrow].','Нет. Отложите печать до завтра.']
+  ],'Вопрос передаёт первое толкование адресата. Ответ меняет это толкование.',true),
+  'hg-p-check-object':speech('Повторное название предмета',[
+    ['hg-p-send-object-noise','You may send the …, but only if I confirm the room.','Вы можете отправить …, но только если я подтвержу помещение. Название предмета заменено шумом.'],
+    ['hg-p-refer','I’ll update [the final visitor list] before you send [it].','Я обновлю окончательный список посетителей, прежде чем вы его отправите.']
+  ],'В первой записи пропало название предмета, во второй оно прозвучало в составе полной группы.',true),
+  'hg-p-check-condition':speech('Перефразирование условия',[
+    ['hg-p-send-condition-noise','You may send the list …','Вы можете отправить список … Заключительный участок заменён шумом.'],
+    ['hg-p-cond-q','So I should [wait]?','Значит, мне следует подождать?'],
+    ['hg-p-cond-a','Yes. Wait [until I confirm the room] before you send the list.','Да. Дождитесь моего подтверждения помещения и затем отправьте список.']
+  ],'За переспросом следует указание, когда действие допустимо.',true),
+  'hg-p-check-name':speech('Повторное упоминание отправителя',[
+    ['hg-p-bear-name','Bear in mind that … will send the final list.','Имейте в виду, что … пришлёт окончательный список. На месте имени шум.'],
+    ['hg-p-first-name','[Nora] will send me the final list.','Нора пришлёт мне окончательный список.']
+  ],'В повторной реплике звучит личное имя.',true)
+});
+Object.assign(audioSets,{
+ 'hg-n-models':speech('Слабый гласный, полный гласный и конец слова',[
+  ['hg-n-weak','We [can] send the draft today.','Мы можем отправить черновик сегодня. Утвердительная слабая форма /kən/.'],
+  ['hg-n-full','We [can] send the draft today.','Мы можем отправить черновик сегодня. Утвердительная полная форма /kæn/.'],
+  ['hg-n-negative','We [can’t] send the draft today.','Мы не можем отправить черновик сегодня. Отрицательная форма с /æ/.'],
+  ['hg-n-broad','We [can’t] send the draft today.','Мы не можем отправить черновик сегодня. Отрицательная модель с задним гласным.']
+ ],'Все варианты созданы одним голосом. Последняя запись моделирует качество гласного южноанглийской словарной формы.',true),
+ 'hg-n-masking':speech('Конец слова под помехой',[
+  ['hg-n-negative-masked','We … send the draft today.','Речь об отправке черновика сегодня. Конец модального глагола закрыт шумом.'],
+  ['hg-n-negative','We [can’t] send the draft today.','Мы не можем отправить черновик сегодня. Исходная запись.']
+ ],'Первый файл получен из второго локальной заменой участка речи шумом.',true),
+ 'hg-n-repair':speech('Проверка услышанного и два продолжения',[
+  ['hg-n-question','Sorry, did you say we [can] send it today?','Простите, вы сказали, что мы можем отправить его сегодня?'],
+  ['hg-n-confirmed','[Yes]. We [can] send it today. The figures are ready.','Да. Черновик можно отправить сегодня. Цифры готовы.'],
+  ['hg-n-corrected','[No]. We [cannot] send it today. Two figures are still under review.','Нет. Сегодня черновик отправить нельзя. Два показателя ещё проверяют.']
+ ],'Вторая и третья записи представляют альтернативные ответы на один переспрос.',true)
+});
+
+Object.assign(audioSets,{
+  'hg-d-return':{...audioSets.address, title:'Имя и номер дома в знакомой записи', lines:[audioSets.address.lines[1]]},
+  'hg-d-address':speech('Номер дома и номер квартиры',[
+    ['hg-d-address-open','The delivery is for Mara Dene, [apartment twenty], at [fourteen Wren Street]. — Is fourteen the apartment number? — [Fourteen is the building number]. The apartment is twenty. Fourteen Wren Street, apartment twenty.','Доставка для Мары Дин, квартира 20, дом 14 по Рен-стрит. — Четырнадцать — это номер квартиры? — Четырнадцать — номер дома. Квартира двадцать. Дом 14 по Рен-стрит, квартира 20.']
+  ],'Вымышленная ситуация доставки. Две устные последовательности передают одни и те же реквизиты.',true),
+  'hg-d-name':speech('Улица и фамилия по буквам',[
+    ['hg-d-name-street','Could you spell the street name? — [W] as in Whiskey. [R] as in Romeo. [E] as in Echo. [N] as in November. Wren Street.','Не могли бы вы назвать по буквам название улицы? — W, как в Whiskey, R, как в Romeo, E, как в Echo, N, как в November. Рен-стрит.'],
+    ['hg-d-name-surname','And how do you spell the surname? — [D] as in Delta. [E] as in Echo. [N] as in November. [E] as in Echo.','А как пишется фамилия? — D, как в Delta, E, как в Echo, N, как в November, E, как в Echo.']
+  ],'В произношении Wren начальное W отдельно не слышно. Написание фамилии установлено буквенным рядом.',true),
+  'hg-d-code':speech('Диктовка и сверка номера заявки',[
+    ['hg-d-code','All the letters are capitals. The reference is [O zero B]. [Five zero one]. [Seven two]. — Is the first character a zero? — It’s [the letter O], as in Oscar. The second character is [the digit zero].','Все буквы заглавные. Номер заявки по группам: O, ноль, B. Пять, ноль, один. Семь, два. — Первый знак — ноль? — Это буква O, как в Oscar. Второй знак — цифра ноль.']
+  ],'Три звучащие группы. Паузы между ними удлинены в записи. Уточнение касается первых двух знаков.',true),
+  'hg-d-zero':speech('Произнесение oh в разных форматах',[
+    ['hg-d-zero','The extension is [five oh one].','Добавочный номер — пять, ноль, один.'],
+    ['hg-d-letter','The first character is [the letter O].','Первый знак — буква O.']
+  ],'В цифровом ряду oh обозначает ноль. В другой реплике класс знака указан словом letter.',true)
+});
