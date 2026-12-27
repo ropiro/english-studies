@@ -2247,3 +2247,19 @@ Object.assign(studies,{
   ['Движение воды','The water flows [fast] here.','Здесь вода течёт быстро.','Flows обозначает движение, fast уточняет его скорость. Это наречие.']
  ]}
 });
+
+Object.assign(studies,{
+ 'clause-there':{title:'Что сообщается о лифтах?',variants:[
+  ['Сообщение о наличии','[There] are two lifts.','Есть два лифта.','Формальное there открывает сообщение. Слова о месте здесь не добавлены.'],
+  ['Сообщение о месте','The lifts are [there].','Лифты там.','О лифтах уже известно. There обозначает место и отвечает на вопрос «где?».'],
+  ['Две функции','Are [there] any lifts [there]?','Там есть лифты?','После вынесенного are стоит формальное подлежащее. Последнее there обозначает место.']
+ ]}
+});
+
+Object.assign(audioSets,{
+ 'clause-there-speech':speech('Наличие и место в трёх репликах',[
+  ['clause-there-presence','[There] are two lifts.','Есть два лифта.'],
+  ['clause-there-place','The lifts are [there].','Лифты там.'],
+  ['clause-there-both','Are [there] any lifts [there]?','Там есть лифты?']
+ ],'Три синтетические модели для сравнения порядка слов.',true)
+});

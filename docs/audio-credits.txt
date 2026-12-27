@@ -49,3 +49,9 @@ based on public domain audio books (2015). https://www.openslr.org/12/
 1272-128104-0000.flac → v-wf-reader.mp3
 https://github.com/QwenLM/Qwen-Audio/blob/b50fb958438081d36e1a14e93dbbc2f329c7f10e/assets/audio/1272-128104-0000.flac
 Level adjusted and re-encoded as mono MP3 24 kHz. Speed unchanged.
+
+clause-there
+Flite voice slt, авторские учебные фразы. Синтетическая речь.
+https://github.com/festvox/flite
+v-clause-there-presence.mp3 · v-clause-there-place.mp3 · v-clause-there-both.mp3
+Дорожки содержат тишину перед началом и после окончания фразы. MP3, моно, 24 кГц.

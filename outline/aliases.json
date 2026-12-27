@@ -70,5 +70,6 @@
   "contents-analysis-utterance-units": "contents-utterance-units",
   "contents-analysis-speech-writing": "contents-speech-writing",
   "contents-analysis-lexeme": "contents-lexeme",
-  "contents-analysis-category": "contents-category"
+  "contents-analysis-category": "contents-category",
+  "contents-analysis-clause-basics": "contents-clause-basics"
 }
