@@ -1,4 +1,4 @@
-"""Reproduce the tone-unit measurements on stdout. Review before replacing pitch.json.
+"""Reproduce the tone-unit and focus measurements on stdout. Review before replacing pitch.json.
 
 Requires ffmpeg, numpy and praat-parselmouth. The pitch ranges below were
 chosen for the particular recordings used here. Check new voices by ear.
@@ -39,7 +39,7 @@ def measure(mp3, wav):
 
 def main():
     audio = Path(__file__).resolve().parents[1] / "docs" / "audio"
-    clips = sorted(audio.glob("v-tn-*.mp3")) + [audio / "v-wf-reader.mp3"]
+    clips = sorted(p for prefix in ("tn", "fc", "fq") for p in audio.glob(f"v-{prefix}-*.mp3")) + [audio / "v-wf-reader.mp3"]
     with TemporaryDirectory() as work:
         wav = Path(work) / "decoded.wav"
         rows = [f'  "{clip.stem}": ' + json.dumps(measure(clip, wav), separators=(",", ":"))
