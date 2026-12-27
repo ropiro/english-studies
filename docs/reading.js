@@ -274,6 +274,9 @@ const reading=(()=>{
     button.setAttribute('aria-pressed','true');
     button.querySelector('.play-text').textContent='Стоп';
     const list=Array.from(group.querySelectorAll('.play:not([hidden])'));
+    group.querySelectorAll('[data-point]').forEach(point=>{
+      point.classList.toggle('selected',list[Number(point.dataset.point)]===button);
+    });
     const next=list[list.indexOf(button)+1];
     sound.onended=()=>{
       if(all&&next)setTimeout(()=>{if(sound===current)play(next,all);},560);
@@ -308,6 +311,8 @@ const reading=(()=>{
       else play(box.querySelector('.play:not([hidden])'),button);
     }else if(button.matches('.reveal')){
       const hidden=box.classList.toggle('blind');
+      const map=box.querySelector('.vowel-map');
+      if(map)map.hidden=hidden;
       button.setAttribute('aria-pressed',String(hidden));
       button.textContent=hidden?'Показать текст':'Скрыть текст';
       box.querySelectorAll('.transcript').forEach(el=>el.hidden=hidden);

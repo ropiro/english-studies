@@ -271,7 +271,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','contact-force'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','contact-force','object-properties'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -287,7 +287,11 @@ if(checking){
   const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
     m=>m.slice(1).filter(Boolean));
   assert.deepEqual(plots,[['a-pay'],['a-bay'],['a-easy'],['a-sight'],['c-keyrms','c-skirms'],
-    ['c-white','c-choose'],['c-backrms','c-bagrms'],['c-saferms','c-saverms'],['r-try','r-dry']]);
+    ['c-white','c-choose'],['c-backrms','c-bagrms'],['c-saferms','c-saverms'],['r-try','r-dry'],
+    ['u-fitr','u-feetr'],['u-lot','u-thought'],['u-seatr','u-seedr'],['u-photograph','u-photography'],
+    ['u-mouth','u-goat'],['n-pool']]);
+  assert.equal((book.match(/class="vowel-map"/g)||[]).length,1);
+  assert.deepEqual(Array.from(book.matchAll(/data-point="(\d+)"/g),m=>Number(m[1])),[0,1,2,3]);
   assert.equal(plots.length,(book.match(/data-trace=/g)||[]).length);
   for(const plot of plots.flat())assert(usedAudio.includes('v-'+plot+'.mp3'),'Missing audio for '+plot);
   assert.equal(usedAudio.length,(book.match(/data-sound=/g)||[]).length);

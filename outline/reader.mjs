@@ -30,14 +30,31 @@ function comparison(id) {
   const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
   return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}</div><div aria-live="polite">${texts}</div></figure>`;
 }
+function vowelMap(lines,formants){
+  assert.equal(formants.length,lines.length,'Each recording needs one vowel measurement');
+  // Both axes run from high to low values, as on a conventional vowel plot.
+  const x=f=>52+(3000-f)*.22, y=f=>35+(f-300)*.34;
+  const grid=[3000,2500,2000,1750].map(f=>
+    `<path d="M${x(f)} 35v204"/><text x="${x(f)}" y="24" text-anchor="middle">${f}</text>`).join('')+
+    [300,500,700,900].map(f=>
+    `<path d="M52 ${y(f)}h275"/><text x="43" y="${y(f)+5}" text-anchor="end">${f}</text>`).join('');
+  const points=formants.map(([f1,f2],i)=>{
+    assert(Number.isFinite(f1)&&f1>=300&&f1<=900&&Number.isFinite(f2)&&f2>=1750&&f2<=3000,'Point outside vowel plot');
+    const word=escape(lines[i][1].replaceAll(/[\[\]]/g,''));
+    const left=x(f2)>230;
+    return `<g data-point="${i}" transform="translate(${x(f2)},${y(f1)})"><circle r="5"/><text lang="en" x="${left?-13:13}" y="5" text-anchor="${left?'end':'start'}">${word}</text></g>`;
+  }).join('');
+  return `<div class="vowel-map"><svg viewBox="0 0 360 272" aria-hidden="true">${grid}${points}<text x="52" y="263">F1 ↓</text><text x="327" y="263" text-anchor="end">← F2</text></svg></div>`;
+}
 function listen(id,version) {
-  const {title,note,lines,blind=false}=audioSets[id];
+  const {title,note,lines,blind=false,formants}=audioSets[id];
+  const plot=formants?vowelMap(lines,formants):'';
   const rows=lines.map(([clip,words,detail],i)=>`<div class="voice-row">
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
-    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}</span></div></div>`).join('');
+    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div></div>`).join('');
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
   <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
-  ${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
+  ${plot}${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
 }
 function signal(keys,version){
   assert(keys.length===1||keys.length===2,'One or two recordings per plot');

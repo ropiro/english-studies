@@ -352,3 +352,8 @@
 .signal .slice {min-height:44px;text-decoration:underline}
 .signal .variation-line {font-size:.96rem}
 .signal button:focus-visible,.signal input:focus-visible {outline:2px solid #14485b;outline-offset:1px}
+.vowel-map svg {display:block;width:100%;max-width:29rem;margin:0 auto;fill:currentColor;font:16px system-ui,sans-serif}
+.vowel-map path {stroke:currentColor;opacity:.22}
+.vowel-map [data-point] {font-size:18px;fill:#14485b}
+.vowel-map .selected {font-weight:750;text-decoration:underline}
+.vowel-map .selected circle {stroke:#14485b;stroke-width:3px;fill:white;r:8px}
