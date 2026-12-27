@@ -1,25 +1,12 @@
 'use strict';
 
 const byId = id => document.getElementById(id);
-const back = byId('back');
-const other=back||byId('switch');
 startOutline();
 
 function startOutline() {
   const directory = byId('directory');
   const sheets = byId('sheets');
   const programs = byId('programs');
-  const moved = new Set(programs.dataset.moved.split(' ').filter(Boolean));
-  if(back){
-    try{
-      const origin=sessionStorage.getItem('english.program.return');
-      if(origin && /^#[a-z0-9-]+$/.test(origin))back.hash=origin;
-    }catch{}
-  }else{
-    other.addEventListener('click',()=>{
-      try{sessionStorage.setItem('english.program.return',location.hash);}catch{}
-    });
-  }
   const query = byId('query');
   const items = byId('results');
   const statusLine = byId('status');
@@ -56,12 +43,6 @@ function startOutline() {
   function navigate(focus) {
     closeSearch(false);
     const hash=location.hash.slice(1);
-    if (moved.has(hash)) {
-      const url=new URL(other.href);
-      url.hash=hash;
-      location.replace(url);
-      return;
-    }
     const source=byId(hash)||reading.resolve(hash);
     const target=(source?.matches('.sub') && byId('read-'+source.id))||source;
     if(current)current.hidden=true;

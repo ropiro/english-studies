@@ -59,6 +59,10 @@ for (const path of files) issues.push(path + ' — нет главы с таки
 
 for (const [page, isSpecial] of [['Академический английский', false], ['Специальные дисциплины', true]]) {
   const entries = [...byId.values()].filter(({ part }) => special.has(part.id) === isSpecial);
+  if(isSpecial){
+    console.log(`Архив · ${page} — пар ${entries.filter(e=>e.paired).length} из ${entries.length}. В учебную очередь не входит.`);
+    continue;
+  }
   const gap = entries.findIndex(entry => !entry.paired);
   const prefix = gap < 0 ? entries.length : gap;
   const later = entries.slice(prefix).filter(entry => entry.paired);

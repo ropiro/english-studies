@@ -9,12 +9,15 @@ const goals=JSON.parse(fs.readFileSync(new URL('goals.json',import.meta.url),'ut
 assert.deepEqual(Object.keys(goals),data.map(p=>p.id),'Each section requires a learning goal in program order');
 const stages=JSON.parse(fs.readFileSync(new URL('stages.json',import.meta.url),'utf8'));
 const dest = new URL('../docs/', import.meta.url);
-// Bind both documents and their assets to the same release, including when Pages caches the previous files.
+// Preserve the original material for editorial checks, with only academic content in Pages.
+const archiveAudio=new URL('archive/special/audio/',import.meta.url);
+const archivedTracks=fs.readdirSync(archiveAudio).sort();
+const liveTracks=tracks.filter(name=>!archivedTracks.includes(name));
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
 for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
-                  ...[...tracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
+                  ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
 const version=digest.digest('hex').slice(0,12);
@@ -106,7 +109,7 @@ const totals=[
 ];
 const anchors=new Map();
 const home=`./index.html?v=${version}`;
-const specialUrl=`./special.html?v=${version}`;
+
 const specials=new Set(JSON.parse(fs.readFileSync(new URL('special.json',import.meta.url),'utf8')));
 assert.deepEqual(data.filter(p=>specials.has(p.id)).map(p=>p.id),[...specials]);
 const academic=data.filter(p=>!specials.has(p.id));
@@ -129,8 +132,8 @@ function catalog(special){
   const program=special?thematic:academic;
   const groups=special?[{id:'thematic',title:'Тематическая лексика',blocks:[...specials]}]:
     divisions.map(g=>({...g,blocks:g.blocks.filter(id=>!specials.has(id))})).filter(g=>g.blocks.length);
-  const own=special?specialUrl:home;
-  const index=[],body=[],programs=[],paths=[];
+  const own=home;
+  const index=[],body=[],programs=[];
   const titles=new Map();
   for(const group of groups){
     titles.set(group.blocks[0],group);
@@ -141,14 +144,11 @@ function catalog(special){
     const unit=titles.get(p.id);
     if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
     const preview=[],rows=[];
-    paths.push('row-'+p.id,'part-'+p.id,'reader-'+p.id);
     for(const c of p.chapters){
-      paths.push('chapter-'+c.id);
       const ready=available.has(c.id);
       preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
       const links=c.subsections.map(s=>{
         const key=anchors.get(s);
-        paths.push(key);
         const title=label(s.title);
         const list=studyList(key,s.topics);
         // Keep detailed topic names searchable without putting an intermediate list in the reading path.
@@ -178,7 +178,7 @@ ${links.join('\n')}</div>`);
         <nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${own}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
       </div></section>`);
   }
-  return {body:body.join('\n'),programs:programs.join('\n'),index:index.join('\n'),paths};
+  return {body:body.join('\n'),programs:programs.join('\n'),index:index.join('\n')};
 }
 const core=catalog(false), fields=catalog(true);
 const books=[academic,thematic].map(parts=>printBook(parts,version,anchors,available));
@@ -186,10 +186,7 @@ const book=books.join('');
 function page(special){
   const view=special?fields:core;
   const title=special?'Специальные дисциплины · English':'Академический английский · Программа';
-  const tab=special?`<a class="course" id="back" href="${home}">Академический<br> английский</a>
-      <h1 class="special" aria-current="page">Специальные<br> дисциплины</h1>`:
-    `<h1 class="course" aria-current="page">Академический<br> английский</h1>
-      <a class="special" id="switch" href="${specialUrl}">Специальные<br> дисциплины</a>`;
+  const tab='<h1 class="course">Академический английский</h1>';
   const tools=`
       <div class="tools">
         <button id="find" aria-label="Поиск по программе" aria-controls="search" aria-expanded="false">
@@ -215,8 +212,8 @@ function page(special){
 </head>
 <body>
   <header class="mast">
-    <nav class="bar" aria-label="Страницы курса">
-      <a class="brand" href="${special?specialUrl:home}" aria-label="English. В начало"><span lang="en">English</span></a>
+    <nav class="bar" aria-label="Курс">
+      <a class="brand" href="${home}" aria-label="English. В начало"><span lang="en">English</span></a>
       ${tab}${tools}
     </nav>
     <form id="search" class="search" role="search" hidden>
@@ -227,7 +224,7 @@ function page(special){
   <main>
     <div id="status" role="status" hidden></div>
     <div id="sheets">${view.body}</div>
-    <div id="programs" data-moved="${special?'':fields.paths.join(' ')}">${view.programs}</div>
+    <div id="programs">${view.programs}</div>
     <div id="results" hidden></div>
     <div id="reading" hidden data-aliases="${JSON.stringify(special?{}:aliases).replaceAll('"','&quot;')}">${books[Number(special)]}</div>
   </main>
@@ -243,21 +240,40 @@ function page(special){
 `;
 }
 
-for(const [file,special] of [['index.html',false],['special.html',true]]) {
-  const url = new URL(file,dest), html=page(special);
-  if (checking) {
-    assert.equal(fs.readFileSync(url,'utf8')===html,true,file+' is out of sync');
-    for(const asset of ['outline.js','outline.css',special?'index.html':'special.html']){
-      assert(html.includes(asset+'?v='+version),file+' has an unversioned link to '+asset);
-    }
-  }
+// The previous public address stays valid even for bookmarks with a chapter fragment.
+const redirect=`<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Академический английский</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=./index.html">
+</head><body><a href="./index.html">Академический английский</a></body></html>
+`;
+const published=page(false);
+for(const [file,html] of [['index.html',published],['special.html',redirect]]) {
+  const url = new URL(file,dest);
+  if(checking)assert.equal(fs.readFileSync(url,'utf8')===html,true,file+' is out of sync');
   else fs.writeFileSync(url,html);
 }
 if(checking){
+  for(const asset of ['outline.js','outline.css','reading.js','reading.css'])
+    assert(published.includes(asset+'?v='+version),'Unversioned asset '+asset);
+  assert(!/special\.html|id="switch"|data-moved=|Специальные дисциплины/i.test(published));
+  for (const part of thematic){
+    assert(!published.includes('id="part-'+part.id+'"'));
+    for (const c of part.chapters)
+      for (const prefix of ['chapter','read','analysis'])
+        assert(!published.includes('id="'+prefix+'-'+c.id+'"'),'Archived chapter in publication: '+c.id);
+  }
+  const sounds=html=>[...new Set(Array.from(html.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]))].sort();
+  assert.deepEqual(sounds(published),liveTracks);
+  assert.deepEqual(sounds(books[1]).filter(x=>!liveTracks.includes(x)),archivedTracks);
+  assert.deepEqual([...liveTracks,...archivedTracks].sort(),tracks);
   const files=['.nojekyll','audio','audio-credits.txt','fonts','index.html','mark.svg','outline.css','outline.js','reading.css','reading.js','special.html'];
   assert.deepEqual(fs.readdirSync(dest).sort(),files);
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
-  assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),tracks);
+  assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),liveTracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
   assert.equal((book.match(/<article /g)||[]).length,2*available.size);
   for(const doc of [page(false),page(true)]){
