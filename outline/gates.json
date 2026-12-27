@@ -1,4 +1,20 @@
 {
+  "v-hp-q-repair": [
+    9855,
+    "4ffe604b5717919b64c2d5d547435e3c8b02e5a6c2a4cb268f1d7fb78b3a52ef"
+  ],
+  "v-hp-splans-late": [
+    4015,
+    "30a16dbd40c4e482b875df1cc3fe9968b08949e27448d21836e388ee2103b578"
+  ],
+  "v-hp-splans-n": [
+    2675,
+    "ca9f856246218ed34e3bc326ab555df3ce2f9547afdea3baacaf65d56cb31343"
+  ],
+  "v-hp-splans-v": [
+    2705,
+    "cb87e51b38e6b8f0e7228ffd0834b0e5930a58055b5dd70909095a139dbf3184"
+  ],
   "v-hw-part": [
     755,
     "3b75e2ffc09ed4fe97614621b9ac4e95b67df6b8d8c9961c93a47f63993e1a18"

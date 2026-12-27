@@ -1719,3 +1719,61 @@ Object.assign(audioSets,{
   ['ha-b-eight','[Eight] of them need a place to sit.','Восьмерым из них нужно где-нибудь сесть. Синтетический голос D.']
  ],'Те же две модели, новое окружение числительного.',true)
 });
+
+Object.assign(audioSets,{
+ 'hp-w-review':speech('Что требуется к пятнице',[
+  ['hp-w-review-v','They need [to review] the records by Friday.','Им нужно проверить документацию к пятнице.'],
+  ['hp-w-review-n','They need [a review] of the records by Friday.','К пятнице им нужна проверка документации.']
+ ],'Отдельно синтезированные фразы.',true),
+ 'hp-w-ben':speech('Вопрос о Бене',[
+  ['hp-w-ben','Has [Ben] heard about the delay?','Бен уже знает о задержке?'],
+  ['wf-em','I told [them] on Friday.','Я сообщил в пятницу. Гласный и [m] допускают чтение «ему». Вопрос помогает восстановить адресата.']
+ ],'Во второй реплике звучит прежняя модель со слабым участком [əm].',true),
+ 'hp-w-reviewers':speech('Вопрос о рецензентах',[
+  ['hp-w-reviewers','Have [the reviewers] heard about the delay?','Рецензенты уже знают о задержке?'],
+  ['wf-em','I told [them] on Friday.','Я сообщил им в пятницу. Та же запись, что в подборке о Бене.'],
+  ['hp-w-clarification','I mean [all three reviewers]. Ben got a separate call.','Я имею в виду всех троих рецензентов. Бену позвонили отдельно.']
+ ],'Последняя реплика вводит новые сведения об адресатах.',true),
+ 'hp-w-ways':speech('Отсутствие и способ связаться',[
+  ['hp-w-away','Maya was [away] for a week.','Майя неделю отсутствовала.'],
+  ['hp-w-a-way','There was [a way] to reach her.','С ней можно было связаться.'],
+  ['hp-w-both-ways','The nearest station is [a long way] [away].','До ближайшей станции далеко.']
+ ],'Отдельно синтезированные фразы. Слабый начальный [ə] относится к разным словам.',true)
+});
+Object.assign(audioSets,{
+ 'hp-splans':{
+  ...speech('Одинаковые первые слова и три продолжения',[
+   ['hp-splans-n','The government [plans] [were published] on Monday.','Планы правительства опубликовали в понедельник.'],
+   ['hp-splans-v','The government [plans] [to expand] the rail network.','Правительство планирует расширить железнодорожную сеть.'],
+   ['hp-splans-late','The government [plans] [to expand] the rail network [were published] on Monday.','Планы правительства по расширению железнодорожной сети опубликовали в понедельник.']
+  ],'Участки воспроизводятся из полных записей. Время указано от начала файла.',true),
+  gates:[
+   [['До 1180 мс',0,1180],['До 1858 мс',0,1858]],
+   [['До 1183 мс',0,1183],['До 1804 мс',0,1804]],
+   [['До 1189 мс',0,1189],['До 2508 мс',0,2508],['До 3205 мс',0,3205]]
+  ]
+ },
+ 'hp-sbank':speech('Одно название места и две ситуации',[
+  ['hp-sbank-river','At the [bank], the guide pointed out where the [current] had eroded the soil.','На берегу экскурсовод показал, где течение размыло грунт.'],
+  ['hp-sbank-money','At the [bank], the cashier checked the [account number] before accepting the [deposit].','В банке кассир проверил номер счёта перед тем, как принять деньги на счёт.']
+ ],'Грамматическое устройство начала совпадает. Смысл места уточняется дальше.',true)
+});
+
+Object.assign(audioSets,{
+  'hp-q-shape':speech('Запрашиваемое сведение и событие',[
+    ['hp-q-where','[Where] did you send the draft? — [To the review team].','Куда вы отправили черновик? — Группе, которая будет его рассматривать.'],
+    ['hp-q-how','[How] did you send the draft? — [By email].','Как вы отправили черновик? — По электронной почте.'],
+    ['hp-q-when-send','When did you [send] the draft? — [On Tuesday].','Когда вы отправили черновик? — Во вторник.'],
+    ['hp-q-when-receive','When did you [receive] the draft? — [On Tuesday].','Когда вы получили черновик? — Во вторник.']
+  ],'Вопросы и ответы озвучены двумя синтетическими голосами. В двух последних строках использован один исходный фрагмент ответа.',true),
+  'hp-q-offer':speech('Три ответа о публикации в тот же день',[
+    ['hp-q-allow','Could we post the draft today? — That would be helpful. [Go ahead] and post it after the meeting.','Можем мы опубликовать черновик сегодня? — Это было бы полезно. Опубликуйте его после совещания.'],
+    ['hp-q-hold','Could we post the draft today? — That would be helpful. [But] the client hasn’t cleared it. Please hold it until Friday.','Можем мы опубликовать черновик сегодня? — Это было бы полезно. Но клиент ещё не согласовал его. Отложите публикацию до пятницы.'],
+    ['hp-q-condition','Could we post the draft today? — That would be helpful. We can, [if] the client clears it by noon.','Можем мы опубликовать черновик сегодня? — Это было бы полезно. Можем, если клиент согласует его к полудню.']
+  ],'Вопрос и начало ответа собраны из одних и тех же фрагментов во всех версиях.',true),
+  'hp-q-repair':{...speech('Получение файлов и дата',[
+    ['hp-q-repair','Did the archive receive both files [on Tuesday]? — Yes, both files arrived. [I mean], both arrived eventually. The appendix came in [on Wednesday].','Архив получил оба файла во вторник? — Да, оба файла поступили. То есть в итоге поступили оба. Приложение пришло в среду.']
+  ],'Модель разговора с уточнением даты получения.',true),
+    gates:[[['До уточнения',0,5400]]]
+  }
+});

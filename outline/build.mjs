@@ -287,7 +287,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -323,11 +323,14 @@ if(checking){
   }
   const sourceGates=JSON.parse(fs.readFileSync(new URL('gates.json',import.meta.url),'utf8'));
   const gatedRows=[...books[0].matchAll(/<div class="voice-row gated-row">[\s\S]*?data-sound="\.\/audio\/([^?]+)\.mp3\?[^"]+"/g)];
+  assert.equal(gatedRows.length,Object.keys(sourceGates).length,'Gated audio rows');
   const intervals=Object.fromEntries(gatedRows.map(m=>[m[1],[...m[0].matchAll(/data-gate-start="(\d+)" data-gate-end="(\d+)"/g)].map(g=>g.slice(1).map(Number))]));
   assert.deepEqual(Object.keys(intervals).sort(),Object.keys(sourceGates).sort());
   assert.deepEqual(intervals,{
     'v-sp-break':[[0,1990],[1990,3280]],'v-hw-pay':[[0,478]],'v-hw-payment':[[0,316],[0,388]],
-    'v-hw-pavement':[[0,439],[0,501]],'v-hw-part':[[0,478],[0,600]],'v-hw-partner':[[0,418],[0,438],[0,513]]
+    'v-hw-pavement':[[0,439],[0,501]],'v-hw-part':[[0,478],[0,600]],'v-hw-partner':[[0,418],[0,438],[0,513]],
+    'v-hp-splans-n':[[0,1180],[0,1858]],'v-hp-splans-v':[[0,1183],[0,1804]],
+    'v-hp-splans-late':[[0,1189],[0,2508],[0,3205]],'v-hp-q-repair':[[0,5400]]
   },'Listening intervals');
   const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
     m=>m.slice(1).filter(Boolean));
