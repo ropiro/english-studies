@@ -118,3 +118,88 @@ Object.assign(studies,{
   ['Изменение числа','The cost of [the new office] has risen.','Стоимость нового офиса выросла.','Во вложенной группе теперь единственное число. За её пределами форма has осталась прежней. Если изменить число главного слова подлежащего, изменится и глагол — The costs of the new office have risen («Расходы на новый офис выросли»).']
  ]}
 });
+
+// An identical clip may recur when the listening question changes.
+function speech(title,lines,detail='',blind=false){
+  return {title,lines:lines.map(([key,...rest])=>['v-'+key,...rest]),note:('Синтез речи, Flite. '+detail).trim(),blind};
+}
+Object.assign(audioSets,{
+ 'office-boundary':speech('Одно место или несколько',[
+  ['office','The [office is] closed today.','Сегодня офис закрыт.'],
+  ['offices','The [offices] closed today.','Сегодня офисы закрылись.']
+ ],'Два отдельных произнесения.',true),
+ 'archive-edge':speech('Граница оборота',[
+  ['fragment','The archive closed for good…','Запись прервана после good.'],
+  ['archive','The archive closed [for good] in May.','В мае архив закрылся навсегда.'],
+  ['reasons','The archive closed [for good reasons] in May.','В мае архив закрылся по веским причинам.']
+ ],'Одна запись прервана внутри фразы.',true),
+ 'address':speech('Имя и номер дома',[
+  ['name','[Ann’s] at the office.','Энн в офисе.'],
+  ['address','Send it to Ann Green at [fourteen] Park Street.','Отправьте это Энн Грин по адресу Парк-стрит, дом 14.'],
+  ['address2','Send it to Ann Green at [forty] Park Street.','Отправьте это Энн Грин по адресу Парк-стрит, дом 40.']
+ ],'Написание имени дано по исходному тексту.',true),
+ 'word-edge':speech('Где заканчивается слово',[
+  ['win','[Win].','Побеждать.'],
+  ['windowword','[Win]dow.','Окно.'],
+  ['windowed','Close the [window].','Закройте окно.']
+ ],'Слова и фраза произнесены по отдельности.',true),
+ 'participants':speech('Участники и число',[
+  ['him','I called [him] on Monday.','В понедельник я позвонила ему.'],
+  ['her','I called [her] on Monday.','В понедельник я позвонила ей.'],
+  ['single','The sheep [is] outside.','Овца на улице.'],
+  ['plural','The sheep [are] outside.','Овцы на улице.']
+ ]),
+ 'past':speech('В каком слове выражено прошедшее время',[
+  ['him','I [called] him on Monday.','Я позвонила ему в понедельник.'],
+  ['ask','[Did] you [call] him on Monday?','Вы звонили ему в понедельник?'],
+  ['denial','I [did not] call him.','Я ему не звонила.'],
+  ['contract','I [didn’t] call him.','Я ему не звонила.']
+ ]),
+ 'ambiguous':speech('Решение по продолжению',[
+  ['ready','She’s [ready].','Она готова.'],
+  ['file','She’s already [sent the file].','Она уже отправила файл.'],
+  ['their','[Their] office is closed.','Их офис закрыт.'],
+  ['same','[They’re] closing the office.','Они закрывают офис.'],
+  ['date','…[on Monday]…','…в понедельник…']
+ ],'В третьей и четвёртой строках смонтировано одно и то же начало. Последняя запись — отрывок вопроса.',true),
+ 'emphasis':speech('Смена смыслового центра',[
+  ['actor','[She] called on Monday.','В понедельник позвонила именно она.'],
+  ['day','She called on [Monday].','Она позвонила именно в понедельник.'],
+  ['yes','The office is open.','Офис открыт.'],
+  ['affirm','The office [is] open.','Офис всё-таки открыт.']
+ ],'Высота, длительность и громкость выделенных участков изменены для сравнения.',true),
+ 'answer-edge':speech('Начало вопроса и ответ',[
+  ['question','…she call on Monday?','Начало реплики отсутствует.'],
+  ['when','[Did] she call on Monday?','Она звонила в понедельник?'],
+  ['when2','[Will] she call on Monday?','Она позвонит в понедельник?'],
+  ['reply','Yes, she [did].','Да, звонила.'],
+  ['echo','[Monday]?','В понедельник?'],
+  ['correct','[No], on [Tuesday].','Нет, во вторник.']
+ ],'Одна реплика передана не полностью. Подъём тона при переспросе смоделирован.',true),
+ 'channel':speech('Одна фраза в четырёх звучаниях',[
+  ['office','The office is closed today.','Исходный голос.'],
+  ['fast','The office is closed today.','Та же запись с ускорением.'],
+  ['phone','The office is closed today.','Узкая полоса частот.'],
+  ['other','The office is closed today.','Другой голос.']
+ ],'Голоса SLT и RMS. Третий вариант имитирует одно из ограничений телефонной связи.',true),
+ 'roles':speech('Смена ролей в вопросе',[
+  ['order','Did [the manager] call the client?','Менеджер звонил клиенту?'],
+  ['reverse','Did [the client] call the manager?','Клиент звонил менеджеру?']
+ ])
+});
+Object.assign(audioSets,{
+ 'number-cues':speech('Одно различие в трёх позициях',[
+  ['this','[This] method work[s].','Этот метод работает.'],
+  ['these','[These] method[s] work.','Эти методы работают.']
+ ]),
+ 'key-envelope':speech('К чему относится местоимение',[
+  ['door','The key was in the envelope. [It] opened the back door.','Ключ был в конверте. Он открыл заднюю дверь.'],
+  ['wet','The key was in the envelope. [It] was wet.','Ключ был в конверте. Он был мокрый.']
+ ])
+});
+audioSets['repeat-focus']=speech('Что изменилось в повторе',[
+  ['actor','[She] called on Monday.','В понедельник звонила она.'],
+  ['alt-she','[She] called on Monday.','В понедельник звонила она.'],
+  ['alt-mon','She called on [Monday].','Она позвонила в понедельник.'],
+  ['alt-tue','She called on [Tuesday].','Она позвонила во вторник.']
+ ],'Два голоса. Фразовое выделение смоделировано.',true);

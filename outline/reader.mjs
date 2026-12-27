@@ -12,7 +12,17 @@ const prose=s=>escape(s)
 const highlight=s=>escape(s).replace(/\[([^\]]+)\]/g,'<mark>$1</mark>');
 export const manuscript=id=>new URL('chapters/'+id+'.md',import.meta.url);
 export const analysis=id=>new URL('analyses/'+id+'.md',import.meta.url);
-export const tracks=Object.values(audioSets).flatMap(set=>set.lines.map(row=>row[0]+'.mp3')).concat(letterTracks).sort();
+// A second analysis may highlight another part of the same recording.
+const transcripts=new Map();
+for(const {lines} of Object.values(audioSets)){
+  for(const [clip,words,detail] of lines){
+    const plain=words.replaceAll(/[\[\]]/g,'');
+    assert(plain.trim()&&detail.trim(),'Missing transcript or gloss for '+clip);
+    if(transcripts.has(clip))assert.equal(plain,transcripts.get(clip),'Conflicting transcript for '+clip);
+    transcripts.set(clip,plain);
+  }
+}
+export const tracks=[...transcripts.keys()].map(id=>id+'.mp3').concat(letterTracks).sort();
 
 function comparison(id) {
   const {title,variants}=studies[id];
@@ -21,12 +31,12 @@ function comparison(id) {
   return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}</div><div aria-live="polite">${texts}</div></figure>`;
 }
 function listen(id,version) {
-  const {title,note,lines}=audioSets[id];
+  const {title,note,lines,blind=false}=audioSets[id];
   const rows=lines.map(([clip,words,detail],i)=>`<div class="voice-row">
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
-    <div class="transcript"><span lang="en">${highlight(words)}</span> <span>${escape(detail)}</span></div></div>`).join('');
-  return `<figure class="study audio-study"><figcaption>${title}</figcaption>
-  <div class="sound-line"><button class="reveal" aria-pressed="false">Скрыть текст</button><button class="listen-all">Слушать подряд</button></div>
+    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}</span></div></div>`).join('');
+  return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
+  <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
   ${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
 }
 function table(group){
