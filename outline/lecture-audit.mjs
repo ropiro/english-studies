@@ -38,7 +38,8 @@ for (const {id,subsections} of chapters) {
       remember:(both.match(/class="guide remember"/g)||[]).length,
       legacy:(both.match(/data-editorial="(?:remember|note)"/g)||[]).length,
       audio:(both.match(/<figure class="study audio-study\b/g)||[]).length,
-      comparison:(both.match(/<figure class="study compare\b/g)||[]).length,
+      recaps:(both.match(/<aside class="recap"/g)||[]).length,
+      comparison:(both.match(/<figure class="study (?:compare|agreement)\b/g)||[]).length,
       figures:(both.match(/<figure\b/g)||[]).length});
   }
   assert.equal(rows.slice(start).reduce((s,r)=>s+r.sections,0),subsections.length,id);
@@ -55,7 +56,9 @@ else {
   console.log('Глав с текстом',new Set(data.map(r=>r.chapter)).size,'из',arg?1:chapters.length,
     '· подразделов',sum('sections'),'· переходов от теории к разбору',data.reduce((n,r)=>n+(r.questions?.length||1),0));
   console.log('Запишите',sum('write'),'· Запомните',sum('remember'),'· прежних помет в исходнике',sum('legacy'),'· аудиоблоков',sum('audio'),
-    '· переключаемых сравнений',sum('comparison'),'· пар без figure',data.filter(r=>!r.figures).length);
+    '· переключаемых сравнений',sum('comparison'),'· конспектов',sum('recaps'),'· пар без figure',data.filter(r=>!r.figures).length);
+  const grouped=data.filter(r=>r.questions?.length>1);
+  console.log('Лекций с переходом по вопросам',grouped.length,'· вопросов в них',grouped.reduce((n,r)=>n+r.questions.length,0));
   console.log(arg?'Все переходы главы':'Несколько подразделов до одного перехода к разбору');
   for(const r of data.filter(r=>arg||r.sections>1)){
     console.log(r.chapter,'· подразделов',r.sections,'· подзаголовков',r.headings,

@@ -31,7 +31,27 @@ function comparison(id) {
   for(const v of variants)assert(v.length===4 && v.every(item=>item.trim()) && !/[\[\]]/.test(v[1].replace(/\[[^\[\]]+\]/g,'')),id);
   const buttons=variants.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="${id}-${i}" data-variant="${i}">${escape(name)}</button>`).join('');
   const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
-  return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}</div><div aria-live="polite">${texts}</div></figure>`;
+  return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="false">Сравнить все</button></div><div aria-live="polite">${texts}</div></figure>`;
+}
+function editorAgreement(){
+  const choices=(key,label,singular,plural)=>
+    `<div class="variation-line" role="group" aria-label="${label}"><button type="button" data-${key}="0" aria-pressed="true">${singular}</button><button type="button" data-${key}="1" aria-pressed="false">${plural}</button></div>`;
+  const pairs=['00','01','10','11'].map((pair,i)=>{
+    const many=pair[0]==='1', journals=pair[1]==='1';
+    const editor=many?'editors':'editor', verb=many?'are':'is';
+    const ru=[many?'Редакторы':'Редактор',journals?'журналов':'журнала',many?'готовы.':'готов.'].join(' ');
+    const reason=[
+      'Один редактор и один журнал. По этой строке ещё нельзя понять, на какое из двух слов мы опирались при выборе is.',
+      'Журналов несколько, а к встрече готов один человек. Ближайшее к глаголу слово journals могло бы подсказать неверный ответ.',
+      'Журнал один, а готовы несколько человек. Даже рядом с journal нам нужна форма are.',
+      'Здесь оба существительных стоят во множественном числе. Если оставить один журнал, форма are сохранится. Если оставить одного редактора, она сменится на is.'
+    ][i];
+    return `<div data-pair="${pair}"${i?' hidden':''}><p lang="en" class="spoken">The <mark>${editor}</mark> of the journal${journals?'s':''} <mark>${verb}</mark> ready.</p><p class="translation">${ru}</p><p>Без уточнения — <i lang="en">The ${editor} ${verb} ready.</i></p><p class="explanation">${reason}</p></div>`;
+  });
+  return '<figure class="study agreement"><figcaption>От чего зависит выбор между is и are?</figcaption>'+
+    choices('head','Кто готов','Один редактор','Несколько редакторов')+
+    choices('work','Сколько изданий','Один журнал','Несколько журналов')+
+    '<div aria-live="polite" aria-atomic="true">'+pairs.join('')+'</div></figure>';
 }
 function vowelMap(lines,formants){
   assert.equal(formants.length,lines.length,'Each recording needs one vowel measurement');
@@ -231,6 +251,22 @@ function render(md,sections,version){
     if(l.startsWith(':::turn ')){
       assert(next>0 && /^:::turn [a-z][a-z0-9-]*$/.test(l),l);
       out.push('<!--turn '+l.slice(8)+'-->');
+    }else if(l===':::matrix editors'){
+      out.push(editorAgreement());
+    }else if(l.startsWith(':::recap ')){
+      const title=l.slice(9).trim(), body=[];
+      assert(!aside && next && title,l);
+      while(i<lines.length && lines[i]!==':::end'){
+        const note=lines[i++].trim();
+        assert(note && !/^(?:#|:::|[>|])/.test(note),'Unexpected recap line '+note);
+        body.push('<p>'+prose(note)+'</p>');
+      }
+      assert(i<lines.length && body.length>=2,'Incomplete recap '+title);
+      i++;
+      const section=sections[next-1];
+      section.notes=(section.notes||0)+1;
+      const id='recap-'+section.key+'-'+section.notes;
+      out.push(`<aside class="recap" id="${id}" tabindex="-1"><div class="recap-body"><strong>Конспект · ${prose(title)}</strong>${body.join('')}</div><button type="button" class="copy-recap">Скопировать конспект</button> <span role="status"></span></aside>`);
     }else if(l.startsWith(':::aside ')){
       assert(!aside && l.slice(9).trim(),l);
       aside=true;
@@ -299,7 +335,7 @@ function courseBlocks(c){
   // noun contrasts need both countability and definiteness.
   const together={
     category:[5], 'first-nouns':[2],
-    'clause-basics':[5], 'first-verbs':[4],
+    'clause-basics':[5],
     frames:[c.subsections.length], 'event-context':[c.subsections.length]
   };
   const blocks=[];
@@ -369,7 +405,7 @@ export function printBook(parts,version,anchors,available){
         const md=sources[kind];
         assert(!md.includes(':::aim '),'Remove chapter aims');
         if(theory){
-          assert(!/^:::(?:switch|listen|signal|letters|glyphs?)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
+          assert(!/^:::(?:switch|matrix|recap|listen|signal|letters|glyphs?)\b|^>\s/m.test(md),'Move examples to the analysis of '+c.id);
         }
         const keys=c.subsections.map(s=>({title:s.title,key:kind+'-'+anchors.get(s)}));
         let content=render(md,keys,version);
@@ -399,6 +435,9 @@ export function printBook(parts,version,anchors,available){
           }
           return links.join('');
         }
+        const notes=[...content.matchAll(/<aside class="recap" id="([^"]+)"[^>]*><div class="recap-body"><strong>Конспект · (.*?)<\/strong>/g)];
+        const noteMenu=notes.length?'<select class="topic-choice recap-choice" aria-label="Конспекты главы"><option value="">Конспекты главы</option>'+
+          notes.map(([,id,title])=>'<option value="'+id+'">'+title.replace(/<[^>]+>/g,'')+'</option>').join('')+'</select>':'';
         const items=part.chapters.map(target=>{
           const same=c===target;
           const path=available.has(target.id)?kind:'chapter';
@@ -428,7 +467,7 @@ export function printBook(parts,version,anchors,available){
               <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
               <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
             </div>
-            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${contentsSelect(keys)}${items.join('')}</div></details>
+            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${contentsSelect(keys)}${noteMenu}${items.join('')}</div></details>
           </nav>
           <article class="essay">
           <div class="reading-context"><b>${context}</b> · ${escape(part.title)}</div>

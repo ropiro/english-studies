@@ -320,7 +320,17 @@ if(checking){
   for(const part of data.slice(0,3))assert(part.chapters.every(c=>available.has(c.id)),part.title);
   for(const id of available)assert(chapters.some(c=>c.id===id),'Orphan manuscript '+id);
   assert(!/Запишите|Запомните/.test(published),'Unexpected dictation prompt');
-  assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
+  const notes=[...book.matchAll(/<aside class="recap" id="([^"]+)"[^>]*>([\s\S]*?)<\/aside>/g)];
+  const noteCount=[...available].reduce((n,id)=>n+(fs.readFileSync(analysis(id),'utf8').match(/^:::recap /gm)||[]).length,0);
+  assert.equal(notes.length,noteCount);
+  assert.equal(new Set(notes.map(m=>m[1])).size,noteCount);
+  for(const [,key,body] of notes){
+    assert(body.includes('class="copy-recap"') && body.includes('role="status"') && (body.match(/<p>/g)||[]).length>=2,key);
+  }
+  for(const sub of chapters.find(c=>c.id==='english').subsections){
+    assert(books[0].includes('id="recap-analysis-'+anchors.get(sub)+'-1"'),sub.title);
+  }
+  for(const pair of ['00','01','10','11'])assert(books[0].includes('data-pair="'+pair+'"'));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
   const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','listener-text','grapheme','morpheme','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{

@@ -194,6 +194,21 @@
 .study .variation-line button {padding:.28rem 0;line-height:1.26}
 .study [lang=en] mark+mark {border-left:2px solid white}
 .study .variation-line button[aria-pressed=true] {font-weight:700}
+.study .variation-line .compare-all {font-size:.92em;text-decoration:underline;text-underline-offset:.2em}
+.show-all .variant {border-top:1px solid #ccc9c4;margin-top:1em;padding-top:1em}
+.show-all .variant:before {content:attr(data-caption);font-size:.94em;font-weight:700}
+.show-all .variant .spoken {margin-top:.4em}
+.agreement .variation-line + .variation-line {margin-top:.45rem}
+.essay .recap {border-inline-start:3px solid currentColor;padding:.8em 1em .3em;margin:2.1em 0 1.4em;background:var(--paper);scroll-margin-top:8rem;break-inside:avoid}
+.recap-body strong {display:block;line-height:1.35}
+.essay .recap p {line-height:1.53;margin:.65em 0}
+.recap button,.recap [role=status] {font-size:.9em}
+.recap [role=status]:not(:empty) {display:block;margin:0 0 .45rem}
+.recap button {min-height:44px;text-decoration:underline;text-underline-offset:.2em}
+@media print {
+  .recap button,.recap [role=status],.compare-all {display:none!important}
+  .agreement [data-pair][hidden] {display:block!important}
+}
 .audio-study small {display:block;margin-top:.85rem;color:#54514f;line-height:1.4;font-size:.83rem}
 .audio-study .sound-line {margin-bottom:.55rem;gap:.1rem 1.35rem}
 .voice-row {display:grid;grid-template-columns:7.7rem 1fr;gap:.35rem;align-items:start;padding-block:.56rem;border-block-start:1px solid #d5d3d0}
@@ -458,4 +473,34 @@
 :is(#letter-clusters-1,#letter-clusters-2) mark:nth-of-type(even) { background:#c9ebe2 }
 @media print {
   .essay details.aside::details-content { content-visibility: visible }
+}
+
+/* Each question includes its complete worked explanation. */
+.question-bar,.question-next {
+  display:flex; flex-wrap:wrap; align-items:center;
+  gap:0 .65rem; line-height:1.35; font-size:.94rem;
+  padding:.48rem 0; border-top:1px solid #c7c4c1;
+  scroll-margin-top:var(--offset);
+}
+.question-bar {border-bottom:1px solid #c7c4c1; margin-bottom:1.4rem}
+.question-bar :is(a,button) {
+  display:inline-flex; align-items:center; min-height:44px;
+  text-decoration:underline; text-underline-offset:.2em;
+}
+.question-bar a[aria-label] {
+  min-width:44px; justify-content:center; font-size:1.24rem;
+  text-decoration:none; border:1px solid #cdcac6; border-radius:.32rem;
+}
+.question-mode {margin-left:auto}
+.question-next {margin-top:2.4rem; gap:.75rem 1.4rem; align-items:start; padding-top:1.15rem}
+.question-next a {flex:1 1 15rem; font-weight:700; font-size:1.04rem; text-decoration:underline; text-underline-offset:.2em}
+.question-next span {display:block; margin-bottom:.38rem; font-size:.89rem; font-weight:400}
+.question-next :focus-visible,.question-bar :focus-visible {outline:2px solid currentColor; outline-offset:3px}
+.essay :is(.recap,.explanation-part) {scroll-margin-top:var(--offset)}
+.essay .passage:not(.whole-lecture)>.explanation-part[id] {
+  margin-top:0; border:0; padding-top:0;
+}
+@media print {
+  .essay :is(.question-bar,.question-next) {display:none!important}
+  .essay .passage > :is(.explanation-part,.worked,.first-example)[hidden] {display:block!important}
 }

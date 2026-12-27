@@ -61,3 +61,6 @@ Flite voice slt, авторские учебные фразы. Синтетич�
 https://github.com/festvox/flite
 v-noun-article-university.mp3 · v-noun-article-annual.mp3 · v-noun-article-pages.mp3
 Дорожки содержат тишину перед началом и после окончания фразы. MP3, моно, 24 кГц.
+
+book / books, room / rooms, page / pages — шесть отдельных произнесений для раздела о звучании окончаний. Синтез речи Flite (https://github.com/festvox/flite), голос slt, американский английский. Подготовка через FFmpeg, MP3, моно, 24 кГц, 64 кбит/с.
+v-sw-base-book.mp3, v-sw-base-books.mp3, v-sw-base-room.mp3, v-sw-base-rooms.mp3, v-sw-base-page.mp3, v-sw-base-pages.mp3.
