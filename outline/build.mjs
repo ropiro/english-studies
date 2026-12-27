@@ -287,7 +287,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','listener-text','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -317,7 +317,7 @@ if(checking){
   const pitchRows=[...books[0].matchAll(/data-sound="\.\/audio\/([^?]+)\.mp3\?[^"]+"[^\n]*\n[^\n]*<svg class="pitch"/g)];
   assert.deepEqual([...new Set(pitchRows.map(m=>m[1]))].sort(),Object.keys(contours).sort());
   assert.equal(pitchRows.length,83,'Check the number of F0 plots');
-  for(const [id,count] of Object.entries({'time-register':3,'time-retelling':4,'event-reading':4,'event-deadline':4,'focus-calendar':3,'focus-log':3,'sg-invite':3,'sg-date':3})){
+  for(const [id,count] of Object.entries({'time-register':3,'time-retelling':4,'event-reading':4,'event-deadline':4,'focus-calendar':3,'focus-log':3,'sg-invite':3,'sg-date':3,'lt-p-report':2})){
     assert.equal(books[0].split('aria-controls="'+id+'-').length-1,count,id);
     for(let i=0;i<count;i++)assert(books[0].includes('id="'+id+'-'+i+'" class="variant"'),id);
   }
@@ -330,7 +330,8 @@ if(checking){
     'v-sp-break':[[0,1990],[1990,3280]],'v-hw-pay':[[0,478]],'v-hw-payment':[[0,316],[0,388]],
     'v-hw-pavement':[[0,439],[0,501]],'v-hw-part':[[0,478],[0,600]],'v-hw-partner':[[0,418],[0,438],[0,513]],
     'v-hp-splans-n':[[0,1180],[0,1858]],'v-hp-splans-v':[[0,1183],[0,1804]],
-    'v-hp-splans-late':[[0,1189],[0,2508],[0,3205]],'v-hp-q-repair':[[0,5400]]
+    'v-hp-splans-late':[[0,1189],[0,2508],[0,3205]],'v-hp-q-repair':[[0,5400]],
+    'v-lt-call':[[0,4250],[4250,10350],[10350,15950]]
   },'Listening intervals');
   const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
     m=>m.slice(1).filter(Boolean));

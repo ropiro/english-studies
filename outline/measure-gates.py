@@ -9,7 +9,7 @@ records = {}
 recordings = (
     "v-hp-q-repair", "v-hp-splans-late", "v-hp-splans-n", "v-hp-splans-v",
     "v-hw-part", "v-hw-partner", "v-hw-pavement", "v-hw-pay", "v-hw-payment",
-    "v-sp-break",
+    "v-lt-call", "v-sp-break",
 )
 for name in sorted(recordings):
     path = root / f"{name}.mp3"

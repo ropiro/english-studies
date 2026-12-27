@@ -1855,3 +1855,43 @@ Object.assign(audioSets,{
     ['hg-d-letter','The first character is [the letter O].','Первый знак — буква O.']
   ],'В цифровом ряду oh обозначает ноль. В другой реплике класс знака указан словом letter.',true)
 });
+
+Object.assign(audioSets,{
+  'lt-call':{
+    ...speech('Звонок о бронировании',[
+      ['lt-call','A: I’ve booked the room for [Monday the twelfth at ten], and we’ll ⟦need the—⟧ B: ⟦The⟧ keys? A: The keys, yes. Actually, [Tuesday the thirteenth at ten]. B: Uh-huh. A: Same room. I’ll collect the keys. B: So the booking is for Tuesday the thirteenth at ten, in the same room? A: Yes, that’s right.','Подробная расшифровка с переводом и временем вступления голосов приведена ниже.']
+    ],'Два синтетических голоса. Участки совпадают с частями полной записи.',true),
+    gates:[[['Обрыв и вступление',0,4250],['Исправление и продолжение',4250,10350],['Переспрос и подтверждение',10350,15950]]]
+  },
+  'lt-file-return':{
+    title:'Поправка к дате поступления файлов',
+    lines:audioSets['hp-q-repair'].lines,
+    blind:true,
+    note:'Та же синтетическая запись из главы о понимании фразы.'
+  }
+});
+
+Object.assign(audioSets,{
+  'lt-p-scope':speech('Одни слова с паузой и без неё',[
+    ['lt-p-scope-flow','We did [not] move the samples because of the heat.','Речь о перемещении образцов и жаре. Слова произнесены подряд, а чтение уточняется по контексту.'],
+    ['lt-p-scope-break','We did [not] move the samples, because of the heat.','Из-за жары мы не стали перемещать образцы. Пауза поддерживает прочтение, в котором объясняется отсутствие действия.']
+  ],'Во второй записи между samples и because добавлено 320 мс тишины. Остальные части взяты из того же исходного произнесения.',true),
+  'lt-p-reasons':speech('Два возможных продолжения',[
+    ['lt-p-scope-desk','We [moved] them to clear the bench.','Мы переместили их, чтобы освободить рабочий стол. Уточнена иная причина совершившегося действия.'],
+    ['lt-p-scope-hot','It was too [hot] to work safely.','Было слишком жарко, чтобы безопасно работать. Это объяснение согласуется с отсутствием действия.']
+  ],'Каждая реплика уточняет своё толкование предыдущей фразы.',true),
+  'lt-p-attribution':speech('В каком месте отделён источник',[
+    ['lt-p-attribution-flat','[The coordinator] said the technician had left.','Координатор сказал, что техник ушёл.'],
+    ['lt-p-attribution-aside','The coordinator, [said the technician], had left.','По словам техника, координатор ушёл.']
+  ],'Два синтетических прочтения. Во втором паузы выделяют вставку с названием источника.',true),
+  'lt-p-ending':speech('Разговор без редакторского пропуска',[
+    ['lt-p-full-ending','The new pickup hours start [on Thursday after lunch]. — So we can collect the boxes [on Thursday morning]? — Thursday, yes, but [only after lunch].','Новый график выдачи начинает действовать в четверг после обеда. — Значит, мы можем забрать коробки в четверг утром? — Да, в четверг, но только после обеда.']
+  ],'В полной записи слышны и первоначальное указание, и последующее уточнение.',true)
+});
+
+Object.assign(studies,{
+  'lt-p-report':{title:'Запятые и источник сообщения',variants:[
+    ['Сообщил координатор','[The coordinator] said the technician had left.','Координатор сказал, что техник ушёл.','Сказуемое said относится к the coordinator. За ним следует содержание речи. Запятая между сказуемым и зависимой частью не нужна.'],
+    ['Сообщил техник','The coordinator, [said the technician], had left.','По словам техника, координатор ушёл.','Обе запятые отделяют вставную клаузу. В ней the technician называет источник. За её пределами остаётся The coordinator had left.']
+  ]}
+});
