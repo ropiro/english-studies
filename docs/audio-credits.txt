@@ -1,0 +1,21 @@
+Free Spoken Digit Dataset (FSDD)
+Jakobovski and FSDD contributors. Speakers: jackson (A), theo (B).
+https://github.com/Jakobovski/free-spoken-digit-dataset/tree/26eb9aaf76e81b692f806f9140c2d2777410d7a1/recordings
+https://github.com/Jakobovski/free-spoken-digit-dataset/blob/26eb9aaf76e81b692f806f9140c2d2777410d7a1/README.md
+
+Исходники и перечисленные ниже версии записей распространяются по лицензии
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+
+К записям добавлена тишина (120 мс в начале, 150 мс в конце).
+Выровнен уровень, WAV 8 кГц преобразован в MP3 24 кГц. Темп не менялся.
+Silence added, levels normalized and audio re-encoded. No change of speed.
+
+4_jackson_0.wav  →  v-acc-4-jackson-0.mp3
+4_jackson_1.wav  →  v-acc-4-jackson-1.mp3
+4_theo_0.wav  →  v-acc-4-theo-0.mp3
+4_theo_1.wav  →  v-acc-4-theo-1.mp3
+8_jackson_0.wav  →  v-acc-8-jackson-0.mp3
+8_jackson_1.wav  →  v-acc-8-jackson-1.mp3
+8_theo_0.wav  →  v-acc-8-theo-0.mp3
+8_theo_1.wav  →  v-acc-8-theo-1.mp3

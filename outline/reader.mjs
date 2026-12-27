@@ -47,14 +47,21 @@ function vowelMap(lines,formants){
   return `<div class="vowel-map"><svg viewBox="0 0 360 272" aria-hidden="true">${grid}${points}<text x="52" y="263">F1 ↓</text><text x="327" y="263" text-anchor="end">← F2</text></svg></div>`;
 }
 function listen(id,version) {
-  const {title,note,lines,blind=false,formants}=audioSets[id];
+  const {title,note,lines,blind=false,formants,corpus}=audioSets[id];
   const plot=formants?vowelMap(lines,formants):'';
-  const rows=lines.map(([clip,words,detail],i)=>`<div class="voice-row">
+  const recorded=corpus==='fsdd';
+  const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
+  const credit=recorded?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">FSDD · CC BY-SA 4.0</a>`:'';
+  const rows=lines.map(([clip,words,detail],i)=>{
+    const meta=recorded&&clip.match(/^v-acc-([48])-(jackson|theo)-([01])$/);
+    if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
+    return `<div class="voice-row"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
     <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
-    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div></div>`).join('');
+    <div class="transcript"${blind?" hidden":""}><span lang="en">${highlight(words)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div></div>`;
+  }).join('');
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>
   <div class="sound-line"><button class="reveal" aria-pressed="${blind}">${blind?"Показать":"Скрыть"} текст</button><button class="listen-all">Слушать подряд</button></div>
-  ${plot}${rows}<small>${note}</small><span class="audio-status" role="status"></span></figure>`;
+  ${order}${plot}${rows}<small>${note}${credit}</small><span class="audio-status" role="status"></span></figure>`;
 }
 function signal(keys,version){
   assert(keys.length===1||keys.length===2,'One or two recordings per plot');
@@ -64,6 +71,10 @@ function signal(keys,version){
     assert(name&&Object.hasOwn(signalNotes,key),'Unknown signal '+key);
     return {title:escape(name),note:escape(signalNotes[key]),url:`./audio/v-${key}.mp3?v=${version}`};
   });
+  if(clips.length===2&&clips[0].title===clips[1].title){
+    clips[0].title+=' · A';
+    clips[1].title+=' · B';
+  }
   const title=clips.map(c=>c.title).join(' / '),pair=clips.length===2;
   const selector=pair?`<div class="variation-line" role="group" aria-label="Записи для сравнения">${clips.map(({title,note},i)=>
     `<button lang="en" data-recording="${i}" data-description="${note}" aria-pressed="${i===0}">${title}</button>`).join('')}</div>`:'';

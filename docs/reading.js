@@ -297,7 +297,19 @@ const reading=(()=>{
     if(!button)return;
     if(button.matches('.toc-toggle'))return toggleSidebar();
     const box=button.closest('figure');
-    if(button.hasAttribute('data-voice')){
+    if(button.hasAttribute('data-order')){
+      stop();
+      const byWord=button.dataset.order==='word';
+      const key=({dataset:d})=>(byWord?d.word+d.speaker:d.speaker+d.word)+d.take;
+      const rows=Array.from(box.querySelectorAll('.voice-row')).sort((a,b)=>key(a).localeCompare(key(b)));
+      const end=box.querySelector('small');
+      rows.forEach((row,i)=>{
+        row.querySelector('.play').setAttribute('aria-label','Слушать вариант '+(i+1));
+        box.insertBefore(row,end);
+      });
+      box.querySelectorAll('[data-order]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
+      box.querySelector('.audio-status').textContent=byWord?'Сначала оба голоса для каждого слова.':'Сначала оба слова для каждого голоса.';
+    }else if(button.hasAttribute('data-voice')){
       stop();
       box.querySelector('.audio-status').textContent='';
       box.querySelectorAll('[data-voice]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));

@@ -14,7 +14,7 @@ const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).fil
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
 for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
-                  ...[...tracks.map(n=>'audio/'+n),'reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
+                  ...[...tracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
 const version=digest.digest('hex').slice(0,12);
@@ -254,7 +254,7 @@ for(const [file,special] of [['index.html',false],['special.html',true]]) {
   else fs.writeFileSync(url,html);
 }
 if(checking){
-  const files=['.nojekyll','audio','fonts','index.html','mark.svg','outline.css','outline.js','reading.css','reading.js','special.html'];
+  const files=['.nojekyll','audio','audio-credits.txt','fonts','index.html','mark.svg','outline.css','outline.js','reading.css','reading.js','special.html'];
   assert.deepEqual(fs.readdirSync(dest).sort(),files);
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
   assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),tracks);
@@ -271,7 +271,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','contact-force','object-properties'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','contact-force','object-properties','fabrication'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -289,7 +289,15 @@ if(checking){
   assert.deepEqual(plots,[['a-pay'],['a-bay'],['a-easy'],['a-sight'],['c-keyrms','c-skirms'],
     ['c-white','c-choose'],['c-backrms','c-bagrms'],['c-saferms','c-saverms'],['r-try','r-dry'],
     ['u-fitr','u-feetr'],['u-lot','u-thought'],['u-seatr','u-seedr'],['u-photograph','u-photography'],
-    ['u-mouth','u-goat'],['n-pool']]);
+    ['u-mouth','u-goat'],['n-pool'],['acc-write','acc-ride'],['acc-low','acc-high'],
+    ['acc-4-jackson-0','acc-4-theo-0'],['syl-text','syl-texts'],['syl-worked','syl-it']]);
+  const credit=fs.readFileSync(new URL('audio-credits.txt',dest),'utf8');
+  assert(credit.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
+  assert(book.includes('href="./audio-credits.txt?v='+version+'"'));
+  const takes=tracks.filter(name=>name.startsWith('v-acc-4-')||name.startsWith('v-acc-8-'));
+  assert.equal(takes.length,8);
+  assert.equal((book.match(/data-speaker=/g)||[]).length,8);
+  for(const name of takes)assert(credit.includes(name),'Missing credit for '+name);
   assert.equal((book.match(/class="vowel-map"/g)||[]).length,1);
   assert.deepEqual(Array.from(book.matchAll(/data-point="(\d+)"/g),m=>Number(m[1])),[0,1,2,3]);
   assert.equal(plots.length,(book.match(/data-trace=/g)||[]).length);
