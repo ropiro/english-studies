@@ -357,3 +357,11 @@
 .vowel-map [data-point] {font-size:18px;fill:#14485b}
 .vowel-map .selected {font-weight:750;text-decoration:underline}
 .vowel-map .selected circle {stroke:#14485b;stroke-width:3px;fill:white;r:8px}
+
+.terrain svg {
+  display:block;
+  width:100%;
+  max-width:27rem;
+  margin:1rem auto 0;
+  font:17px/1.2 system-ui,sans-serif;
+}

@@ -271,7 +271,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','contact-force','object-properties','fabrication','inhabited-space','journey-words'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -295,9 +295,11 @@ if(checking){
     ['str-banana'],['str-calculate'],['str-economy','str-economic'],['fam-sbb','fam-sb'],['fam-bearly','fam-blate'],
     ['rhy-rose','rhy-roseend'],['rhy-count'],['rhy-eagle'],['rhy-both','rhy-cle'],
     ['rhy-pause','rhy-less'],['rhy-name','rhy-namepause'],['con-gra','con-gra2'],
-    ['con-but','con-bt'],['str-canfull','con-negative']]);
-  assert.equal((book.match(/data-window=/g)||[]).length,31);
-  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,15);
+    ['con-but','con-bt'],['str-canfull','con-negative'],
+    ['wf-of','wf-ofless'],['wf-reader'],['wf-togo','wf-alone'],['wf-do'],['wf-pair','wf-know'],['wf-that'],
+    ['jun-me','jun-ask'],['jun-d1','jun-d2'],['jun-back'],['jun-toldh','jun-told'],['jun-daycl','jun-aimcl'],['jun-last','jun-las']]);
+  assert.equal((book.match(/data-window=/g)||[]).length,58);
+  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,27);
   const credit=fs.readFileSync(new URL('audio-credits.txt',dest),'utf8');
   assert.equal(credit.charCodeAt(0),0xfeff,'Missing UTF-8 marker in plain text credits');
   assert(credit.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
@@ -305,6 +307,15 @@ if(checking){
   assert(credit.includes('https://www.nasa.gov/historical-sounds/'));
   assert(book.includes('NASA · Источники записей'));
   for(const name of ['v-rhy-count.mp3','v-rhy-eagle.mp3'])assert(credit.includes(name),'Missing NASA credit for '+name);
+  assert(book.includes('LibriSpeech · CC BY 4.0'));
+  for(const item of ['v-wf-reader.mp3','1272-128104-0000.flac','John Rose','https://creativecommons.org/licenses/by/4.0/'])
+    assert(credit.includes(item),'Missing LibriSpeech credit for '+item);
+  assert(!books[0].includes('class="study compare terrain"'));
+  assert.equal((books[1].match(/class="study compare terrain"/g)||[]).length,1);
+  for(const id of ['route-0','route-1']){
+    assert(books[1].includes('aria-controls="'+id+'"'));
+    assert(books[1].includes('id="'+id+'" class="variant"'));
+  }
   const takes=tracks.filter(name=>/^v-(?:acc-[48]|str-[07])-/.test(name));
   assert.equal(takes.length,16);
   assert.equal((book.match(/data-speaker=/g)||[]).length,16);

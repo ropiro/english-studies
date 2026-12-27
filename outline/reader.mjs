@@ -46,12 +46,47 @@ function vowelMap(lines,formants){
   }).join('');
   return `<div class="vowel-map"><svg viewBox="0 0 360 272" aria-hidden="true">${grid}${points}<text x="52" y="263">F1 ↓</text><text x="327" y="263" text-anchor="end">← F2</text></svg></div>`;
 }
+function terrain(){
+  const routes=[
+    ['От станции',362,'M180 323l-9 13h18Z','Cross the bridge. Number 18 is on your left.','Переезжайте мост. Дом 18 будет слева.'],
+    ['Из центра',164,'M180 207l-9 -13h18Z','Stop before the bridge. Number 18 is on your right.','Остановитесь перед мостом. Дом 18 будет справа.']
+  ];
+  const buttons=routes.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="route-${i}" data-variant="${i}">${name}</button>`).join('');
+  const views=routes.map(([name,y,arrow,line,ru],i)=>`
+    <div id="route-${i}" class="variant" data-caption="${name}" ${i?'hidden':''}>
+      <svg viewBox="0 0 360 398" role="img" aria-label="Уэстфорд. ${name}. ${ru} Север сверху. Река течёт на восток. Дом на северном берегу западнее Милл-роуд. Библиотека южнее северной границы города, ферма севернее.">
+        <rect width="360" height="398" fill="#eef2e6"/>
+        <rect y="64" width="360" height="334" fill="#f7f4ed"/>
+        <path d="M0 64H360" stroke="#546244" stroke-width="2" stroke-dasharray="6 4"/>
+        <path d="M0 301Q82 276 180 287T360 274" fill="none" stroke="#acd6df" stroke-width="40"/>
+        <path d="M40 293l52 -6m-11 -7l11 7 -9 9" stroke="#19556b" stroke-width="3" fill="none"/>
+        <path d="M180 0V398" stroke="#ddd4c3" stroke-width="24"/>
+        <path d="M166 257V316M194 257V316" stroke="#5d5549" stroke-width="4"/>
+        <g fill="#28372f">
+          <path d="M27 27l-8 22 8 -5 8 5Z"/>
+          <rect x="198" y="23" width="15" height="15"/>
+          <rect x="198" y="102" width="15" height="15"/>
+          <circle cx="180" cy="164" r="7"/><circle cx="180" cy="362" r="7"/>
+          <text x="20" y="21">N</text><text x="224" y="37">Farm</text>
+          <text x="12" y="85">Town boundary</text><text x="224" y="116">Library</text>
+          <text x="10" y="170">Town centre</text><text x="208" y="222">Mill Road</text>
+          <text x="212" y="294">Bridge</text><text x="210" y="368">Station</text>
+        </g>
+        <path d="M180 ${y}V243H149" stroke="#a5371c" stroke-width="5" fill="none"/>
+        <path fill="#a5371c" d="${arrow}M143 243l12 -8v16Z M102 237l16 -13 16 13v20h-32Z"/>
+        <text x="118" y="251" fill="white" text-anchor="middle" font-weight="bold">18</text>
+      </svg>
+      <p class="spoken" lang="en">${line}</p><p class="translation">${ru}</p>
+    </div>`).join('');
+  return `<figure class="study compare terrain"><figcaption>Уэстфорд · схема без масштаба</figcaption><div class="variation-line" role="group" aria-label="Путь к дому 18">${buttons}</div><div aria-live="polite">${views}</div></figure>`;
+}
+
 function listen(id,version) {
   const {title,note,lines,blind=false,formants,corpus}=audioSets[id];
   const plot=formants?vowelMap(lines,formants):'';
   const recorded=corpus==='fsdd';
   const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
-  const credit=corpus==='nasa'?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">NASA · Источники записей</a>`:recorded?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">FSDD · CC BY-SA 4.0</a>`:'';
+  const credit=corpus==='librispeech'?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">LibriSpeech · CC BY 4.0</a>`:corpus==='nasa'?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">NASA · Источники записей</a>`:recorded?` <a href="./audio-credits.txt?v=${version}" target="_blank" rel="noopener">FSDD · CC BY-SA 4.0</a>`:'';
   const rows=lines.map(([clip,words,detail],i)=>{
     const meta=recorded&&clip.match(/^v-(?:acc|str)-([0478])-(jackson|theo)-([01])$/);
     if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
@@ -157,6 +192,7 @@ function render(md,sections,version){
     else if(l.startsWith(':::letters '))out.push(letterComparison(l.split(' ')[1],version));
     else if(l===':::glyphs')out.push(glyphs());
     else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
+    else if(l===':::terrain')out.push(terrain());
     else if(l.startsWith(':::signal '))out.push(signal(l.split(' ').slice(1),version));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));
     else if(/^(?:\||>|- )/.test(l)){

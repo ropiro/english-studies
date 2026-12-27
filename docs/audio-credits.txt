@@ -39,3 +39,13 @@ Intermediate copies and excerpt timings:
 https://github.com/sajided/nasa-spaceapp-2026/blob/261ed0dfc78ab4563481e620e901406195346cfc/scripts/prepare-mission-audio.mjs
 s2-03b.m4a 2.350–9.355 s and s4-04b.m4a 0–9.590 s. Short fades, level adjustment,
 trailing silence on the exchange and MP3 encoding. No change of speed.
+
+LibriSpeech · CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Oscar Wilde, Reviews, 35. A ‘Jolly’ Art Critic. Read by John Rose for LibriVox.
+https://librivox.org/reviews-by-oscar-wilde/
+https://www.gutenberg.org/files/14240/14240-h/14240-h.htm
+V. Panayotov, G. Chen, D. Povey and S. Khudanpur, LibriSpeech: An ASR corpus
+based on public domain audio books (2015). https://www.openslr.org/12/
+1272-128104-0000.flac → v-wf-reader.mp3
+https://github.com/QwenLM/Qwen-Audio/blob/b50fb958438081d36e1a14e93dbbc2f329c7f10e/assets/audio/1272-128104-0000.flac
+Level adjusted and re-encoded as mono MP3 24 kHz. Speed unchanged.
