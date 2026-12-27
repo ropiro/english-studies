@@ -271,7 +271,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     return chapters.find(c=>c.id===id).subsections;
   });
