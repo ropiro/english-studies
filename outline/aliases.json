@@ -68,5 +68,6 @@
   "contents-analysis-language-system": "contents-language-system",
   "contents-analysis-writing-system-entry": "contents-writing-system-entry",
   "contents-analysis-utterance-units": "contents-utterance-units",
-  "contents-analysis-speech-writing": "contents-speech-writing"
+  "contents-analysis-speech-writing": "contents-speech-writing",
+  "contents-analysis-lexeme": "contents-lexeme"
 }
