@@ -16,7 +16,7 @@ const liveTracks=tracks.filter(name=>!archivedTracks.includes(name));
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['gates.json','pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
                   ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
@@ -287,7 +287,7 @@ if(checking){
   assert(!/для конспекта|скопировать конспект|распечатать конспект|note-tools|data-copy|data-print/i.test(book));
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
-  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
+  const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
     assert(available.has(id),'Missing listening manuscript '+id);
     const pageBook=books[Number(thematic.some(part=>part.chapters.some(c=>c.id===id)))];
     return chapters.find(c=>c.id===id).subsections.map(section=>({section,pageBook}));
@@ -311,16 +311,24 @@ if(checking){
       return curves;
     }),counts,chapter+' contours by section');
   }
-  assert.equal((books[0].match(/class="pitch-cut"/g)||[]).length,17,'Spoken phrase boundaries');
-  assert.equal((books[0].match(/data-phrase-start=/g)||[]).length,29,'Timed phrases');
+  assert.equal((books[0].match(/class="pitch-cut"/g)||[]).length,18,'Spoken phrase boundaries');
+  assert.equal((books[0].match(/data-phrase-start=/g)||[]).length,31,'Timed phrases');
   const contours=JSON.parse(fs.readFileSync(new URL('pitch.json',import.meta.url),'utf8'));
   const pitchRows=[...books[0].matchAll(/data-sound="\.\/audio\/([^?]+)\.mp3\?[^"]+"[^\n]*\n[^\n]*<svg class="pitch"/g)];
   assert.deepEqual([...new Set(pitchRows.map(m=>m[1]))].sort(),Object.keys(contours).sort());
-  assert.equal(pitchRows.length,82,'Check the number of F0 plots');
+  assert.equal(pitchRows.length,83,'Check the number of F0 plots');
   for(const [id,count] of Object.entries({'time-register':3,'time-retelling':4,'event-reading':4,'event-deadline':4,'focus-calendar':3,'focus-log':3,'sg-invite':3,'sg-date':3})){
     assert.equal(books[0].split('aria-controls="'+id+'-').length-1,count,id);
     for(let i=0;i<count;i++)assert(books[0].includes('id="'+id+'-'+i+'" class="variant"'),id);
   }
+  const sourceGates=JSON.parse(fs.readFileSync(new URL('gates.json',import.meta.url),'utf8'));
+  const gatedRows=[...books[0].matchAll(/<div class="voice-row gated-row">[\s\S]*?data-sound="\.\/audio\/([^?]+)\.mp3\?[^"]+"/g)];
+  const intervals=Object.fromEntries(gatedRows.map(m=>[m[1],[...m[0].matchAll(/data-gate-start="(\d+)" data-gate-end="(\d+)"/g)].map(g=>g.slice(1).map(Number))]));
+  assert.deepEqual(Object.keys(intervals).sort(),Object.keys(sourceGates).sort());
+  assert.deepEqual(intervals,{
+    'v-sp-break':[[0,1990],[1990,3280]],'v-hw-pay':[[0,478]],'v-hw-payment':[[0,316],[0,388]],
+    'v-hw-pavement':[[0,439],[0,501]],'v-hw-part':[[0,478],[0,600]],'v-hw-partner':[[0,418],[0,438],[0,513]]
+  },'Listening intervals');
   const plots=Array.from(book.matchAll(/data-trace="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+"(?: data-second="\.\/audio\/v-([^?]+)\.mp3\?v=[^"]+")?/g),
     m=>m.slice(1).filter(Boolean));
   assert.deepEqual(plots,[['a-pay'],['a-bay'],['a-easy'],['a-sight'],['c-keyrms','c-skirms'],
@@ -334,9 +342,9 @@ if(checking){
     ['rhy-pause','rhy-less'],['rhy-name','rhy-namepause'],['con-gra','con-gra2'],
     ['con-but','con-bt'],['str-canfull','con-negative'],
     ['wf-of','wf-ofless'],['wf-reader'],['wf-togo','wf-alone'],['wf-do'],['wf-pair','wf-know'],['wf-that'],
-    ['jun-me','jun-ask'],['jun-d1','jun-d2'],['jun-back'],['jun-toldh','jun-told'],['jun-daycl','jun-aimcl'],['jun-last','jun-las']]);
-  assert.equal((book.match(/data-window=/g)||[]).length,58);
-  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,27);
+    ['jun-me','jun-ask'],['jun-d1','jun-d2'],['jun-back'],['jun-toldh','jun-told'],['jun-daycl','jun-aimcl'],['jun-last','jun-las'],['str-7-jackson-0','str-7-theo-0'],['acc-4-jackson-0','acc-4-theo-0']]);
+  assert.equal((book.match(/data-window=/g)||[]).length,60);
+  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,28);
   const credit=fs.readFileSync(new URL('audio-credits.txt',dest),'utf8');
   assert.equal(credit.charCodeAt(0),0xfeff,'Missing UTF-8 marker in plain text credits');
   assert(credit.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
@@ -355,7 +363,7 @@ if(checking){
   }
   const takes=tracks.filter(name=>/^v-(?:acc-[48]|str-[07])-/.test(name));
   assert.equal(takes.length,16);
-  assert.equal((book.match(/data-speaker=/g)||[]).length,16);
+  assert.equal((book.match(/data-speaker=/g)||[]).length,32);
   for(const name of takes)assert(credit.includes(name),'Missing credit for '+name);
   assert.equal((book.match(/class="vowel-map"/g)||[]).length,1);
   assert.deepEqual(Array.from(book.matchAll(/data-point="(\d+)"/g),m=>Number(m[1])),[0,1,2,3]);

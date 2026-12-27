@@ -84,6 +84,7 @@ function terrain(){
 
 // Milliseconds from the start of the decoded MP3, then F0 samples at 10 ms.
 // Zero is a missing estimate. Never draw a line through it.
+const gateSources=JSON.parse(fs.readFileSync(new URL('gates.json',import.meta.url),'utf8'));
 const contours=JSON.parse(fs.readFileSync(new URL('pitch.json',import.meta.url),'utf8'));
 function phrasedText(words,cuts){
   if(!cuts.length)return highlight(words);
@@ -116,7 +117,8 @@ function contour(clip,detail,cuts){
 }
 
 function listen(id,version) {
-  const {title,note,lines,blind=false,formants,corpus,pitch}=audioSets[id];
+  const {title,note,lines,blind=false,formants,corpus,pitch,gates}=audioSets[id];
+  if(gates)assert.equal(gates.length,lines.length,id);
   const plot=formants?vowelMap(lines,formants):'';
   const recorded=corpus==='fsdd';
   const order=recorded?`<div class="variation-line" role="group" aria-label="Порядок записей"><button data-order="word" aria-pressed="true">По словам</button><button data-order="speaker" aria-pressed="false">По голосам</button></div>`:'';
@@ -125,8 +127,17 @@ function listen(id,version) {
     assert(!cuts.length||pitch,clip);
     const meta=recorded&&clip.match(/^v-(?:acc|str)-([0478])-(jackson|theo)-([01])$/);
     if(recorded)assert(meta,'Missing digit, speaker or take in '+clip);
-    return `<div class="voice-row"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
-    <button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="Слушать вариант ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>
+    if(gates){
+      const recorded=gateSources[clip];
+      assert(recorded&&recorded[1]===createHash('sha256').update(fs.readFileSync(new URL('../docs/audio/'+clip+'.mp3',import.meta.url))).digest('hex'),'Gated recording changed: '+clip);
+    }
+    const gateButtons=gates?gates[i].map(([label,start,end])=>{
+      assert(label.trim()&&Number.isInteger(start)&&Number.isInteger(end)&&start>=0&&end>start,id);
+      assert(end<=gateSources[clip][0],clip);
+      return `<button data-gate-start="${start}" data-gate-end="${end}" aria-pressed="false">${escape(label)}</button>`;
+    }).join(''):'';
+    return `<div class="voice-row${gates?' gated-row':''}"${meta?` data-word="${meta[1]}" data-speaker="${meta[2]}" data-take="${meta[3]}"`:''}>
+    ${gates?'<div class="gate-options" role="group" aria-label="Участки записи, вариант '+(i+1)+'">'+gateButtons:''}<button class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-label="${gates?'Слушать запись целиком, вариант':'Слушать вариант'} ${i+1}" aria-pressed="false"><span class="play-icon" aria-hidden="true"></span><span class="play-text">${gates?'Целиком':'Слушать'}</span></button>${gates?'</div>':''}
     <div class="transcript"${blind?" hidden":""}><span lang="en">${phrasedText(words,cuts)}</span> <span>${escape(detail)}${formants?' F1 ≈ '+formants[i][0]+' Гц, F2 ≈ '+formants[i][1]+' Гц.':''}</span></div>${pitch?contour(clip,detail,cuts):''}</div>`;
   }).join('');
   return `<figure class="study audio-study${blind?" blind":""}"><figcaption>${title}</figcaption>

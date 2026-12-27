@@ -75,14 +75,23 @@ const reading=(()=>{
     }
   }
   // Decode the same MP3 as the listening exercise. Time zero includes leading silence.
-  let segment, audioContext;
+  let segment, audioContext, pendingGate;
+  const gateBuffers=new Map();
+  function resetGate(){
+    const request=pendingGate;
+    pendingGate=null;
+    if(request){
+      request.button.textContent=request.label;
+      request.button.setAttribute('aria-pressed','false');
+    }
+  }
   function stopSegment(){
     if(!segment)return;
-    const {source,button,started}=segment;
+    const {source,button,started,label='Слушать участок'}=segment;
     segment=null;
     source.onended=null;
     if(started)source.stop();
-    button.textContent='Слушать участок';
+    button.textContent=label;
     button.setAttribute('aria-pressed','false');
   }
   // 6 ms Hann window, zero padded to 512 samples at 24 kHz. Return power by bin.
@@ -263,11 +272,60 @@ const reading=(()=>{
       delete box.dataset.loading;
     }
   }
+  // Play a bounded portion of the very same decoded recording.
+  async function playGate(button){
+    const same=pendingGate?.button===button||segment?.button===button;
+    stop();
+    if(same)return;
+    const url=button.closest('.voice-row').querySelector('.play').dataset.sound;
+    const status=button.closest('figure').querySelector('.audio-status');
+    const req={button,label:button.textContent};
+    status.textContent='';
+    pendingGate=req;
+    button.textContent='Стоп';
+    button.setAttribute('aria-pressed','true');
+    try{
+      audioContext??=new AudioContext();
+      const ready=audioContext.resume();
+      if(!gateBuffers.has(url)){
+        const promise=fetch(url).then(r=>{
+          if(!r.ok)throw Error('audio unavailable');
+          return r.arrayBuffer();
+        }).then(bytes=>audioContext.decodeAudioData(bytes))
+          .catch(e=>{gateBuffers.delete(url);throw e;});
+        gateBuffers.set(url,promise);
+      }
+      const [buffer]=await Promise.all([gateBuffers.get(url),ready]);
+      if(pendingGate!==req)return;
+      const start=Number(button.dataset.gateStart)/1000;
+      const end=Number(button.dataset.gateEnd)/1000;
+      if(!(end>start&&start>=0&&end<=buffer.duration+.002))throw Error('invalid listening interval');
+      const duration=Math.min(end,buffer.duration)-start;
+      const source=audioContext.createBufferSource(), gain=audioContext.createGain();
+      source.buffer=buffer;
+      source.connect(gain);gain.connect(audioContext.destination);
+      const now=audioContext.currentTime, fade=Math.min(.008,duration/3);
+      gain.gain.setValueAtTime(0,now);
+      gain.gain.linearRampToValueAtTime(1,now+fade);
+      gain.gain.setValueAtTime(1,now+duration-fade);
+      gain.gain.linearRampToValueAtTime(0,now+duration);
+      segment={source,button,started:false,label:req.label};
+      pendingGate=null;
+      source.onended=()=>{if(segment?.source===source)stopSegment();};
+      source.start(now,start,duration);
+      segment.started=true;
+    }catch{
+      if(pendingGate!==req&&segment?.button!==button)return;
+      resetGate();stopSegment();
+      status.textContent='Участок не воспроизвёлся. Можно открыть запись целиком.';
+    }
+  }
   let pitchFrame;
   function stop(){
     cancelAnimationFrame(pitchFrame);
     playing?.closest('.voice-row')?.querySelector('.phrase-current')?.classList.remove('phrase-current');
     playing?.closest(".voice-row")?.querySelector(".pitch-now")?.setAttribute("visibility","hidden");
+    resetGate();
     stopSegment();
     if(sound){
       sound.onended=null;
@@ -275,7 +333,7 @@ const reading=(()=>{
       sound=null;
     }
     if(playing){
-      playing.querySelector('.play-text').textContent='Слушать';
+      playing.querySelector('.play-text').textContent=playing.closest('.gated-row')?'Целиком':'Слушать';
       playing.setAttribute('aria-pressed','false');
       playing=null;
     }
@@ -354,7 +412,7 @@ const reading=(()=>{
         box.insertBefore(row,end);
       });
       box.querySelectorAll('[data-order]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
-      box.querySelector('.audio-status').textContent=byWord?'Сначала оба голоса для каждого слова.':'Сначала оба слова для каждого голоса.';
+      box.querySelector('.audio-status').textContent=byWord?'Сначала оба голоса для каждого слова.':'Сначала слова каждого голоса.';
     }else if(button.hasAttribute('data-voice')){
       stop();
       box.querySelector('.audio-status').textContent='';
@@ -363,7 +421,8 @@ const reading=(()=>{
     }else if(button.hasAttribute('data-variant')){
       box.querySelectorAll('[data-variant]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
       box.querySelectorAll('.variant').forEach(x=>x.hidden=x.id!==button.getAttribute('aria-controls'));
-    }else if(button.matches('.play'))play(button);
+    }else if(button.matches('[data-gate-end]'))playGate(button);
+    else if(button.matches('.play'))play(button);
     else if(button.matches('.listen-all')) {
       if(sequence===button)stop();
       else play(box.querySelector('.play:not([hidden])'),button);
