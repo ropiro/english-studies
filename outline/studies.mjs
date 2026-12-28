@@ -2417,3 +2417,34 @@ Object.assign(studies,{
   ['Когда?','Maya didn’t send the revised file [on Friday]. She sent it [on Thursday].','Майя отправила исправленный файл не в пятницу. Она отправила его в четверг.','Исполнитель, действие и документ остались прежними. Продолжение исправляет дату.']
  ]}
 });
+
+Object.assign(studies,{
+ 'cite-site':{title:'Два действия в вопросе с where',variants:[
+  ['В статье','Where should we [cite] the study?','Где нам сослаться на исследование?','Место в статье выбирают для ссылки. Даже если ответ будет in the introduction, действие остаётся тем же — сослаться.'],
+  ['На плане','Where should we [site] the clinic?','Где нам разместить клинику?','Для здания выбирают место. Здесь site — глагол со значением «разместить». В ответе может появиться near the station.']
+ ]},
+ 'monday-reply':{title:'Что запланировано на понедельник?',variants:[
+  ['Ответ','We’ll [let you know on Monday] whether we can start.','В понедельник мы сообщим, сможем ли начать.','В календарь попадает ответ. Содержание ответа ещё неизвестно.'],
+  ['Начало','We’ll [start on Monday].','Мы начнём в понедельник.','На понедельник назначено начало эксперимента. Эта строка по-прежнему говорит о будущем.'],
+  ['Обсуждение','We’ll [meet on Monday] to discuss the start date.','В понедельник мы встретимся, чтобы обсудить дату начала.','Обсуждение может закончиться без решения. Дата начала выступает предметом разговора.']
+ ]},
+ 'only-then':{title:'Одна и та же формулировка решения в сообщении и в вопросе',variants:[
+  ['Решение','We [rejected] the second condition.','Мы отклонили второе условие.','В сообщении о прошлом время выражено формой rejected. Мы ещё ничего не узнали о моменте отказа или о решениях других участников.'],
+  ['Вопрос','[Did we reject] the second condition?','Мы отклонили второе условие?','Прошлое теперь выражено формой did перед we. Слово reject осталось без окончания. Ответ может быть и отрицательным.'],
+  ['Момент','[Then] we rejected the second condition.','Тогда мы отклонили второе условие.','Then задаёт момент. Подлежащее we по-прежнему предшествует rejected.'],
+  ['Только тогда','[Only then did we reject] the second condition.','Только тогда мы отклонили второе условие.','Более ранний отказ исключён. Из-за начального ограничения времени понадобилось did перед we. Автор утверждает, что отказ состоялся.'],
+  ['Только мы','[Only we] rejected the second condition.','Только мы отклонили второе условие.','Из рассматриваемых участников отказались только мы. Группа only we стоит перед rejected. Вопрос о времени остался открытым.']
+ ]},
+ 'editor-questions':{title:'Что мы подтверждаем, когда отвечаем об одном редакторе?',variants:[
+  ['Готовность','The editor of the journal [is ready].','Редактор журнала готова.','Is the editor of the journal ready? — Yes, she is. Для отрицания — She is not ready. В ответе is связывает Миру с признаком ready.'],
+  ['Обычная работа','The editor of the journal [checks] the figures.','Редактор журнала проверяет цифры.','Does the editor of the journal check the figures? — Yes, she does. Отрицание — She does not check the figures. Окончание у checks исчезает, поскольку число и лицо уже выражены в does.'],
+  ['Результат','The editor of the journal [has checked] the figures.','Редактор журнала уже проверила цифры.','Has the editor of the journal checked the figures? — Yes, she has. Отрицание — She has not checked the figures. За has остаётся причастие checked.'],
+  ['В процессе','The editor of the journal [is checking] the figures.','Редактор журнала сейчас проверяет цифры.','Is the editor of the journal checking the figures? — Yes, she is. Отрицание — She is not checking the figures. Восстанавливаем занятие Миры в данный момент.'],
+  ['Возможность','The editor of the journal [can check] the figures.','Редактор журнала может проверить цифры.','Can the editor of the journal check the figures? — Yes, she can. Отрицание — She cannot check the figures. Слово can оставляет открытым вопрос, сделает ли она это.']
+ ]},
+ 'editor-gap':{title:'Какая часть сообщения неизвестна?',variants:[
+  ['Всё известно','[The editor] checked [the figures].','Редактор проверила цифры.','Действие названо в прошедшем времени. Слева от checked назван тот, кто проверял, справа — предмет проверки.'],
+  ['Кто?','[Who] checked the figures?','Кто проверил цифры?','Подставим The editor вместо Who. В прошедшем времени checked сохраняет форму. Вопросительное слово само служит подлежащим.'],
+  ['Что?','[What] [did] the editor [check]?','Что проверила редактор?','Ответ The figures займёт в сообщении место после смыслового глагола. В вопросе есть своё подлежащее the editor, а перед ним стоит did.']
+ ]}
+});

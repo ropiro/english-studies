@@ -544,7 +544,7 @@ function verifyReading(parts,html){
   for(const [id,body] of editions){
     for(const fragment of body.split('<div class="reading-block">').slice(1)){
       const ids=Array.from(fragment.matchAll(/<section class="passage" id="([^"]+)"/g),m=>m[1]);
-      assert(ids.length,id);
+      assert.equal(ids.length,1,'Each section needs its own immediate analysis in '+id);
       const next=Array.from(fragment.matchAll(/rel="next" href="#([^"]+)"/g),m=>m[1]);
       assert(next.length<=1,id);
       const node={ids,next:next[0],fragment};

@@ -328,27 +328,6 @@ function contentsSelect(keys,letters=false){
   return `<select class="topic-choice${letters?' letter-choice':''}" aria-label="${label}"><option value="">${label}</option>${options}</select>`;
 }
 
-// Keep each argument with its prerequisites. A block never grows when a
-// neighbouring manuscript is added. Only split at matching ## boundaries.
-function courseBlocks(c){
-  // The early examples about groups use heads and embedding. The opening
-  // noun contrasts need both countability and definiteness.
-  const together={
-    category:[5], 'first-nouns':[2],
-    'clause-basics':[5],
-    frames:[c.subsections.length], 'event-context':[c.subsections.length]
-  };
-  const blocks=[];
-  let start=0;
-  for(const end of together[c.id]||[]){
-    assert(start<end&&end<=c.subsections.length,c.id);
-    blocks.push(c.subsections.slice(start,end));
-    start=end;
-  }
-  return blocks.concat(c.subsections.slice(start).map(s=>[s]));
-}
-
-// The manuscript pair keeps separate sources and stable subsection/heading IDs.
 // A named turn is one independently explained question, followed by its analysis.
 function pairPassages(theory,examples,keys,other,id){
   const split=html=>html.split(/(?=<section class="passage")/);
@@ -398,7 +377,7 @@ export function printBook(parts,version,anchors,available){
       analysis:fs.readFileSync(analysis(c.id),'utf8').trim()};
     const lecture=/^:::turn /m.test(sources.read);
     assert.equal(lecture,/^:::turn /m.test(sources.analysis),c.id);
-    const blocks=lecture?c.subsections.map(s=>[s]):courseBlocks(c);
+    const blocks=c.subsections.map(s=>[s]);
     for(const kind of lecture?['read']:['read','analysis']){
         const theory=kind==='read';
         const part=parts.find(p=>p.chapters.includes(c));
