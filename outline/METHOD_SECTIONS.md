@@ -140,9 +140,11 @@
 
 [В этой редакции](https://ropiro.github.io/english-studies/#analysis-section-grapheme-17lhh46-442akh) Добавлено сопоставление ship, mishear и hothouse в конспекте предыдущей главы.
 
-### [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling) · 0 из 5
+### [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling) · 1 из 5
 
 **План** [Различение омофонов, омонимов и сходных по написанию слов](https://ropiro.github.io/english-studies/#chapter-lexical-spelling)
+
+В [записи согласных](https://ropiro.github.io/english-studies/#analysis-write-consonants) сопоставляются одинаково звучащие *tax / tacks* и *guest / guessed*. В обоих случаях можно восстановить основу и определить роль последнего согласного.
 
 В разборе главы [«Подсчёт букв и фонем. Омофоны и омографы»](https://ropiro.github.io/english-studies/#read-grapheme) уже выбраны cite, site и sight по трём фразам. В плане орфографии возвращается та же тройка.
 

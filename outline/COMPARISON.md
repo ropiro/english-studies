@@ -11,7 +11,7 @@
 | [Испанский, 59ac0e2](https://github.com/ropiro/spanish-atlas/tree/59ac0e2cea1665947df4b97fb71bcad457109a44/outline) | 43 | 220 | 792 | 3 571 |
 | [Испанский, 61fb4af](https://github.com/ropiro/spanish-atlas/tree/61fb4af2fbf15c73365fc9d7a17acc3fabce7c75/outline) | 51 | 238 | 893 | 4 123 |
 | [Английский до пересмотра, 7a1981c](https://github.com/ropiro/english-studies/tree/7a1981c044d43a5537d5768abd57be1776f0b2c6/outline) | 73 | 316 | 951 | 3 499 |
-| [Английский после пересмотра](program.json) | 78 | 376 | 1 465 | 6 195 |
+| [Английский после пересмотра](program.json) | 78 | 376 | 1 465 | 6 197 |
 
 Количество названий показывает степень детализации плана. Оно не измеряет время на освоение, трудность, качество объяснений или уровень владения. В одном языке отдельная крупная тема может соответствовать нескольким разным конструкциям другого языка. Поэтому набор разделов определяется английским материалом.
 
@@ -56,7 +56,7 @@
 | [Связная речь и интонация](https://ropiro.github.io/english-studies/#part-prosody) | 59 | 96 | +37 |
 | [Восприятие и понимание устной речи](https://ropiro.github.io/english-studies/#part-listening) | 35 | 44 | +9 |
 | [Правила чтения](https://ropiro.github.io/english-studies/#part-script) | 107 | 266 | +159 |
-| [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling) | 52 | 110 | +58 |
+| [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling) | 52 | 112 | +60 |
 | [Написание основ, окончаний и словообразовательных суффиксов](https://ropiro.github.io/english-studies/#part-morphemes) | 81 | 129 | +48 |
 | [Лексическое значение слова и его описание в словаре](https://ropiro.github.io/english-studies/#part-lexicon) | 67 | 86 | +19 |
 | [Способы словообразования и строение сложных слов](https://ropiro.github.io/english-studies/#part-formation) | 74 | 82 | +8 |
@@ -124,7 +124,7 @@
 | [Структура и язык научной статьи и монографии](https://ropiro.github.io/english-studies/#part-academic-reading) | 53 | 89 | +36 |
 | [Язык университетской лекции, семинара и преподавательского отзыва](https://ropiro.github.io/english-studies/#part-university) | 33 | 58 | +25 |
 | [Сопоставление источников и проверка независимости свидетельств](https://ropiro.github.io/english-studies/#part-sources) | 40 | 49 | +9 |
-| **Итого** | 3 499 | 6 195 | +2 696 |
+| **Итого** | 3 499 | 6 197 | +2 698 |
 
 ## Сверка с испанской программой по областям
 

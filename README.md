@@ -4,7 +4,7 @@
 
 [Методический аудит](outline/METHOD_AUDIT.md) · [Примеры по 72 разделам](outline/METHOD_SECTIONS.md) · [Порядок изучения и проверка рукописей](outline/PEDAGOGY.md) · [Предыдущая редактура оглавления](outline/TOPICS.md)
 
-Академическая программа включает 72 раздела и 345 глав. У 47 глав есть теория и разбор, из них 41 можно читать подряд с начала. В режиме [«Только лекции»](https://ropiro.github.io/english-studies/#lectures) остальные шесть показаны отдельно. Во введении четыре главы, 24 подраздела и 200 тем.
+Академическая программа включает 72 раздела и 345 глав. У 48 глав есть теория и разбор, из них 41 можно читать подряд с начала. В режиме [«Только лекции»](https://ropiro.github.io/english-studies/#lectures) остальные семь показаны отдельно. Во введении четыре главы, 24 подраздела и 200 тем.
 
 - [Первая фраза и первый вопрос](https://ropiro.github.io/english-studies/#read-english)
 - [Форма, значение и роль слова](https://ropiro.github.io/english-studies/#read-language-system)
@@ -35,6 +35,8 @@
 В разделе о времени и виде глагола открыты [Время события, момент речи и точка отсчёта](https://ropiro.github.io/english-studies/#read-time-reference) и [Типы ситуаций и предельность действия](https://ropiro.github.io/english-studies/#read-event). По двум наблюдениям за работой в архиве можно установить, что происходило в разные моменты. Чтобы решить, закончена ли работа, потребуются дополнительные сведения.
 
 За первым пробелом можно также отдельно читать [историю английского](https://ropiro.github.io/english-studies/#read-english-history) и [разновидности языка](https://ropiro.github.io/english-studies/#read-english-varieties). [Синтаксические функции и смысловые роли](https://ropiro.github.io/english-studies/#read-frames) следуют за валентностью глагола. [Отсылка к участникам и время события в цитате и пересказе](https://ropiro.github.io/english-studies/#read-event-context) следуют за прямой и косвенной речью.
+
+[Запись согласных в основе слова](https://ropiro.github.io/english-studies/#read-write-consonants) открывает орфографию. За восемью правилами следует [разбор](https://ropiro.github.io/english-studies/#analysis-write-consonants) в том же порядке. В каждом пункте есть переходы между его правилом и объяснением. [Сверка с источниками и границы охвата](outline/ORTHOGRAPHY.md).
 
 Каждая тема читается целиком, вместе с примерами и разборами. Оглавление открывается кнопкой над текстом. Браузер сохраняет место чтения при доступном локальном хранилище. В части глав есть конспекты, которые можно скопировать. В [лекции о значении слова](https://ropiro.github.io/english-studies/#read-word-context) можно сопоставить [три сообщения о решении комитета](https://ropiro.github.io/english-studies/#analysis-section-word-context-1s6hui9-turn-outcome).
 

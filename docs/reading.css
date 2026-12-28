@@ -424,7 +424,8 @@
 
 /* One heading and one scroll per topic. Chapter titles remain in the menu. */
 @media screen {
-  .edition:not(.reference-book) .essay > :is(h2,.reading-context) {
+  .edition:not(.reference-book,#read-write-consonants) .essay > h2,
+  .edition:not(.reference-book) .essay > .reading-context {
     position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); overflow:hidden;
   }
   .edition .essay h3, .reference-book .essay h2 {
@@ -472,4 +473,29 @@
 @media print {
  .reference-book .letter-list {display:none}
  .reference-book .letter-entry[hidden] {display:block!important}
+}
+
+/* Rules and worked readings share one scroll, with optional links between them. */
+#read-write-consonants .essay > h2 {font-size:clamp(1.6rem,3vw,2.25rem)}
+#read-write-consonants .essay > h2::after {display:none}
+#read-write-consonants .spelling-part > h3 {
+  border-top:4px solid var(--paper); padding-top:.7em;
+  font-size:clamp(1.4rem,2.1vw,1.75rem); margin:0 0 1.1em;
+}
+#read-write-consonants .spelling-part + .spelling-part {margin-top:3rem}
+#read-write-consonants .passage + .passage:not(.spelling-part) {
+  border-top:1px solid #ccc9c4; padding-top:1.4rem; margin-top:1.5rem;
+}
+#read-write-consonants .passage > [aria-level="4"] {
+  border:none; padding:0; font-size:1.24em; margin:0 0 1em;
+}
+#read-write-consonants .passage > [aria-level="5"] {font-size:1.1em}
+#read-write-consonants .spelling-pair {
+  display:inline-flex; min-height:44px; align-items:center;
+  font-size:.94rem; text-decoration:underline; text-underline-offset:.2em;
+}
+#analysis-write-consonants .spelling-pair {margin:-.85rem 0 .65rem}
+#analysis-write-consonants .spelling-pair + h4 {margin-top:.7rem}
+@media print {
+  #read-write-consonants .spelling-pair {display:none}
 }

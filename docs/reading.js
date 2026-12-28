@@ -43,6 +43,70 @@ const reading=(()=>{
     menu.prepend(alias);
     examples.remove();
   }
+  // This chapter is read in two continuous passes. Move the original content
+  // (including its search targets, notes and controls) into one reading block.
+  const spelling=host.querySelector('#read-write-consonants[data-lecture]');
+  if(spelling){
+    const blocks=Array.from(spelling.querySelectorAll('.reading-block'));
+    const first=blocks[0], next=blocks.at(-1).querySelector('.after-text');
+    const examples=first.querySelector('.first-example');
+    const menu=spelling.querySelector('.chapter-list');
+    const topics=Array.from(menu.querySelectorAll('.section-jump'));
+    function part(id,title){
+      const section=document.createElement('section');
+      section.className='passage spelling-part';
+      section.id=id;
+      const heading=document.createElement('h3');
+      heading.tabIndex=-1;
+      heading.textContent=title;
+      section.append(heading);
+      return section;
+    }
+    function jump(target,label,topic){
+      const link=document.createElement('a');
+      link.href='#'+target.id;
+      link.className=topic?'spelling-pair':'chapter-jump';
+      link.textContent=label;
+      if(topic)link.setAttribute('aria-label',label+' · '+topic);
+      return link;
+    }
+    const theory=part('theory-write-consonants','Теория');
+    const analysis=part(examples.id,'Разбор');
+    examples.replaceWith(...examples.childNodes);
+    topics[0].before(jump(theory,'Теория'));
+    const analysisLinks=[jump(analysis,'Разбор')];
+    blocks.forEach((block,i)=>{
+      const rule=block.querySelector('.passage');
+      const [worked,...more]=rule.querySelectorAll('.worked');
+      const heading=rule.querySelector('h3');
+      const title=heading.textContent;
+      heading.setAttribute('aria-level','4');
+      heading.prepend((i+1)+'. ');
+      for(const sub of rule.querySelectorAll('h4'))sub.setAttribute('aria-level','5');
+      worked.classList.add('passage');
+      worked.prepend(heading.cloneNode(true),jump(rule,'К правилу',title));
+      worked.append(...more);
+      analysis.append(worked);
+      rule.append(jump(worked,'К разбору',title));
+      theory.append(rule);
+      const link=topics[i].cloneNode(true);
+      link.href='#'+worked.id;
+      analysisLinks.push(link);
+      if(i)block.remove();
+    });
+    topics.at(-1).after(...analysisLinks);
+    first.querySelector('.after-text')?.remove();
+    first.append(theory,analysis);
+    if(next)first.append(next);
+    // On reload a browser can restore a pixel offset calculated before the
+    // final font metrics. Long sections amplify the error on narrow screens.
+    const initial=document.getElementById(location.hash.slice(1));
+    if(initial?.closest('.spelling-part'))window.addEventListener('pageshow',()=>{
+      document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+        if(active===spelling&&!host.hidden&&location.hash==='#'+initial.id)initial.scrollIntoView({block:'start'});
+      }));
+    },{once:true});
+  }
   const guide=document.getElementById('alphabet');
   const letters=guide?.querySelectorAll('.letter-entry')||[];
   function chooseLetter(target){
@@ -83,7 +147,9 @@ const reading=(()=>{
       node.matches('.attached-example')?node.closest('.reading-block').querySelector('h3').textContent+' · Разбор':node.querySelector('h2,h3').textContent;
     const link=position.querySelector('a');
     link.href='#'+node.id;
-    link.textContent=label+' →';
+    const part=node.closest('.spelling-part');
+    const prefix=part?(part===node?chapter.querySelector('h2'):part.querySelector('h3')).textContent+' · ':'';
+    link.textContent=prefix+label+' →';
     position.querySelector('span').textContent=chapter===guide?'Продолжить · Алфавит':'Продолжить · Лекция';
     position.hidden=node.id==='read-english';
   }
@@ -554,12 +620,13 @@ const reading=(()=>{
       if(!box.closest('[hidden]'))showTrace(box);
     });
     sections=Array.from(block.querySelectorAll('.passage,.explanation-part[id],.passage h4[id]'));
-    document.title=(active===guide?active.querySelector('h2'):block.querySelector('h3')).textContent+' · English';
+    const heading=active===guide||active===spelling?active.querySelector('h2'):block.querySelector('h3');
+    document.title=heading.textContent+' · English';
     const section=target.closest('.recap[id],.letter-entry h4[id],.passage h4[id],.worked,.first-example,.explanation-part[id],.passage');
     if(section) section.scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
     if(focus){
-      const destination=!section?(active===guide?active.querySelector('h2'):block.querySelector('h3')):section.matches('.passage')?section.querySelector('h3'):
+      const destination=!section?heading:section.matches('.passage')?section.querySelector('h3'):
         section.matches('.explanation-part')?section.querySelector(':scope > h4')||section:section;
       if(destination.matches('.recap'))destination.tabIndex=-1;
       (menu?.open?menu.querySelector('summary'):destination).focus({preventScroll:true});

@@ -33,6 +33,30 @@ function comparison(id) {
   const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
   return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="false">Сравнить все</button></div><div aria-live="polite">${texts}</div></figure>`;
 }
+function finalK(){
+  const forms=[
+    ['pa','ck','pæk','пачка','пачки','Краткий /æ/ записан одной буквой, за ним сразу /k/.'],
+    ['boo','k','bʊk','книга','книги','Краткий /ʊ/ записан двумя буквами oo.'],
+    ['comi','c','ˈkɒmɪk','комикс','комиксы','Основа оканчивается безударным -ic.'],
+    ['bi','ke','baɪk','велосипед','велосипеды','Буква e уже была в обозначении гласного /aɪ/ вместе с i.'],
+    ['techni','que','tekˈniːk','метод','методы','Буквы que вместе обозначают конечное /k/.'],
+    ['bo','x','bɒks','коробка','коробки','В основе уже есть /s/ в составе /ks/.']
+  ];
+  const choices=(key,label,options)=>'<div class="variation-line" role="group" aria-label="'+label+'">'+
+    options.map((word,i)=>'<button type="button" data-'+key+'="'+i+'" aria-pressed="'+(i===0)+'">'+escape(word)+'</button>').join('')+'</div>';
+  const pairs=forms.map(([start,end,ipa,one,many,why],i)=>[false,true].map(plural=>{
+    const suffix=end==='x'?'es':'s', word=start+end;
+    const phonemes=ipa+(plural?(end==='x'?'ɪz':'s'):'');
+    const detail=plural?(end==='x'?' У прибавленного -es есть свой гласный /ɪ/.':' У прибавленного -s нет своего гласного. После /k/ слышится /s/.'):'';
+    const split=plural?word+' + '+suffix:'Основа целиком';
+    return '<div data-pair="'+i+Number(plural)+'"'+(i||plural?' hidden':'')+'><p lang="en" class="spoken">'+
+      (plural?word+'<mark>'+suffix+'</mark>':start+'<mark>'+end+'</mark>')+' /'+phonemes+'/</p>'+
+      '<p class="translation">'+(plural?many:one)+' · '+split+'</p><p class="explanation">'+why+detail+'</p></div>';
+  }).join('')).join('');
+  return '<figure class="study agreement spelling-matrix"><figcaption>Конец основы и показатель числа</figcaption>'+
+    choices('head','Основа',forms.map(([start,end])=>start+end))+
+    choices('work','Число',['Единственное','Множественное'])+'<div aria-live="polite" aria-atomic="true">'+pairs+'</div></figure>';
+}
 function editorAgreement(){
   const choices=(key,label,singular,plural)=>
     `<div class="variation-line" role="group" aria-label="${label}"><button type="button" data-${key}="0" aria-pressed="true">${singular}</button><button type="button" data-${key}="1" aria-pressed="false">${plural}</button></div>`;
@@ -251,6 +275,8 @@ function render(md,sections,version){
     if(l.startsWith(':::turn ')){
       assert(next>0 && /^:::turn [a-z][a-z0-9-]*$/.test(l),l);
       out.push('<!--turn '+l.slice(8)+'-->');
+    }else if(l===':::matrix final-k'){
+      out.push(finalK());
     }else if(l===':::matrix editors'){
       out.push(editorAgreement());
     }else if(l.startsWith(':::recap ')){

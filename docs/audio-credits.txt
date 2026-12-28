@@ -64,3 +64,6 @@ v-noun-article-university.mp3 · v-noun-article-annual.mp3 · v-noun-article-pag
 
 book / books, room / rooms, page / pages — шесть отдельных произнесений для раздела о звучании окончаний. Синтез речи Flite (https://github.com/festvox/flite), голос slt, американский английский. Подготовка через FFmpeg, MP3, моно, 24 кГц, 64 кбит/с.
 v-sw-base-book.mp3, v-sw-base-books.mp3, v-sw-base-room.mp3, v-sw-base-rooms.mp3, v-sw-base-page.mp3, v-sw-base-pages.mp3.
+
+Запись согласных в основе слова. Синтетическая американская речь Flite, голос slt (https://github.com/festvox/flite), отдельные исходные фразы, MP3, моно, 16 кГц. Интервалы в ten names и ten aims относятся только к этим двум сигналам.
+v-sp-back.mp3, v-sp-bank.mp3, v-sp-bake.mp3, v-sp-tax.mp3, v-sp-tacks.mp3, v-sp-dinner.mp3, v-sp-necessary.mp3, v-sp-unnecessary.mp3, v-sp-unnamed.mp3, v-sp-names.mp3, v-sp-aims.mp3.

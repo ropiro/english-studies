@@ -354,10 +354,24 @@ if(checking){
   for(const [,key,body] of notes){
     assert(body.includes('class="copy-recap"') && body.includes('role="status"') && (body.match(/<p>/g)||[]).length>=2,key);
   }
-  for(const sub of ['english','english-history','english-varieties'].flatMap(id=>chapters.find(c=>c.id===id).subsections)){
+  for(const sub of ['english','english-history','english-varieties','write-consonants'].flatMap(id=>chapters.find(c=>c.id===id).subsections)){
     assert(books[0].includes('id="recap-analysis-'+anchors.get(sub)+'-1"'),sub.title);
   }
   for(const pair of ['00','01','10','11'])assert(books[0].includes('data-pair="'+pair+'"'));
+  // A single rule and a complete worked text per heading. The reader moves
+  // these pairs to the two parts of one chapter without cloning controls.
+  const spelling=published.split('id="read-write-consonants"')[1].split('</article>')[0];
+  const pairs=spelling.split('<div class="reading-block">').slice(1);
+  assert.equal(pairs.length,sections.get('spelling').chapters[0].subsections.length);
+  for(const block of pairs){
+    for(const token of ['class="explanation-part"','class="worked"','class="recap"'])
+      assert.equal(block.split(token).length,2,'A spelling topic needs one '+token);
+    assert(block.includes('class="study compare"'),'A spelling topic is missing its comparison');
+  }
+  const matrix=spelling.split('class="study agreement spelling-matrix"')[1].split('</figure>')[0];
+  const choices=key=>Array.from(matrix.matchAll(new RegExp('data-'+key+'="([0-9]+)"','g')),m=>m[1]);
+  assert.deepEqual(choices('pair'),choices('head').flatMap(head=>choices('work').map(n=>head+n)));
+  assert.equal(new Set(choices('pair')).size,12);
   const usedAudio=Array.from(book.matchAll(/data-sound="\.\/audio\/([^?]+)\?v=/g), m=>m[1]);
   assert.deepEqual([...new Set(usedAudio)].sort(),tracks);
   const listeningSections=['first-voice','form-in-speech','phoneme','transcription','speech-signal','consonants','sonorants','vowels','vowel-notation','accent-systems','syllables','stress','stress-families','speech-rhythm','connected-speech','weak-forms','junction','tone-unit','focus','spoken-structure','hearing-words','hearing-phrases','hearing-gaps','listener-text','grapheme','morpheme','contact-force','object-properties','fabrication','inhabited-space','journey-words','landscape'].flatMap(id=>{
@@ -421,9 +435,9 @@ if(checking){
     ['rhy-pause','rhy-less'],['rhy-name','rhy-namepause'],['con-gra','con-gra2'],
     ['con-but','con-bt'],['str-canfull','con-negative'],
     ['wf-of','wf-ofless'],['wf-reader'],['wf-togo','wf-alone'],['wf-do'],['wf-pair','wf-know'],['wf-that'],
-    ['jun-me','jun-ask'],['jun-d1','jun-d2'],['jun-back'],['jun-toldh','jun-told'],['jun-daycl','jun-aimcl'],['jun-last','jun-las'],['str-7-jackson-0','str-7-theo-0'],['acc-4-jackson-0','acc-4-theo-0']]);
-  assert.equal((book.match(/data-window=/g)||[]).length,60);
-  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,28);
+    ['jun-me','jun-ask'],['jun-d1','jun-d2'],['jun-back'],['jun-toldh','jun-told'],['jun-daycl','jun-aimcl'],['jun-last','jun-las'],['str-7-jackson-0','str-7-theo-0'],['acc-4-jackson-0','acc-4-theo-0'],['sp-names','sp-aims']]);
+  assert.equal((book.match(/data-window=/g)||[]).length,62);
+  assert.equal((book.match(/aria-label="Участки речи"/g)||[]).length,29);
   const credit=fs.readFileSync(new URL('audio-credits.txt',dest),'utf8');
   assert.equal(credit.charCodeAt(0),0xfeff,'Missing UTF-8 marker in plain text credits');
   assert(credit.includes('https://creativecommons.org/licenses/by-sa/4.0/'));
