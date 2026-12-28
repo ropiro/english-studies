@@ -3,16 +3,63 @@ const reading=(()=>{
   const host=document.getElementById('reading');
   const sheets=document.getElementById('sheets');
   let active, observer, sound, playing, sequence, sections=[];
-  const compact=matchMedia('(max-width:930px)');
   const title=document.title;
-  const preference='english.reading.sidebar.hidden';
   const aliases=JSON.parse(host.dataset.aliases);
   const bookmark='english.reading.last-section'+(document.getElementById('back')?'.special':'');
   const position=document.getElementById('last-read');
-  // Some explanations begin with prose, without a heading. Give each pair a
-  // stable target before resolving either the saved position or an incoming URL.
+  // Legacy manuscripts have one explanation and one analysis per topic.
+  // Move the existing nodes, keeping every fragment and every audio player.
+  for(const examples of host.querySelectorAll('.edition[data-kind="analysis"]')){
+    const lesson=document.getElementById('read-'+examples.id.slice(9));
+    const blocks=lesson.querySelectorAll('.reading-block');
+    const parts=examples.querySelectorAll('.reading-block');
+    if(blocks.length!==parts.length||!blocks.length)continue;
+    const menu=lesson.querySelector('.chapter-list');
+    for(const select of examples.querySelectorAll('.topic-choice')){
+      const existing=menu.querySelector(select.matches('.recap-choice')?'.recap-choice':'.topic-choice:not(.recap-choice)');
+      if(existing)existing.append(...Array.from(select.children).slice(1));
+      else menu.prepend(select);
+    }
+    parts.forEach((part,i)=>{
+      const block=blocks[i];
+      block.querySelector('.after-text')?.remove();
+      part.querySelector('.theory-back')?.remove();
+      const section=part.querySelector('.passage');
+      section.classList.add('attached-example');
+      section.querySelector('h3').textContent='Разбор';
+      if(!i){
+        const anchor=document.createElement('div');
+        anchor.id=examples.id;
+        examples.removeAttribute('id');
+        anchor.className='first-example';
+        anchor.tabIndex=-1;
+        anchor.append(...part.childNodes);
+        block.append(anchor);
+      }else block.append(...part.childNodes);
+    });
+    const oldMenu=examples.querySelector('.contents');
+    const alias=document.createElement('span');
+    alias.id=oldMenu.id;
+    menu.prepend(alias);
+    examples.remove();
+  }
+  const guide=document.getElementById('alphabet');
+  const letters=guide?.querySelectorAll('.letter-entry')||[];
+  function chooseLetter(target){
+    const entry=target.closest('.letter-entry');
+    for(const row of letters)row.hidden=row!==entry;
+    for(const link of guide.querySelectorAll('.letter-list a')){
+      if(link.hash==='#'+target.id)link.setAttribute('aria-current','true');
+      else link.removeAttribute('aria-current');
+    }
+    guide.querySelector('h2').textContent=entry?'Английский алфавит · '+target.id.slice(-1).toUpperCase():'Английский алфавит';
+    const back=guide.querySelector('.outline-return');
+    back.href=entry?'#alphabet':'#catalog';
+    back.textContent=entry?'← К алфавиту':'← К программе';
+    if(entry)remember(target);
+  }
+  // Keep old question links and saved positions in continuous reading mode.
   const groups=new WeakMap();
-  let currentQuestion=null;
   for(const passage of host.querySelectorAll('.edition[data-lecture] .passage')){
     const parts=Array.from(passage.querySelectorAll(':scope > .explanation-part'));
     if(parts.length<2||parts.some(part=>!part.nextElementSibling?.matches('.worked,.first-example')))continue;
@@ -30,13 +77,14 @@ const reading=(()=>{
   }
   let saved=null;
   function showBookmark(node){
-    if(!position||!node||!host.contains(node)||!node.matches('.edition,.passage,.passage h4[id],.explanation-part[id]'))return;
+    if(!position||!node||!host.contains(node)||!node.matches('.edition,.passage,.passage h4[id],.letter-entry h4[id],.explanation-part[id]'))return;
     const chapter=node.closest('.edition');
-    const label=node.matches('.explanation-part')?questionName(node):node.matches('h4')?node.textContent:node.querySelector('h2,h3').textContent;
+    const label=node.matches('.explanation-part')?questionName(node):node.matches('h4')?node.textContent:
+      node.matches('.attached-example')?node.closest('.reading-block').querySelector('h3').textContent+' · Разбор':node.querySelector('h2,h3').textContent;
     const link=position.querySelector('a');
     link.href='#'+node.id;
     link.textContent=label+' →';
-    position.querySelector('span').textContent='Продолжить · '+(chapter.dataset.lecture?'Лекция':chapter.dataset.kind==='read'?'Теория':'Разборы');
+    position.querySelector('span').textContent=chapter===guide?'Продолжить · Алфавит':'Продолжить · Лекция';
     position.hidden=node.id==='read-english';
   }
   try{
@@ -49,32 +97,6 @@ const reading=(()=>{
     try{localStorage.setItem(bookmark,saved);}catch{}
     showBookmark(node);
   }
-  let collapsed=false;
-  try {collapsed=localStorage.getItem(preference)==='yes';} catch {}
-  function fit(){
-    if(!active)return;
-    const nav=active.querySelector('.contents');
-    const toggle=active.querySelector('.toc-toggle');
-    const hidden=collapsed&&!compact.matches;
-    active.classList.toggle('reading-alone',hidden);
-    nav.hidden=hidden;
-    nav.open=!collapsed&&!compact.matches;
-    toggle.textContent=hidden?'Показать оглавление':'Скрыть оглавление';
-    toggle.setAttribute('aria-expanded',String(!hidden));
-  }
-  function toggleSidebar(){
-    const lines=Array.from(active.querySelectorAll('.essay h2,.reading-block:not([hidden]) :is(h3,h4,p,table,figure,li)'));
-    const baseline=host.querySelector('.edition:not([hidden]) .chapters-nav').getBoundingClientRect().top+56;
-    const ref=lines.find(el=>el.getBoundingClientRect().bottom>=baseline);
-    const before=ref?.getBoundingClientRect().top;
-    const reading=window.scrollY>64;
-    collapsed=!collapsed;
-    try{localStorage.setItem(preference,collapsed?'yes':'no');}catch{}
-    fit();
-    if(ref&&reading)window.scrollBy(0,ref.getBoundingClientRect().top-before);
-    mark();
-  }
-  compact.addEventListener('change',fit);
   function mark() {
     if (!active || host.hidden) return;
 
@@ -83,18 +105,20 @@ const reading=(()=>{
     if(!shown.length)return;
     const visible=shown.filter(section=>section.getBoundingClientRect().top<=top);
     const target=window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4 ? shown.at(-1) : visible.at(-1);
-    remember(currentQuestion||target||(active.querySelector('.reading-block')===sections[0].closest('.reading-block')?active:sections[0]));
+    remember(target||(active.querySelector('.reading-block')===sections[0].closest('.reading-block')?active:sections[0]));
     const prev=active.querySelector('[aria-current="location"]');
-    const current=visible.findLast(el=>el.matches('.passage,[data-major]'));
+    const current=visible.findLast(el=>el.matches('.passage:not(.attached-example),[data-major]'))||sections[0];
     const next=current&&active.querySelector('.chapter-list a[href="#'+current.id+'"]');
     if(prev===next)return;
     prev?.removeAttribute('aria-current');
     next?.setAttribute('aria-current','location');
-    if(next&&!compact.matches&&!collapsed){
-      const nav=next.closest('nav'), rect=next.getBoundingClientRect();
-      if(rect.top<nav.getBoundingClientRect().top||rect.bottom>nav.getBoundingClientRect().bottom) nav.scrollTop+=rect.top-nav.getBoundingClientRect().top-nav.clientHeight/2;
-    }
   }
+  host.addEventListener('toggle',event=>{
+    if(!event.target.matches('.contents[open]'))return;
+    const panel=event.target.querySelector('.chapter-list');
+    const current=panel.querySelector('[aria-current="location"]');
+    panel.scrollTop=current&&current.offsetTop>panel.clientHeight-64?current.offsetTop-panel.clientHeight/3:0;
+  },true);
   // Decode the same MP3 as the listening exercise. Time zero includes leading silence.
   let segment, audioContext, pendingGate;
   const gateBuffers=new Map();
@@ -420,7 +444,6 @@ const reading=(()=>{
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
-    if(button.matches('.toc-toggle'))return toggleSidebar();
     if(button.matches('.copy-recap')){
       const card=button.closest('.recap');
       const source=card.querySelector('.recap-body');
@@ -492,86 +515,14 @@ const reading=(()=>{
     }
   });
   window.addEventListener('pagehide',stop);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active&&compact.matches){
-    const details=active.querySelector('.contents');
-    if(details.open){details.open=false;details.querySelector('summary').focus({preventScroll:true});}
-  }});
-  document.addEventListener('click',e=>{if(active&&compact.matches&&!e.target.closest('.contents'))active.querySelector('.contents').open=false;});
-  function showQuestions(block,target){
-    const passage=block.querySelector('.passage');
-    const parts=groups.get(passage);
-    currentQuestion=null;
-    if(!parts)return;
-    const index=Math.max(0,parts.findIndex(part=>part.contains(target)||part.nextElementSibling.contains(target)));
-    const part=parts[index];
-    const whole=passage.classList.contains('whole-lecture');
-    if(!whole)currentQuestion=part;
-    for(const item of parts){
-      item.hidden=item.nextElementSibling.hidden=!whole&&item!==part;
-    }
-    const after=block.querySelector('.after-text');
-    if(after)after.hidden=!whole&&index<parts.length-1;
-
-    let bar=passage.querySelector('.question-bar');
-    if(!bar){
-      bar=document.createElement('nav');
-      bar.className='question-bar';
-      bar.setAttribute('aria-label','Вопросы лекции');
-      passage.querySelector('h3').after(bar);
-      const foot=document.createElement('nav');
-      foot.className='question-next';
-      foot.setAttribute('aria-label','Переход между вопросами');
-      passage.append(foot);
-    }
-    const foot=passage.querySelector('.question-next');
-    foot.replaceChildren();
-    foot.hidden=whole;
-    const count=document.createElement('strong');
-    count.textContent=whole?'Лекция целиком':'Вопрос '+(index+1)+' из '+parts.length;
-    bar.replaceChildren(count);
-    if(!whole){
-      for(const delta of [-1,1]){
-        const neighbour=parts[index+delta];
-        if(!neighbour)continue;
-        const arrow=document.createElement('a');
-        const label=delta<0?'Предыдущий вопрос':'Следующий вопрос';
-        const name=questionName(neighbour);
-        arrow.href='#'+neighbour.id;
-        arrow.textContent=delta<0?'←':'→';
-        arrow.setAttribute('aria-label',label+'. '+name);
-        arrow.title=name;
-        bar.append(arrow);
-        const link=document.createElement('a');
-        link.href=arrow.hash;
-        const direction=document.createElement('span');
-        direction.textContent=delta<0?'← '+label:label+' →';
-        link.append(direction,name);
-        foot.append(link);
-      }
-      const note=part.querySelector('.recap[id]')||part.nextElementSibling.querySelector('.recap[id]');
-      if(note){
-        const recap=document.createElement('a');
-        recap.href='#'+note.id;
-        recap.textContent='Конспект';
-        bar.append(recap);
-      }
-    }
-    const mode=document.createElement('button');
-    mode.type='button';
-    mode.className='question-mode';
-    mode.textContent=whole?'По вопросам · '+(index+1)+' из '+parts.length:'Лекция целиком';
-    mode.dataset.questionId=part.id;
-    bar.append(mode);
-  }
-  host.addEventListener('click',event=>{
-    const button=event.target.closest('.question-mode');
-    if(!button)return;
-    const passage=button.closest('.passage');
-    passage.classList.toggle('whole-lecture');
-    const part=document.getElementById(button.dataset.questionId);
-    open(part,false);
-    passage.querySelector('.question-bar').scrollIntoView({block:'start'});
-    passage.querySelector('.question-mode').focus({preventScroll:true});
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const menu=active?.querySelector('.contents[open]');
+    if(menu){menu.open=false;menu.querySelector('summary').focus({preventScroll:true});}
+  });
+  document.addEventListener('click',e=>{
+    const menu=active?.querySelector('.contents[open]');
+    if(menu&&!menu.contains(e.target))menu.open=false;
   });
   function open(target,focus){
     stop();
@@ -587,22 +538,31 @@ const reading=(()=>{
     if(ref)ref.open=true;
     const block=target.closest('.reading-block')||active.querySelector('.reading-block');
     for(const item of active.querySelectorAll('.reading-block'))item.hidden=item!==block;
-    showQuestions(block,target);
+    if(active===guide)chooseLetter(target);
+    const menu=active.querySelector('.contents');
+    if(menu)menu.open=menu.contains(target);
+    const back=active.querySelector('.outline-return');
+    if(active.id==='read-writing-system-entry'){
+      const ref=block.querySelector('[data-reference]');
+      for(const row of menu.querySelector('.chapter-list').children){
+        row.hidden=row.matches('.reference-topics')?!ref:!!ref;
+      }
+      back.href=ref?'#alphabet':'#row-script';
+      back.textContent=ref?'← К алфавиту':'← К программе';
+    }
     block.querySelectorAll('.signal').forEach(box=>{
       if(!box.closest('[hidden]'))showTrace(box);
     });
     sections=Array.from(block.querySelectorAll('.passage,.explanation-part[id],.passage h4[id]'));
-    document.title=active.querySelector('h2').textContent+(active.dataset.kind==='analysis'?' · Разборы':'')+' · English';
-    fit();
-    const section=target.closest('.recap[id],.passage h4[id],.worked,.first-example,.explanation-part[id],.passage');
-    const jump=currentQuestion===section&&section?section.parentElement.querySelector('.question-bar'):section;
-    if(jump)jump.scrollIntoView({block:'start'});
+    document.title=(active===guide?active.querySelector('h2'):block.querySelector('h3')).textContent+' · English';
+    const section=target.closest('.recap[id],.letter-entry h4[id],.passage h4[id],.worked,.first-example,.explanation-part[id],.passage');
+    if(section) section.scrollIntoView({block:'start'});
     else window.scrollTo(0,0);
     if(focus){
-      const destination=!section?active.querySelector('h2'):section.matches('.passage')?section.querySelector('h3'):
+      const destination=!section?(active===guide?active.querySelector('h2'):block.querySelector('h3')):section.matches('.passage')?section.querySelector('h3'):
         section.matches('.explanation-part')?section.querySelector(':scope > h4')||section:section;
       if(destination.matches('.recap'))destination.tabIndex=-1;
-      destination.focus({preventScroll:true});
+      (menu?.open?menu.querySelector('summary'):destination).focus({preventScroll:true});
     }
     if(typeof IntersectionObserver!=='undefined'){
       observer=new IntersectionObserver(mark,{rootMargin:'-20% 0px -65% 0px'});

@@ -1,5 +1,5 @@
 // Static course export. Only chapters with a corresponding manuscript open for reading.
-import {manuscript,analysis,printBook,tracks} from './reader.mjs';
+import {manuscript,analysis,printBook,tracks,referenceStart} from './reader.mjs';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { strict as assert } from 'node:assert';
@@ -137,12 +137,12 @@ function catalog(special){
   const sheets=new Map();
   const planned='<span class="planned">План</span>';
   for(const [i,p] of program.entries()){
-    const preview=[],rows=[];
+    const preview=[],plans=[],rows=[];
     const readyChapters=p.chapters.filter(c=>available.has(c.id));
     const hasText=readyChapters.length>0;
     for(const c of p.chapters){
       const ready=available.has(c.id);
-      preview.push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}${!ready&&hasText?planned:''}</a>`);
+      (ready||!hasText?preview:plans).push(`<a href="#${ready?'read':'chapter'}-${c.id}">${label(c.title)}</a>`);
       const links=c.subsections.map(s=>{
         const key=anchors.get(s);
         const title=label(s.title);
@@ -154,16 +154,21 @@ function catalog(special){
       });
       const heading=ready?`<a href="#read-${c.id}">${label(c.title)}</a>`:label(c.title);
       rows.push(`<div class="chapter" id="chapter-${c.id}" tabindex="-1">${ready?'':'<div class="plan-label">План главы</div>'}<h3>${heading}</h3>
-${links.join('\n')}</div>`);
+${links.slice(0,referenceStart(c)).join('\n')}
+${links.length>referenceStart(c)?'<div hidden>'+links.slice(referenceStart(c)).join('')+'</div>':''}</div>`);
     }
     function nearby(delta,rel,text){
       const ref=program[i+delta];
       return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
     }
     const title=label(p.title);
+    const single=groups.some(g=>g.blocks.length===1&&g.blocks[0]===p.id);
+    const rest=plans.length?`<details class="syllabus-rest"><summary>В плане · ${count(plans.length,'глава','главы','глав')}</summary><div class="columns">${plans.join('')}</div></details>`:'';
+    const intro=`<div class="intro"><h3><a class="heading" href="#part-${p.id}">${title}${hasText?'':planned}</a></h3></div>`;
     sheets.set(p.id,`<section class="sheet" id="row-${p.id}" tabindex="-1">
-      <div class="intro"><h3><a class="heading" href="#part-${p.id}">${title}${hasText?'':planned}</a></h3></div>
-      <div class="preview"><div class="columns">${preview.join('\n')}</div></div></section>`);
+${single?'':intro}
+      <div class="preview"><div class="columns">${preview.join('\n')}</div>${rest}</div>
+      ${single?`<a class="all-topics" href="#part-${p.id}" aria-label="Все темы · ${title}">Все темы раздела →</a>`:''}</section>`);
     programs.push(`<section class="program" id="part-${p.id}" tabindex="-1" hidden>
       <div class="program-intro"><a href="#row-${p.id}">← Все разделы</a><h2>${title}</h2></div>
       <div class="program-content" id="reader-${p.id}">${rows.join('\n')}
@@ -184,7 +189,7 @@ ${links.join('\n')}</div>`);
       const ready=all.filter(c=>available.has(c.id)).length;
       const status=!ready?'План':ready===all.length?'Лекции':`Глав с лекциями · ${ready} из ${all.length}`;
       body.push(`<details class="course-unit"><summary class="discipline" id="unit-${group.id}"><span>${label(group.title)}</span><small>${status}</small></summary>`);
-      index.push(`<h3 class="stage">${label(group.title)}</h3>`);
+      if(parts.length>1)index.push(`<h3 class="stage">${label(group.title)}</h3>`);
       for(const p of parts){
         body.push(sheets.get(p.id));
         index.push(`<a href="#part-${p.id}">${label(p.title)}${p.chapters.some(c=>available.has(c.id))?'':planned}</a>`);
@@ -195,6 +200,7 @@ ${links.join('\n')}</div>`);
     index.push('</details>');
   }
   if(!special){
+    index.unshift('<a href="#alphabet">Справочник · Алфавит A–Z</a>');
     // Keep the continuous sequence separate from chapters beyond the first gap.
     const sequence=[],standalone=[];
     let beyondGap=false;
@@ -213,6 +219,7 @@ ${links.join('\n')}</div>`);
     const route=`<nav class="view-links" aria-label="Обзор курса">
         <a id="catalog" href="#catalog" aria-controls="full-program" aria-current="page">Оглавление</a>
         <a id="lectures" href="#lectures" aria-controls="lecture-route">Только лекции</a>
+        <a href="#alphabet">Алфавит</a>
       </nav>
       <a id="read-now" href="#read-${first.id}"><strong>Начать курс</strong><span>${label(first.subsections[0].title)}</span></a>
       <div id="lecture-route" hidden>
@@ -254,7 +261,7 @@ function page(special){
   <link rel="stylesheet" href="./reading.css?v=${version}">
   <script defer src="./reading.js?v=${version}"></script>
   <script defer src="./outline.js?v=${version}"></script>
-  <noscript><style>.tools,.view-links,.toc-toggle{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
+  <noscript><style>.tools,.view-links{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
 </head>
 <body>
   <header class="mast">
@@ -321,7 +328,16 @@ if(checking){
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
   assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),liveTracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
-  assert.equal((book.match(/<article /g)||[]).length,2*available.size-lectures.size);
+  assert.equal((book.match(/<article /g)||[]).length,2*available.size-lectures.size+1);
+  assert.equal((published.match(/id="alphabet"/g)||[]).length,1);
+  assert.equal((published.match(/class="letter-entry"/g)||[]).length,26);
+  assert.equal((published.match(/data-reference hidden/g)||[]).length,3);
+  assert.deepEqual(sections.get('units').chapters.map(c=>c.id),['lexeme','category']);
+  assert.deepEqual(sections.get('script').chapters.slice(0,3).map(c=>c.id),['writing-system-entry','grapheme','morpheme']);
+  assert(published.includes('href="#alphabet">Алфавит</a>'));
+  assert(!published.includes('class="toc-toggle"'));
+  for(const heading of published.matchAll(/<details class="contents"([^>]*)>/g))assert(!/\bopen\b/.test(heading[1]));
+  for(const letter of 'abcdefghijklmnopqrstuvwxyz')assert(published.includes('href="#read-letter-'+letter+'"'));
   for(const doc of [page(false),page(true)]){
     assert(!/Цель главы|Цель раздела|course-start|Читать подраздел|С чего начать|Порядок изучения|<details class="(?:sub|chapter)"/i.test(doc));
   }
@@ -560,6 +576,8 @@ function verifyReading(parts,html){
   for(const [i,c] of chain.entries()){
     if(!available.has(c.id))continue;
     const queue=c.subsections.map(s=>anchors.get(s));
+    const after=chain[i+1];
+    const nextChapter=after&&(available.has(after.id)?'read-':'chapter-')+after.id;
     let target='read-'+c.id;
     while(queue.length){
       const theory=links.get(target);
@@ -572,6 +590,10 @@ function verifyReading(parts,html){
         assert(theory.fragment.includes('id="analysis-'+keys[0]+'"'),target);
         assert(theory.fragment.indexOf('class="explanation-part"')<theory.fragment.indexOf('class="worked"'),target);
         target=theory.next;
+        if(queue.length&&queue.length===c.subsections.length-referenceStart(c)){
+          assert.equal(target,nextChapter,'The course must skip the alphabet reference');
+          target='read-'+queue[0];
+        }
         if(queue.length)assert.equal(target,'read-'+queue[0]);
         continue;
       }
@@ -583,8 +605,7 @@ function verifyReading(parts,html){
       target=example.next;
       if(queue.length)assert.equal(target,'read-'+queue[0]);
     }
-    const after=chain[i+1];
-    assert.equal(target,after&&(available.has(after.id)?'read-':'chapter-')+after.id,c.id);
+    assert.equal(target,referenceStart(c)<c.subsections.length?'alphabet':nextChapter,c.id);
   }
   assert.equal(seen.size,new Set(links.values()).size);
   console.log('Verified '+seen.size+' reading blocks, including section boundaries.');

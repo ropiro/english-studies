@@ -104,11 +104,12 @@
 .after-text a + span { margin-top:1.6rem }
 .after-text span { display:block; font-size:.9rem; margin-bottom:.4rem }
 .after-text a { display:inline-block; font-size:1.18em; line-height:1.4; font-weight:700 }
-@media (max-width:930px) {
+@media screen {
   .edition { --offset: calc(var(--mast) + 4rem); display:block; padding-top:0 }
   .chapters-nav,.essay { max-width:42rem; margin:0 auto }
   .chapters-nav {
     z-index: 2;
+    max-height:none;
     display: flex;
     align-items:center;
     justify-content:space-between;
@@ -118,7 +119,7 @@
     top:var(--mast);
     overflow:visible;
     border-bottom:1px solid #c0c0c0;
-    margin-bottom: 1.3rem;
+    margin-bottom: 1.1rem;
   }
   .contents > summary { display:block; padding:.78rem 1.2rem .78rem 0; text-align:right; line-height:1.24 }
   .contents > summary::before, .contents > summary::after { right:0; width:12px; top:50% }
@@ -223,11 +224,7 @@
 .transcript span + span{color:#454341}
 .audio-status {font-size:.9em}
 .audio-status a {text-decoration:underline}
-@media(min-width:931px){
-  .edition .chapters-nav {scrollbar-width:thin}
-  .edition .contents {margin-right:.5rem}
-}
-@media(max-width:930px){
+@media screen{
  .edition {--offset:calc(var(--mast) + 4rem)}
  .contents>summary {min-height:44px}
  .chapter-list {box-shadow:0 15px 20px -20px #0006}
@@ -256,18 +253,6 @@
 }
 
 
-/* Reading with or without the chapter list */
-.toc-toggle {display:none}
-@media screen and (min-width:931px) {
-  .edition .chapters-nav {scrollbar-width:thin}
-  .nav-options {position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 .4rem;background:white;padding-bottom:.6rem;font-size:.81rem}
-  .chapters-nav .outline-return,.toc-toggle {display:inline-flex;align-items:center;min-height:38px;margin:0;padding:0}
-  .toc-toggle {text-decoration:underline;text-underline-offset:.2em;color:#484540}
-  .toc-toggle:hover {color:var(--ink)}
-  .reading-alone {--offset:calc(var(--mast) + 4.3rem);grid-template-columns:minmax(0,42rem);padding-top:0}
-  .reading-alone .chapters-nav {top:var(--mast);z-index:2;max-height:none;overflow:visible;margin-bottom:1.55rem}
-  .reading-alone .nav-options {position:static;font-size:.93rem;min-height:48px;border-bottom:1px solid #ccc;padding-bottom:0}
-}
 .essay p>strong:only-child {font-weight:700}
 .essay .principle {margin-block:1.6em;padding:.1em 0 .1em 1em;border-left:4px solid var(--paper);line-height:1.55}
 @media print{
@@ -353,7 +338,6 @@
 .chapter-list {min-width:0}
 .topic-choice {display:block;box-sizing:border-box;font:inherit;line-height:1.3;color:var(--ink);border:1px solid #bbb6b1;border-radius:0;background-color:#fff;width:100%;max-width:100%;min-width:0;min-height:44px;padding:.65rem .6rem;margin:0 0 1rem;text-overflow:ellipsis;cursor:pointer}
 .topic-choice:focus-visible {outline:2px solid var(--ink);outline-offset:-2px}
-.essay .letter-choice {max-width:24rem;font-size:1rem;margin-block:1.5rem}
 @media (max-width:930px){.topic-choice{font-size:1rem;margin:.5rem 0 .85rem}}
 @media print {.topic-choice {display:none!important}}
 
@@ -438,18 +422,19 @@
   font-feature-settings: "liga" 1;
 }
 
-/* One continuous argument. The subsection is the title on this screen. */
-.edition[data-lecture] .essay h2 {
-  font-size: 1rem; line-height: 1.4; letter-spacing: -.01em;
-  margin: 0 0 1rem; font-weight: 400; color: #54514f;
+/* One heading and one scroll per topic. Chapter titles remain in the menu. */
+@media screen {
+  .edition:not(.reference-book) .essay > :is(h2,.reading-context) {
+    position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); overflow:hidden;
+  }
+  .edition .essay h3, .reference-book .essay h2 {
+    font-size:clamp(1.48rem,2.25vw,1.9rem); border:0; padding:0;
+    line-height:1.23; margin:0 0 1.2rem;
+  }
+  .edition .essay .attached-example h3 {font-size:1.3em; margin:2em 0 1em; border-top:1px solid #bbb; padding-top:1.3em}
+  .essay .passage > .explanation-part:first-of-type > h4 {margin:1.35em 0 .8em; font-size:1.1em}
+  .essay .passage > .explanation-part:first-of-type > h4:first-child {margin-top:0}
 }
-.edition[data-lecture] .essay h2::after { display: none }
-.edition[data-lecture] .essay h3 {
-  font-size: clamp(1.7rem,3vw,2.36rem);
-  border: 0; padding: 0; line-height: 1.19; margin: 0 0 1.35rem;
-}
-.edition[data-lecture] .reading-context { margin-bottom: .25rem }
-.explanation-part > h4:first-child { margin-top: 1.4rem }
 .worked,.first-example { scroll-margin-top: var(--offset); outline: none }
 .essay .worked > h4:first-child {
   font-size: 1.12em; margin-top: 1.3em; margin-bottom: .75em;
@@ -476,32 +461,15 @@
   .essay details.aside::details-content { content-visibility: visible }
 }
 
-/* Each question includes its complete worked explanation. */
-.question-bar,.question-next {
-  display:flex; flex-wrap:wrap; align-items:center;
-  gap:0 .65rem; line-height:1.35; font-size:.94rem;
-  padding:.48rem 0; border-top:1px solid #c7c4c1;
-  scroll-margin-top:var(--offset);
-}
-.question-bar {border-bottom:1px solid #c7c4c1; margin-bottom:1.4rem}
-.question-bar :is(a,button) {
-  display:inline-flex; align-items:center; min-height:44px;
-  text-decoration:underline; text-underline-offset:.2em;
-}
-.question-bar a[aria-label] {
-  min-width:44px; justify-content:center; font-size:1.24rem;
-  text-decoration:none; border:1px solid #cdcac6; border-radius:.32rem;
-}
-.question-mode {margin-left:auto}
-.question-next {margin-top:2.4rem; gap:.75rem 1.4rem; align-items:start; padding-top:1.15rem}
-.question-next a {flex:1 1 15rem; font-weight:700; font-size:1.04rem; text-decoration:underline; text-underline-offset:.2em}
-.question-next span {display:block; margin-bottom:.38rem; font-size:.89rem; font-weight:400}
-.question-next :focus-visible,.question-bar :focus-visible {outline:2px solid currentColor; outline-offset:3px}
 .essay :is(.recap,.explanation-part) {scroll-margin-top:var(--offset)}
-.essay .passage:not(.whole-lecture)>.explanation-part[id] {
-  margin-top:0; border:0; padding-top:0;
-}
+.reference-book .essay h2::after {display:none}
+.guide-links {margin-bottom:2em}
+.guide-links a, .reference-link {display:block; padding:.7em 0; border-top:1px solid #dddbd7; text-decoration:underline; text-underline-offset:.2em}
+.letter-list {display:grid; grid-template-columns:repeat(auto-fit,minmax(44px,1fr)); gap:4px; margin-block:1em}
+.letter-list a {display:grid; place-items:center; min-height:44px; border:1px solid #ccc}
+.letter-list a:is([aria-current],:hover) {background:var(--ink);color:white}
+.letter-entry h4 {margin-top:1.25em}
 @media print {
-  .essay :is(.question-bar,.question-next) {display:none!important}
-  .essay .passage > :is(.explanation-part,.worked,.first-example)[hidden] {display:block!important}
+ .reference-book .letter-list {display:none}
+ .reference-book .letter-entry[hidden] {display:block!important}
 }

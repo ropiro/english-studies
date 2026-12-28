@@ -42,12 +42,12 @@
 
 ## Изменение по каждому английскому разделу
 
-Показано число тем по постоянному идентификатору раздела. Перенос подраздела меняет два локальных счётчика. Знак изменения сам по себе ничего не говорит о потере содержания.
+Показано число тем по постоянному идентификатору раздела. Из раздела «Строение слова и части речи» в «Правила чтения» перенесена глава из 59 тем. Первые три подраздела главы открываются отдельно в [справочнике A–Z](https://ropiro.github.io/english-studies/#alphabet). Их темы входят в общий подсчёт один раз.
 
 | Раздел | Было | Стало | Изменение |
 |---|---:|---:|---:|
 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language) | 30 | 200 | +170 |
-| [Письмо, строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) | 41 | 155 | +114 |
+| [Строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) | 41 | 96 | +55 |
 | [Основы грамматики простого предложения](https://ropiro.github.io/english-studies/#part-early-grammar) | 35 | 201 | +166 |
 | [Понимание устных и письменных сообщений](https://ropiro.github.io/english-studies/#part-first-reading) | 25 | 64 | +39 |
 | [Акцент, фонема и варианты произношения](https://ropiro.github.io/english-studies/#part-pronounced) | 19 | 36 | +17 |
@@ -55,7 +55,7 @@
 | [Слог, ударение и ритм](https://ropiro.github.io/english-studies/#part-rhythm) | 39 | 73 | +34 |
 | [Связная речь и интонация](https://ropiro.github.io/english-studies/#part-prosody) | 59 | 96 | +37 |
 | [Восприятие и понимание устной речи](https://ropiro.github.io/english-studies/#part-listening) | 35 | 44 | +9 |
-| [Буквенно-звуковые соответствия и правила чтения](https://ropiro.github.io/english-studies/#part-script) | 107 | 207 | +100 |
+| [Правила чтения](https://ropiro.github.io/english-studies/#part-script) | 107 | 266 | +159 |
 | [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling) | 52 | 110 | +58 |
 | [Написание основ, окончаний и словообразовательных суффиксов](https://ropiro.github.io/english-studies/#part-morphemes) | 81 | 129 | +48 |
 | [Лексическое значение слова и его описание в словаре](https://ropiro.github.io/english-studies/#part-lexicon) | 67 | 86 | +19 |
@@ -132,13 +132,13 @@
 
 | Испанский раздел | 59ac0e2 | 61fb4af | Английские разделы | Что сопоставляется |
 |---|---:|---:|---|---|
-| Испанский язык и строение высказывания | 95 | 50 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language), [Письмо, строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) | От короткой фразы к высказыванию и языковому сообществу. Отдельная реплика, предложение и группа слов требуют разных границ. |
-| Алфавит, звуки и чтение первых слов | 108 | 35 | [Письмо, строение слова и части речи](https://ropiro.github.io/english-studies/#part-units), [Буквенно-звуковые соответствия и правила чтения](https://ropiro.github.io/english-studies/#part-script) | От записи короткого сообщения к разграничению названия буквы, графемы и звучания. |
+| Испанский язык и строение высказывания | 95 | 50 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language), [Строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) | От короткой фразы к высказыванию и языковому сообществу. Отдельная реплика, предложение и группа слов требуют разных границ. |
+| Алфавит, звуки и чтение первых слов | 108 | 35 | [Справочник A–Z](https://ropiro.github.io/english-studies/#alphabet), [Правила чтения](https://ropiro.github.io/english-studies/#part-script) | При диктовке букву *c* называют /siː/. В *cat* она обозначает /k/, в *city* — /s/. |
 | Имя, глагол и основа предложения | 81 | 114 | [Основы грамматики простого предложения](https://ropiro.github.io/english-studies/#part-early-grammar), [Формы глагола и строение глагольной группы](https://ropiro.github.io/english-studies/#part-clause), [Строение простого предложения](https://ropiro.github.io/english-studies/#part-sentence), [Согласование и выбор вспомогательного глагола](https://ropiro.github.io/english-studies/#part-agreement) | Подлежащее, число, связка и первое знакомство с do. Позднее то же различие объясняет согласование и инверсию. |
 | Чтение и понимание коротких фраз на слух | — | 34 | [Понимание устных и письменных сообщений](https://ropiro.github.io/english-studies/#part-first-reading) | Слово в коротком сообщении, два прочтения сокращения, недостающая часть телефонной реплики. |
 | Гласные, согласные и слог | — | 92 | [Акцент, фонема и варианты произношения](https://ropiro.github.io/english-studies/#part-pronounced), [Транскрипция, акустика и артикуляция английских звуков](https://ropiro.github.io/english-studies/#part-sounds), [Слог, ударение и ритм](https://ropiro.github.io/english-studies/#part-rhythm) | Слуховые признаки гласных и согласных, слог и зависимость транскрипции от описываемого акцента. |
 | Ударение, ритм и интонация | 56 | 57 | [Слог, ударение и ритм](https://ropiro.github.io/english-studies/#part-rhythm), [Связная речь и интонация](https://ropiro.github.io/english-studies/#part-prosody), [Восприятие и понимание устной речи](https://ropiro.github.io/english-studies/#part-listening) | От ударения в слове к выделению части высказывания, слабым формам и восстановлению границ. |
-| Чтение и орфография испанского слова | 102 | 112 | [Буквенно-звуковые соответствия и правила чтения](https://ropiro.github.io/english-studies/#part-script), [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling), [Написание основ, окончаний и словообразовательных суффиксов](https://ropiro.github.io/english-studies/#part-morphemes) | От написания к чтению, затем обратная задача. Форма знакомой основы объясняет часть расхождений. |
+| Чтение и орфография испанского слова | 102 | 112 | [Правила чтения](https://ropiro.github.io/english-studies/#part-script), [Орфографические правила и словарные написания](https://ropiro.github.io/english-studies/#part-spelling), [Написание основ, окончаний и словообразовательных суффиксов](https://ropiro.github.io/english-studies/#part-morphemes) | От написания к чтению, затем обратная задача. Форма знакомой основы объясняет часть расхождений. |
 | Значение слова и состав испанской лексики | 109 | 115 | [Лексическое значение слова и его описание в словаре](https://ropiro.github.io/english-studies/#part-lexicon), [Словообразовательные семьи и пополнение английской лексики](https://ropiro.github.io/english-studies/#part-families) | Различение значения, лексемы и словарной статьи. Источники и изменение состава лексики. |
 | Существительное и именная группа | 139 | 159 | [Строение именной группы, исчисляемость и число существительного](https://ropiro.github.io/english-studies/#part-nouns), [Артикли и другие определители](https://ropiro.github.io/english-studies/#part-determiners), [Притяжательные конструкции, местоимения и отсылка в тексте](https://ropiro.github.io/english-studies/#part-reference-text), [Прилагательное в именной группе и в сказуемом](https://ropiro.github.io/english-studies/#part-description) | Число, исчисляемость, определённость, местоименная отсылка и область действия определения. |
 | Количество, мера и сравнение | 71 | 77 | [Числительные, количественные определители и единицы измерения](https://ropiro.github.io/english-studies/#part-quantifiers), [Наречие, степень признака и сравнение](https://ropiro.github.io/english-studies/#part-degrees) | Числительные и меры, распределение между участниками и разные основания сравнения. |

@@ -184,6 +184,11 @@ function startOutline() {
       return;
     }
     const fragment = document.createDocumentFragment();
+    if(fold('Английский алфавит A–Z').includes(term)){
+      const guide=node('h2','discipline');
+      guide.append(searchLink('#alphabet','Английский алфавит · A–Z'));
+      fragment.append(guide);
+    }
     parts ||= searchIndex();
     let shown;
     for (const part of parts) {
@@ -198,7 +203,8 @@ function startOutline() {
         fragment.append(name);
         shown = parent;
       }
-      fragment.append(group);
+      if(title===part.title)group.querySelector('h2').remove();
+      if(group.children.length)fragment.append(group);
     }
     items.append(fragment);
     statusLine.hidden = !!items.firstChild;
@@ -247,6 +253,11 @@ function startOutline() {
     byId('parts').prepend(node('h3', 'stage', 'Сохранённые разделы'), ...links.map(link => link.cloneNode(true)));
   }
 
+  function rememberReadingPosition(link){
+    if(!reading.shown()||term)return;
+    const origin=link?.closest('.reading-block')?link:null;
+    history.replaceState({readingY:scrollY,origin:origin?.hash,top:origin?.getBoundingClientRect().top},'');
+  }
   function start() {
     includeSavedLinks();
     followBookmark();
@@ -255,7 +266,10 @@ function startOutline() {
       if(!control||!control.value)return;
       const hash='#'+control.value;
       control.selectedIndex=0;
-      if(hash!==location.hash)history.pushState(null,'',hash);
+      if(hash!==location.hash){
+        rememberReadingPosition();
+        history.pushState(null,'',hash);
+      }
       navigate(true);
     });
     document.addEventListener('click', event => {
@@ -270,7 +284,7 @@ function startOutline() {
         if (sheets.contains(link) && !link.closest('.view-links')) {
           const index = Array.from(sheets.querySelectorAll('a')).indexOf(link);
           history.replaceState({index, top:link.getBoundingClientRect().top}, '');
-        }
+        }else rememberReadingPosition(link);
         history.pushState(null, '', link.hash);
       }
       navigate(true);
@@ -305,11 +319,21 @@ function startOutline() {
     window.addEventListener('hashchange', () => {
       navigate(true);
       const state=history.state;
+      if(reading.shown()&&Number.isFinite(state?.readingY)){
+        const links=byId('reading').querySelectorAll('.edition:not([hidden]) .reading-block:not([hidden]) a');
+        const origin=state.origin&&Array.from(links).find(a=>a.hash===state.origin);
+        if(origin){
+          origin.focus({preventScroll:true});
+          window.scrollBy(0,origin.getBoundingClientRect().top-state.top);
+        }else window.scrollTo(0,state.readingY);
+        return;
+      }
       if(sheets.hidden || !Number.isInteger(state?.index))return;
       const link=sheets.querySelectorAll('a')[state.index];
       if(!link)return;
-      const unit=link.closest('.course-unit');
-      if(unit)unit.open=true;
+      for(let node=link.parentElement;node&&node!==sheets;node=node.parentElement){
+        if(node.tagName==='DETAILS')node.open=true;
+      }
       link.focus({preventScroll:true});
       window.scrollBy(0,link.getBoundingClientRect().top-state.top);
     });
@@ -318,7 +342,7 @@ function startOutline() {
     if(initialHash)document.fonts.ready.then(()=>{
       if(initialHash!==location.hash||term)return;
       const target=byId(initialHash.slice(1));
-      if(target && (!reading.shown()||target.matches('.passage,.passage h4[id],.worked,.first-example')))target.scrollIntoView({block:'start'});
+      if(target && (!reading.shown()||target.matches('.passage,.passage h4[id],.letter-entry h4[id],.worked,.first-example,.explanation-part,.recap')))target.scrollIntoView({block:'start'});
     });
   }
   start();

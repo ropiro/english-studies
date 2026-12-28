@@ -300,10 +300,12 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   .bar br { display: initial }
 }
 
-/* The default route contains only lectures. The full catalogue keeps old URLs. */
+/* Catalogue, lectures and reference */
 .view-links {
   display:flex;
-  gap:clamp(1.25rem,3vw,3rem);
+  gap:clamp(.85rem,3vw,2.5rem);
+  flex-wrap:wrap;
+  font-size:clamp(.8rem,3.55vw,1rem);
   padding:0 var(--gutter);
   border-top:1px solid var(--grey);
 }
@@ -369,3 +371,8 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   .lecture-row h3 { font-weight:700; max-width:none; margin-bottom:.25rem }
   .lecture-row a { padding:.82em 0 }
 }
+
+.syllabus-rest {border-top:1px solid #eeece8; color:#54504d}
+.syllabus-rest summary {font-size:.92em; min-height:44px; padding-block:.8em}
+.syllabus-rest summary::before,.syllabus-rest summary::after {top:50%}
+.all-topics {display:inline-flex; align-items:center; min-height:44px; font-size:.91em; text-decoration:underline; text-underline-offset:.2em}

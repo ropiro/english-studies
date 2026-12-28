@@ -316,16 +316,41 @@ function render(md,sections,version){
   return out.join('\n')+'</section>';
 }
 
-function contentsSelect(keys,letters=false){
-  const label=letters?'Перейти к букве':'Темы этой главы';
+// These three articles belong to the reference, outside the lecture sequence.
+export const referenceStart=c=>c.id==='writing-system-entry'?4:c.subsections.length;
+
+function contentsSelect(keys){
   const options=keys.map(section=>{
-    const list=(section.headings||[]).filter(x=>!letters||x.letter);
+    const list=(section.headings||[]).filter(x=>!x.letter);
     if(!list.length)return '';
     const items=list.map(x=>`<option value="${x.id}">${escape(x.name.replaceAll('*',''))}</option>`).join('');
-    return letters?items:`<optgroup label="${escape(section.title)}">${items}</optgroup>`;
+    return `<optgroup label="${escape(section.title)}">${items}</optgroup>`;
   }).join('');
   if(!options)return '';
-  return `<select class="topic-choice${letters?' letter-choice':''}" aria-label="${label}"><option value="">${label}</option>${options}</select>`;
+  return `<select class="topic-choice" aria-label="Темы этой главы"><option value="">Темы этой главы</option>${options}</select>`;
+}
+
+function alphabetGuide(entries,keys){
+  const links=keys.map(k=>`<a href="#${k.key}">${escape(k.title)}</a>`).join('');
+  const letters=entries.split(/(?=<h4 id="read-letter-)/).filter(Boolean);
+  assert.equal(letters.length,26);
+  const buttons=letters.map((entry,i)=>{
+    const letter=String.fromCharCode(97+i);
+    assert(entry.startsWith('<h4 id="read-letter-'+letter+'"'));
+    return `<a href="#read-letter-${letter}" lang="en">${letter.toUpperCase()}</a>`;
+  }).join('');
+  return `<div class="edition reference-book" id="alphabet" data-kind="read" data-part="script" hidden>
+    <nav class="chapters-nav"><a class="outline-return" href="#catalog">← К программе</a><a href="#read-writing-system-entry">Правила чтения →</a></nav>
+    <article class="essay">
+      <h2 tabindex="-1">Английский алфавит</h2>
+      <div class="reading-block reference">
+        <nav class="guide-links" aria-label="Алфавит и диктовка">${links}</nav>
+        <h3>Чтение букв в словах</h3>
+        <nav class="letter-list" aria-label="Выбор буквы">${buttons}</nav>
+        ${letters.map(entry=>'<div class="letter-entry">'+entry+'</div>').join('')}
+      </div>
+    </article>
+  </div>`;
 }
 
 // A named turn is one independently explained question, followed by its analysis.
@@ -359,7 +384,7 @@ function pairPassages(theory,examples,keys,other,id){
       return '<div class="explanation-part" data-question="'+name+'">'+body+'</div>\n'+entry+'\n<!--end-question-->';
     }).join('\n');
     // Both sets of headings in the actual reading order, with no duplicated text.
-    const all=[...(keys[i].headings||[]),...(other[i].headings||[])];
+    const all=[...(keys[i].headings||[]),...(other[i].headings||[])].filter(x=>!x.letter);
     const order=new Map([...joined.matchAll(/<h4 id="([^"]+)"/g)].map((x,j)=>[x[1],j]));
     assert.equal(order.size,all.length,key);
     keys[i].headings=all.sort((x,y)=>order.get(x.id)-order.get(y.id));
@@ -395,8 +420,9 @@ export function printBook(parts,version,anchors,available){
           const end='>Общие закономерности и словарные ограничения</h4>';
           const close=content.lastIndexOf('<h4 ',content.indexOf(end));
           assert(close>content.indexOf(start)&&content.includes(end),'Missing end of letter reference');
-          content=content.slice(0,close)+'</details>'+content.slice(close);
-          content=content.replace(start,'<details class="aside alphabet-reference"><summary>Справочник по буквам A–Z</summary>'+contentsSelect(keys,true)+start);
+          const from=content.indexOf(start);
+          markup.push(alphabetGuide(content.slice(from,close),keys.slice(referenceStart(c))));
+          content=content.slice(0,from)+'<a class="reference-link" href="#alphabet">Справочник по буквам A–Z →</a>'+content.slice(close);
         }
         if(lecture){
           const other=c.subsections.map(s=>({title:s.title,key:'analysis-'+anchors.get(s)}));
@@ -417,12 +443,14 @@ export function printBook(parts,version,anchors,available){
         const notes=[...content.matchAll(/<aside class="recap" id="([^"]+)"[^>]*><div class="recap-body"><strong>Конспект · (.*?)<\/strong>/g)];
         const noteMenu=notes.length?'<select class="topic-choice recap-choice" aria-label="Конспекты главы"><option value="">Конспекты главы</option>'+
           notes.map(([,id,title])=>'<option value="'+id+'">'+title.replace(/<[^>]+>/g,'')+'</option>').join('')+'</select>':'';
-        const items=part.chapters.map(target=>{
+        const items=part.chapters.filter(t=>available.has(t.id)).map(target=>{
           const same=c===target;
-          const path=available.has(target.id)?kind:'chapter';
-          const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}${available.has(target.id)?'':'<span class="planned">План</span>'}</a>`;
-          return link+(same?keys.map(sectionLink).join(''):'');
+          const link=`<a class="chapter-jump" href="#${kind}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
+          return link+(same?keys.slice(0,referenceStart(c)).map(sectionLink).join(''):'');
         });
+        const refs=keys.slice(referenceStart(c));
+        if(items.length<part.chapters.length)items.push('<a class="chapter-jump" href="#part-'+part.id+'">Все темы раздела и план →</a>');
+        const refLinks=refs.length?'<div class="reference-topics" hidden>'+refs.map(sectionLink).join('')+'</div>':'';
         const after=chain[pos+1];
         const separate=after&&!available.has(after.id) && chain.slice(pos+2).find(item=>available.has(item.id));
         const fragments=content.split(/(?=<section class="passage")/);
@@ -430,9 +458,10 @@ export function printBook(parts,version,anchors,available){
         assert.equal(fragments.length,keys.length,c.id);
         content=blocks.map((group,i)=>{
           const key=anchors.get(group[0]);
-          const following=blocks[i+1]?.[0];
+          const following=i+1===referenceStart(c)?null:blocks[i+1]?.[0];
           const next=theory&&!lecture?['Разбор',i?'analysis-'+key:slug('analysis',c),group[0].title]:
-            following?[lecture?'Следующая лекция':'Теория','read-'+anchors.get(following),following.title]:
+            following?[i>=referenceStart(c)?'Дальше в справочнике':'Следующая тема','read-'+anchors.get(following),following.title]:
+            i>=referenceStart(c)?['Справочник','alphabet','Алфавит A–Z']:
             after&&available.has(after.id)?[part.chapters.includes(after)?'Следующая глава':'Следующий раздел · '+parts.find(p=>p.chapters.includes(after)).title,slug('read',after),after.title]:
             after?['Дальше по программе · план главы','chapter-'+after.id,after.title]:null;
           const back=theory?'':`<div class="theory-back"><a href="#read-${i?key:c.id}">К теории</a></div>`;
@@ -440,17 +469,15 @@ export function printBook(parts,version,anchors,available){
           const extra=separate&&next?.[1]==='chapter-'+after.id?
             `<span>Отдельная глава с лекциями</span><a class="separate-reading" href="#read-${separate.id}">${escape(separate.title)} →</a>`:'';
           const nav=next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a>${extra}</nav>`:'';
-          return `<div class="reading-block">${back}${i?'':intro}${fragments.splice(0,group.length).join('')}${nav}</div>`;
+          const reference=i>=referenceStart(c)?'<span data-reference hidden></span>':'';
+          return `<div class="reading-block">${reference}${back}${i?'':intro}${fragments.splice(0,group.length).join('')}${nav}</div>`;
         }).join('');
         const navId='contents-'+(theory?c.id:slug(kind,c));
         const context=lecture?'Лекция':theory?'Теория':'Разборы после теории';
         markup.push(`<div class="edition" id="${slug(kind,c)}" data-kind="${kind}"${lecture?' data-lecture="true"':''} data-chapter="${pos+1}" data-part="${part.id}" hidden>
           <nav class="chapters-nav" aria-label="${escape(part.title)}">
-            <div class="nav-options">
-              <a class="outline-return" href="#chapter-${c.id}">← К программе</a>
-              <button class="toc-toggle" aria-expanded="true" aria-controls="${navId}">Скрыть оглавление</button>
-            </div>
-            <details class="contents" id="${navId}" open><summary>Оглавление</summary><div class="chapter-list">${contentsSelect(keys)}${noteMenu}${items.join('')}</div></details>
+            <a class="outline-return" href="#row-${part.id}">← К программе</a>
+            <details class="contents" id="${navId}"><summary>Оглавление</summary><div class="chapter-list">${contentsSelect(keys.slice(0,referenceStart(c)))}${noteMenu}${items.join('')}${refLinks}</div></details>
           </nav>
           <article class="essay">
           <div class="reading-context"><b>${context}</b> · ${escape(part.title)}</div>

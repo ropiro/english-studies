@@ -18,7 +18,7 @@
 
 В соседней ситуации сопоставить Is the room ready? и Does the room need repairs? В обоих случаях речь о состоянии. Условие выбора формы видно в устройстве сказуемого.
 
-### [Письмо, строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) · 3 из 3
+### [Строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) · 2 из 2
 
 **Текст** [Слово и его формы](https://ropiro.github.io/english-studies/#read-lexeme)
 
@@ -126,11 +126,11 @@
 
 ## Графика и орфография
 
-### [Буквенно-звуковые соответствия и правила чтения](https://ropiro.github.io/english-studies/#part-script) · 2 из 10
+### [Правила чтения](https://ropiro.github.io/english-studies/#part-script) · 3 из 11
 
 **Текст** [Влияние морфемного состава слова на чтение](https://ropiro.github.io/english-studies/#read-morpheme)
 
-В главе [«Алфавит и чтение слов»](https://ropiro.github.io/english-studies/#read-writing-system-entry) уже сопоставлены bishop и mishap, в главе [«Буква, графема, звук и фонема»](https://ropiro.github.io/english-studies/#read-grapheme) разобраны mishear и hothouse.
+В главе [«Чтение односложных слов и коротких записей»](https://ropiro.github.io/english-studies/#read-writing-system-entry) уже сопоставлены bishop и mishap, в главе [«Подсчёт букв и фонем. Омофоны и омографы»](https://ropiro.github.io/english-studies/#read-grapheme) разобраны mishear и hothouse.
 
 В разборе главы [«Влияние морфемного состава слова на чтение»](https://ropiro.github.io/english-studies/#read-morpheme) есть новый шаг. В test each foothold и gain a foothold in a new market стык /t/ и /h/ сохраняется, смысл меняется.
 
@@ -144,7 +144,7 @@
 
 **План** [Различение омофонов, омонимов и сходных по написанию слов](https://ropiro.github.io/english-studies/#chapter-lexical-spelling)
 
-В разборе главы [«Буква, графема, звук и фонема»](https://ropiro.github.io/english-studies/#read-grapheme) уже выбраны cite, site и sight по трём фразам. В плане орфографии возвращается та же тройка.
+В разборе главы [«Подсчёт букв и фонем. Омофоны и омографы»](https://ropiro.github.io/english-studies/#read-grapheme) уже выбраны cite, site и sight по трём фразам. В плане орфографии возвращается та же тройка.
 
 При переносе на Please cite the study и Where should we site the clinic? оба слова оказываются глаголами. Определить часть речи уже недостаточно.
 
