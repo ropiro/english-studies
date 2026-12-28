@@ -1,37 +1,82 @@
 [
   {
-    "title": "Основы языкознания, фонетика, орфография и лексика",
+    "title": "Основы английского языка",
     "units": [
       "foundations",
-      "speech",
-      "orthography",
-      "vocabulary"
+      "basic-grammar",
+      "basic-reading"
     ]
   },
   {
-    "title": "Грамматика и письменная норма",
+    "title": "Фонетика и аудирование",
+    "units": [
+      "speech",
+      "hearing"
+    ]
+  },
+  {
+    "title": "Графика и орфография",
+    "units": [
+      "orthography",
+      "word-spelling"
+    ]
+  },
+  {
+    "title": "Лексика и словообразование",
+    "units": [
+      "vocabulary",
+      "phrase-units"
+    ]
+  },
+  {
+    "title": "Грамматика",
     "units": [
       "nominals",
+      "verb-forms",
       "simple",
       "verbs",
-      "complex",
-      "writing-system"
+      "complex"
     ]
   },
   {
-    "title": "Лексика, семантика и анализ речи",
+    "title": "Письменная норма",
     "units": [
-      "text-structure",
-      "usage-lexicon",
-      "interpretation",
-      "speech-dialogue",
-      "reading-text"
+      "writing-system",
+      "punctuation-study"
     ]
   },
   {
-    "title": "История языка и перевод",
+    "title": "Смысл и связность текста",
+    "units": [
+      "interpretation",
+      "text-structure"
+    ]
+  },
+  {
+    "title": "Устная речь",
+    "units": [
+      "speech-dialogue"
+    ]
+  },
+  {
+    "title": "Чтение и стилистика",
+    "units": [
+      "reading-text",
+      "long-texts"
+    ]
+  },
+  {
+    "title": "История и варианты английского языка",
     "units": [
       "variation",
+      "varieties-study"
+    ]
+  },
+  {
+    "title": "Словари и перевод",
+    "units": [
+      "archived-themes",
+      "usage-lexicon",
       "languages"
     ]
   },

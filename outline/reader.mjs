@@ -441,10 +441,11 @@ export function printBook(parts,version,anchors,available){
         const items=part.chapters.map(target=>{
           const same=c===target;
           const path=available.has(target.id)?kind:'chapter';
-          const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}</a>`;
+          const link=`<a class="chapter-jump" href="#${path}-${target.id}"${same?' aria-current="page"':''}>${escape(target.title)}${available.has(target.id)?'':'<span class="planned">План</span>'}</a>`;
           return link+(same?keys.map(sectionLink).join(''):'');
         });
         const after=chain[pos+1];
+        const separate=after&&!available.has(after.id) && chain.slice(pos+2).find(item=>available.has(item.id));
         const fragments=content.split(/(?=<section class="passage")/);
         const intro=fragments.length>keys.length?fragments.shift():'';
         assert.equal(fragments.length,keys.length,c.id);
@@ -454,9 +455,12 @@ export function printBook(parts,version,anchors,available){
           const next=theory&&!lecture?['Разбор',i?'analysis-'+key:slug('analysis',c),group[0].title]:
             following?[lecture?'Следующая лекция':'Теория','read-'+anchors.get(following),following.title]:
             after&&available.has(after.id)?[part.chapters.includes(after)?'Следующая глава':'Следующий раздел · '+parts.find(p=>p.chapters.includes(after)).title,slug('read',after),after.title]:
-            after?['Дальше в программе','chapter-'+after.id,after.title]:null;
+            after?['Дальше по программе · план главы','chapter-'+after.id,after.title]:null;
           const back=theory?'':`<div class="theory-back"><a href="#read-${i?key:c.id}">К теории</a></div>`;
-          const nav=next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a></nav>`:'';
+          // A separate chapter remains optional. Never advance the sequence across a gap.
+          const extra=separate&&next?.[1]==='chapter-'+after.id?
+            `<span>Отдельная глава с лекциями</span><a class="separate-reading" href="#read-${separate.id}">${escape(separate.title)} →</a>`:'';
+          const nav=next?`<nav class="after-text" aria-label="Дальше по курсу"><span>${escape(next[0])}</span><a rel="next" href="#${next[1]}">${escape(next[2])} →</a>${extra}</nav>`:'';
           return `<div class="reading-block">${back}${i?'':intro}${fragments.splice(0,group.length).join('')}${nav}</div>`;
         }).join('');
         const navId='contents-'+(theory?c.id:slug(kind,c));

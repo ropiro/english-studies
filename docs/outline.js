@@ -42,14 +42,16 @@ function startOutline() {
   }
   // Existing row and discipline links always open the full program.
   function showIndex(target) {
-    const full=target===byId('catalog') || !!target?.closest('#full-program');
+    const full=target!==byId('lectures');
+    const unit=target?.closest('.course-unit');
+    if(unit)unit.open=true;
     byId('lecture-route').hidden=full;
     byId('full-program').hidden=!full;
     for(const link of sheets.querySelectorAll('.view-links a')){
       if(link.id===(full?'catalog':'lectures'))link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
-    if(full)document.title='Полная программа · English';
+    document.title=(full?'Оглавление':'Лекции')+' · English';
   }
   function followBookmark() {
     const position=byId('last-read');
@@ -115,7 +117,7 @@ function startOutline() {
       examples.get(key).push(h);
     }
     return Array.from(programs.querySelectorAll('.program'), part => ({
-      group:byId('row-'+part.id.slice(5)).previousElementSibling,
+      group:byId('row-'+part.id.slice(5)).closest('.course-unit').querySelector('summary'),
       id:part.id, title:part.querySelector('h2').textContent,
       chapters:Array.from(part.querySelectorAll('.chapter'), chapter => ({
         id:chapter.id, title:chapter.querySelector('h3').textContent,
@@ -170,7 +172,6 @@ function startOutline() {
   function search() {
     const next = fold(query.value.trim());
     if (term === next) return;
-    if (!term) savedY = window.scrollY;
     term = next;
     reading.search(Boolean(term));
     programs.hidden=Boolean(term);
@@ -184,14 +185,16 @@ function startOutline() {
     }
     const fragment = document.createDocumentFragment();
     parts ||= searchIndex();
-    let parent, shown;
+    let shown;
     for (const part of parts) {
-      if (part.group.matches('.discipline')) parent = part.group;
-      const group = resultFor(part, fold(parent.textContent).includes(term));
+      const parent = part.group;
+      const subject = parent.closest('.course-stage').querySelector('h2').textContent;
+      const title = parent.querySelector('span').textContent;
+      const group = resultFor(part, [subject,title].some(name=>fold(name).includes(term)));
       if (!group) continue;
       if (shown !== parent) {
         const name = node('h2','discipline');
-        name.append(searchLink('#'+parent.id, parent.textContent));
+        name.append(searchLink('#'+parent.id, title));
         fragment.append(name);
         shown = parent;
       }
@@ -211,18 +214,23 @@ function startOutline() {
     byId('find').setAttribute('aria-expanded', 'false');
     query.value = '';
     search();
-    if (restore) byId('find').focus({preventScroll: true});
+    if (restore) {
+      window.scrollTo(0, savedY);
+      byId('find').focus({preventScroll: true});
+    }
   }
 
   function openDirectory() {
     const menu = byId('parts');
     menu.querySelector('[aria-current]')?.removeAttribute('aria-current');
-    const visible = [...sheets.querySelectorAll('.sheet,.lecture-row')].find(sheet => sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
+    const visible = [...sheets.querySelectorAll('.sheet,.lecture-row')].find(sheet => !sheet.closest('details:not([open])') && sheet.getBoundingClientRect().bottom > byId('open').getBoundingClientRect().bottom + 30);
     const target = reading.shown() ? 'part-'+reading.part() : current?.id ||
       (visible?.dataset.part?'part-'+visible.dataset.part:visible?.id.replace('row-','part-'));
-    const selected = !term && target && menu.querySelector('[href="#'+target+'"]');
+    const selected = !term && target && menu.querySelector('.directory-group [href="#'+target+'"]');
     directory.showModal();
     if (selected) {
+      const group=selected.closest('.directory-group');
+      if(group)group.open=true;
       selected.setAttribute('aria-current', 'location');
       selected.scrollIntoView({block:'center'});
     } else menu.scrollTop = 0;
@@ -256,17 +264,27 @@ function startOutline() {
       if (!link) return;
       event.preventDefault();
       if (directory.open) directory.close();
-      if (link.hash !== location.hash) history.pushState(null, '', link.hash);
+      if (link.hash !== location.hash) {
+        // Save the originating link and its on-screen position, even if the
+        // bookmark above it changes height while the reader is open.
+        if (sheets.contains(link) && !link.closest('.view-links')) {
+          const index = Array.from(sheets.querySelectorAll('a')).indexOf(link);
+          history.replaceState({index, top:link.getBoundingClientRect().top}, '');
+        }
+        history.pushState(null, '', link.hash);
+      }
       navigate(true);
     });
     byId('open').onclick = openDirectory;
     directory.onclick = event => {
+      if (event.target !== directory) return;
       const b = directory.getBoundingClientRect();
       if (event.clientX < b.left || event.clientX > b.right || event.clientY < b.top || event.clientY > b.bottom) directory.close();
     };
     byId('find').onclick = () => {
       const form = byId('search');
       if (!form.hidden) return closeSearch(true);
+      savedY = window.scrollY;
       form.hidden = false;
       byId('find').setAttribute('aria-expanded', 'true');
       query.focus();
@@ -284,7 +302,17 @@ function startOutline() {
       pendingSearch = setTimeout(search, 110);
     });
     statusLine.hidden = true;
-    window.addEventListener('hashchange', () => navigate(true));
+    window.addEventListener('hashchange', () => {
+      navigate(true);
+      const state=history.state;
+      if(sheets.hidden || !Number.isInteger(state?.index))return;
+      const link=sheets.querySelectorAll('a')[state.index];
+      if(!link)return;
+      const unit=link.closest('.course-unit');
+      if(unit)unit.open=true;
+      link.focus({preventScroll:true});
+      window.scrollBy(0,link.getBoundingClientRect().top-state.top);
+    });
     navigate(false);
     const initialHash=location.hash;
     if(initialHash)document.fonts.ready.then(()=>{

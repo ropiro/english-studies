@@ -134,19 +134,9 @@ function catalog(special){
     divisions.map(g=>({...g,blocks:g.blocks.filter(id=>!specials.has(id))})).filter(g=>g.blocks.length);
   const own=home;
   const index=[],body=[],programs=[];
-  const titles=new Map();
+  const sheets=new Map();
   const planned='<span class="planned">План</span>';
-  for(const group of groups){
-    titles.set(group.blocks[0],group);
-    index.push(`<h3 class="stage">${label(group.title)}</h3>`);
-    for(const id of group.blocks){
-      const section=sections.get(id);
-      index.push(`<a href="#part-${id}">${label(section.title)}${section.chapters.some(c=>available.has(c.id))?'':planned}</a>`);
-    }
-  }
   for(const [i,p] of program.entries()){
-    const unit=titles.get(p.id);
-    if(unit)body.push(`<h2 class="discipline" id="unit-${unit.id}" tabindex="-1">${label(unit.title)}</h2>`);
     const preview=[],rows=[];
     const readyChapters=p.chapters.filter(c=>available.has(c.id));
     const hasText=readyChapters.length>0;
@@ -166,22 +156,43 @@ function catalog(special){
       rows.push(`<div class="chapter" id="chapter-${c.id}" tabindex="-1">${ready?'':'<div class="plan-label">План главы</div>'}<h3>${heading}</h3>
 ${links.join('\n')}</div>`);
     }
-    const first=readyChapters[0];
-    const start=readyChapters.length===p.chapters.length?`<a class="start-reading" href="#read-${first.id}">Читать ${i?'раздел':'введение'} →</a>`:
-      (first?`<a class="start-reading" href="#read-${first.id}">Перейти к лекциям →</a>`:'<div class="plan-label">План раздела</div>');
     function nearby(delta,rel,text){
       const ref=program[i+delta];
       return ref?`<a rel="${rel}" href="#part-${ref.id}" aria-label="${text} · ${label(ref.title).replaceAll('"','&quot;')}">${text}</a>`:'';
     }
     const title=label(p.title);
-    body.push(`<section class="sheet" id="row-${p.id}" tabindex="-1">
-      <div class="intro"><h3><a class="heading" href="#part-${p.id}">${title}</a></h3>${start}</div>
+    sheets.set(p.id,`<section class="sheet" id="row-${p.id}" tabindex="-1">
+      <div class="intro"><h3><a class="heading" href="#part-${p.id}">${title}${hasText?'':planned}</a></h3></div>
       <div class="preview"><div class="columns">${preview.join('\n')}</div></div></section>`);
     programs.push(`<section class="program" id="part-${p.id}" tabindex="-1" hidden>
       <div class="program-intro"><a href="#row-${p.id}">← Все разделы</a><h2>${title}</h2></div>
       <div class="program-content" id="reader-${p.id}">${rows.join('\n')}
         <nav class="paging" aria-label="Переход между разделами">${nearby(-1,'prev','Предыдущий раздел')}<a href="${own}">К началу</a>${nearby(1,'next','Следующий раздел')}</nav>
       </div></section>`);
+  }
+  // Use the same order and archive filter for the overview and the reading menu.
+  const units=new Map(groups.map(group=>[group.id,group]));
+  const contents=special?[{title:'Тематическая лексика',units:['thematic']}]:stages;
+  for(const stage of contents){
+    const visible=stage.units.map(id=>units.get(id)).filter(Boolean);
+    if(!visible.length)continue;
+    body.push(`<section class="course-stage"><h2>${label(stage.title)}</h2><div class="course-units">`);
+    index.push(`<details class="directory-group"><summary>${label(stage.title)}</summary>`);
+    for(const group of visible){
+      const parts=group.blocks.map(id=>sections.get(id));
+      const all=parts.flatMap(p=>p.chapters);
+      const ready=all.filter(c=>available.has(c.id)).length;
+      const status=!ready?'План':ready===all.length?'Лекции':`Глав с лекциями · ${ready} из ${all.length}`;
+      body.push(`<details class="course-unit"><summary class="discipline" id="unit-${group.id}"><span>${label(group.title)}</span><small>${status}</small></summary>`);
+      index.push(`<h3 class="stage">${label(group.title)}</h3>`);
+      for(const p of parts){
+        body.push(sheets.get(p.id));
+        index.push(`<a href="#part-${p.id}">${label(p.title)}${p.chapters.some(c=>available.has(c.id))?'':planned}</a>`);
+      }
+      body.push('</details>');
+    }
+    body.push('</div></section>');
+    index.push('</details>');
   }
   if(!special){
     // Keep the continuous sequence separate from chapters beyond the first gap.
@@ -200,11 +211,11 @@ ${links.join('\n')}</div>`);
     }
     const first=program[0].chapters[0];
     const route=`<nav class="view-links" aria-label="Обзор курса">
-        <a id="lectures" href="#lectures" aria-controls="lecture-route">Лекции</a>
-        <a id="catalog" href="#catalog" aria-controls="full-program">Полная программа</a>
+        <a id="catalog" href="#catalog" aria-controls="full-program" aria-current="page">Оглавление</a>
+        <a id="lectures" href="#lectures" aria-controls="lecture-route">Только лекции</a>
       </nav>
-      <div id="lecture-route">
-        <a id="read-now" href="#read-${first.id}"><strong>Начать курс</strong><span>${label(first.subsections[0].title)}</span></a>
+      <a id="read-now" href="#read-${first.id}"><strong>Начать курс</strong><span>${label(first.subsections[0].title)}</span></a>
+      <div id="lecture-route" hidden>
         <h2 class="lecture-heading">Лекции по порядку</h2>
         ${sequence.join('\n')}
         ${standalone.length?'<h2 class="lecture-heading">Отдельные лекции</h2>'+standalone.join('\n'):''}
@@ -243,7 +254,7 @@ function page(special){
   <link rel="stylesheet" href="./reading.css?v=${version}">
   <script defer src="./reading.js?v=${version}"></script>
   <script defer src="./outline.js?v=${version}"></script>
-  <noscript><style>.tools,.preview,.toc-toggle{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
+  <noscript><style>.tools,.view-links,.toc-toggle{display:none}.program[hidden],#reading[hidden],.edition[hidden]{display:block!important}</style></noscript>
 </head>
 <body>
   <header class="mast">
@@ -327,7 +338,7 @@ if(checking){
   for(const [,key,body] of notes){
     assert(body.includes('class="copy-recap"') && body.includes('role="status"') && (body.match(/<p>/g)||[]).length>=2,key);
   }
-  for(const sub of chapters.find(c=>c.id==='english').subsections){
+  for(const sub of ['english','english-history','english-varieties'].flatMap(id=>chapters.find(c=>c.id===id).subsections)){
     assert(books[0].includes('id="recap-analysis-'+anchors.get(sub)+'-1"'),sub.title);
   }
   for(const pair of ['00','01','10','11'])assert(books[0].includes('data-pair="'+pair+'"'));
@@ -505,7 +516,14 @@ if(checking){
   assert.equal((html.match(/class="chapter"/g)||[]).length,chapters.length);
   assert.equal((html.match(/class="sub"/g)||[]).length,subs.length);
   assert.equal(chapters[0].id,'english','The introductory chapter must come first');
-  assert.equal((html.match(/class="discipline"/g)||[]).length,divisions.length+1);
+  const visibleUnits=divisions.filter(d=>d.blocks.some(id=>!specials.has(id)));
+  const idsFor=(source,prefix)=>Array.from(source.matchAll(new RegExp(' id="'+prefix+'-([a-z-]+)"','g')),m=>m[1]);
+  assert.deepEqual(idsFor(core.body,'unit'),visibleUnits.map(d=>d.id));
+  assert.deepEqual(idsFor(core.body,'row'),academic.map(p=>p.id));
+  assert.deepEqual(Array.from(core.index.matchAll(/href="#part-([a-z-]+)"/g),m=>m[1]),academic.map(p=>p.id));
+  assert.equal((core.body.match(/class="course-stage"/g)||[]).length,stages.length);
+  assert.equal((core.index.match(/class="directory-group"/g)||[]).length,stages.length);
+  assert.equal((html.match(/class="discipline"/g)||[]).length,visibleUnits.length+1);
   for(const name of [...stages,...divisions,...data,...chapters,...subs].map(x=>x.title).concat(subs.flatMap(s=>s.topics))){
     assert(!/^(?:Как|Кто|Почему|Зачем|Что|О чём|Откуда|Где|Куда|Когда|Сколько|На чём|Чем|В чём|Какие|Какая|Какой|Каким|Какую|Кому|Чей|Чьё|Чья|Из чего|К чему|По каким)\s/i.test(name),'Topic needs a specific subject: '+name);
   }
@@ -534,6 +552,10 @@ function verifyReading(parts,html){
       for(const key of ids)links.set(key,node);
     }
   }
+  const alternatives=[...html.matchAll(/class="separate-reading" href="#read-([a-z-]+)"/g)].map(m=>m[1]);
+  const expected=chain.filter((c,i)=>i>0&&available.has(c.id)&&!available.has(chain[i-1].id)&&
+    chain.slice(0,i).some(earlier=>available.has(earlier.id))).map(c=>c.id);
+  assert.deepEqual(alternatives,expected,'Separate reading should link only to the first manuscript beyond each gap');
   const seen=new Set();
   for(const [i,c] of chain.entries()){
     if(!available.has(c.id))continue;

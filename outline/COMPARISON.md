@@ -4,20 +4,20 @@
 
 ## Как считали
 
-Считается каждое название в массиве `topics` на последнем уровне оглавления. Название главы, подраздела или строки меню к числу тем ничего не прибавляет. Строка с несколькими сопоставленными примерами даёт одну тему. В английском для сопоставления использованы видимые разделы, в исходных данных это элементы `program.json`. Выше них есть группы для указателя и части для редактора. Прежняя английская редакция называла эти видимые единицы блоками.
+Считается каждое название в массиве `topics` на последнем уровне оглавления. Название главы, подраздела или строки меню к числу тем ничего не прибавляет. Строка с несколькими сопоставленными примерами даёт одну тему. В английском для сопоставления использованы видимые разделы, в исходных данных это элементы `program.json`. Части и группы видны в оглавлении. Сводные числа здесь включают шесть разделов архива, которые на сайт не выводятся. Прежняя английская редакция называла эти видимые единицы блоками.
 
 | Оглавление | Разделы | Главы | Подразделы | Темы |
 |---|---:|---:|---:|---:|
 | [Испанский, 59ac0e2](https://github.com/ropiro/spanish-atlas/tree/59ac0e2cea1665947df4b97fb71bcad457109a44/outline) | 43 | 220 | 792 | 3 571 |
 | [Испанский, 61fb4af](https://github.com/ropiro/spanish-atlas/tree/61fb4af2fbf15c73365fc9d7a17acc3fabce7c75/outline) | 51 | 238 | 893 | 4 123 |
 | [Английский до пересмотра, 7a1981c](https://github.com/ropiro/english-studies/tree/7a1981c044d43a5537d5768abd57be1776f0b2c6/outline) | 73 | 316 | 951 | 3 499 |
-| [Английский после пересмотра](program.json) | 78 | 374 | 1 465 | 6 195 |
+| [Английский после пересмотра](program.json) | 78 | 376 | 1 465 | 6 195 |
 
 Количество названий показывает степень детализации плана. Оно не измеряет время на освоение, трудность, качество объяснений или уровень владения. В одном языке отдельная крупная тема может соответствовать нескольким разным конструкциям другого языка. Поэтому набор разделов определяется английским материалом.
 
 ## Что исправлено
 
-В предыдущей редакции начало курса оказалось слишком узким. У читателя сразу спрашивали о смысле письма, не вводя предмет изучения. Обзор английского языка, его носителей и форм существования возвращён в начало. Систему языка, устную и письменную речь и единицы анализа рассматриваем последовательно. Разбор синтаксических функций перенесён за валентность. Разбор переписки следует за прямой и косвенной речью. Исторический раздел сохраняет самостоятельную задачу. Там читатель уже сопоставляет источники и ищет объяснение современным формам.
+В предыдущей редакции начало курса оказалось слишком узким. У читателя сразу спрашивали о смысле письма, не вводя предмет изучения. В начале рассматривается устройство английской фразы. История языка и его распространение перенесены к соответствующим дисциплинам. Систему языка, устную и письменную речь и единицы анализа рассматриваем последовательно. Разбор синтаксических функций перенесён за валентность. Разбор переписки следует за прямой и косвенной речью. Исторический раздел сохраняет самостоятельную задачу. Там читатель уже сопоставляет источники и ищет объяснение современным формам.
 
 Прошлая сборка запрещала одинаковое название темы в разных частях книги. Эта проверка снята. Одинаковые элементы внутри одного списка по-прежнему выявляются. Число тем в главе, число текстов, примеров и слов не нормируются. Повторный разбор оправдан, если новая информация позволяет установить то, что было недоступно раньше.
 
@@ -46,7 +46,7 @@
 
 | Раздел | Было | Стало | Изменение |
 |---|---:|---:|---:|
-| [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language) | 30 | 247 | +217 |
+| [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language) | 30 | 200 | +170 |
 | [Письмо, строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) | 41 | 155 | +114 |
 | [Основы грамматики простого предложения](https://ropiro.github.io/english-studies/#part-early-grammar) | 35 | 201 | +166 |
 | [Понимание устных и письменных сообщений](https://ropiro.github.io/english-studies/#part-first-reading) | 25 | 64 | +39 |
@@ -61,6 +61,7 @@
 | [Лексическое значение слова и его описание в словаре](https://ropiro.github.io/english-studies/#part-lexicon) | 67 | 86 | +19 |
 | [Способы словообразования и строение сложных слов](https://ropiro.github.io/english-studies/#part-formation) | 74 | 82 | +8 |
 | [Словообразовательные семьи и пополнение английской лексики](https://ropiro.github.io/english-studies/#part-families) | 47 | 56 | +9 |
+| [Лексическая сочетаемость и фразеология](https://ropiro.github.io/english-studies/#part-phraseology) | 62 | 100 | +38 |
 | [Строение именной группы, исчисляемость и число существительного](https://ropiro.github.io/english-studies/#part-nouns) | 51 | 87 | +36 |
 | [Артикли и другие определители](https://ropiro.github.io/english-studies/#part-determiners) | 61 | 108 | +47 |
 | [Притяжательные конструкции, местоимения и отсылка в тексте](https://ropiro.github.io/english-studies/#part-reference-text) | 53 | 92 | +39 |
@@ -92,10 +93,21 @@
 | [Варианты написания, прописные буквы, сокращения и числа](https://ropiro.github.io/english-studies/#part-written-forms) | 60 | 121 | +61 |
 | [Синтаксис и пунктуация](https://ropiro.github.io/english-studies/#part-punctuation-system) | 68 | 131 | +63 |
 | [Оформление прямой речи и цитат](https://ropiro.github.io/english-studies/#part-quotation) | 28 | 56 | +28 |
+| [Порядок слов и информационная структура](https://ropiro.github.io/english-studies/#part-information-flow) | 52 | 56 | +4 |
+| [Семантика предложения и прагматические выводы](https://ropiro.github.io/english-studies/#part-meaning) | 67 | 72 | +5 |
 | [Средства связи между предложениями и абзацами](https://ropiro.github.io/english-studies/#part-discourse) | 39 | 85 | +46 |
 | [Стратегии чтения и интерпретация текста](https://ropiro.github.io/english-studies/#part-reading-strategies) | 31 | 35 | +4 |
 | [Язык инструкций, документов и справочных материалов](https://ropiro.github.io/english-studies/#part-documents) | 47 | 52 | +5 |
-| [Лексическая сочетаемость и фразеология](https://ropiro.github.io/english-studies/#part-phraseology) | 62 | 100 | +38 |
+| [Грамматика спонтанной речи](https://ropiro.github.io/english-studies/#part-spoken) | 25 | 34 | +9 |
+| [Речевые действия, структура диалога и вежливость](https://ropiro.github.io/english-studies/#part-interaction) | 57 | 72 | +15 |
+| [Восприятие диалога, публичной речи и аудиовизуальных материалов](https://ropiro.github.io/english-studies/#part-audiovisual) | 55 | 59 | +4 |
+| [Регистр, жанр и стиль](https://ropiro.github.io/english-studies/#part-registers) | 52 | 60 | +8 |
+| [Структура повествования и интерпретация прозы](https://ropiro.github.io/english-studies/#part-reading) | 17 | 30 | +13 |
+| [Авторская позиция и языковые средства оценки событий](https://ropiro.github.io/english-studies/#part-public-meaning) | 33 | 38 | +5 |
+| [Смысловые связи в книге и публичной дискуссии](https://ropiro.github.io/english-studies/#part-extended-reception) | 0 | 23 | +23 |
+| [История английской грамматики и лексики](https://ropiro.github.io/english-studies/#part-change) | 41 | 69 | +28 |
+| [История английского произношения и орфографии](https://ropiro.github.io/english-studies/#part-historical-spelling) | 22 | 31 | +9 |
+| [Разновидности английского и языковая норма](https://ropiro.github.io/english-studies/#part-usage) | 42 | 116 | +74 |
 | [Лексика самочувствия, быта и досуга](https://ropiro.github.io/english-studies/special.html#part-physical) | 33 | 51 | +18 |
 | [Лексика движения, физических свойств и изменений предмета](https://ropiro.github.io/english-studies/special.html#part-matter) | 48 | 52 | +4 |
 | [Лексика жилья, транспорта, географии и природных явлений](https://ropiro.github.io/english-studies/special.html#part-environment) | 42 | 64 | +22 |
@@ -103,20 +115,8 @@
 | [Лексика действий, отношений и общественных институтов](https://ropiro.github.io/english-studies/special.html#part-action) | 64 | 85 | +21 |
 | [Лексика образования, общественной жизни, науки и культуры](https://ropiro.github.io/english-studies/special.html#part-society) | 0 | 131 | +131 |
 | [Словари и корпусное исследование лексики](https://ropiro.github.io/english-studies/#part-evidence) | 54 | 72 | +18 |
-| [Порядок слов и информационная структура](https://ropiro.github.io/english-studies/#part-information-flow) | 52 | 56 | +4 |
-| [Семантика предложения и прагматические выводы](https://ropiro.github.io/english-studies/#part-meaning) | 67 | 72 | +5 |
-| [Грамматика спонтанной речи](https://ropiro.github.io/english-studies/#part-spoken) | 25 | 34 | +9 |
-| [Речевые действия, структура диалога и вежливость](https://ropiro.github.io/english-studies/#part-interaction) | 57 | 72 | +15 |
-| [Восприятие диалога, публичной речи и аудиовизуальных материалов](https://ropiro.github.io/english-studies/#part-audiovisual) | 55 | 59 | +4 |
-| [Структура повествования и интерпретация прозы](https://ropiro.github.io/english-studies/#part-reading) | 17 | 30 | +13 |
-| [Регистр, жанр и стиль](https://ropiro.github.io/english-studies/#part-registers) | 52 | 60 | +8 |
-| [Авторская позиция и языковые средства оценки событий](https://ropiro.github.io/english-studies/#part-public-meaning) | 33 | 38 | +5 |
-| [История английской грамматики и лексики](https://ropiro.github.io/english-studies/#part-change) | 41 | 44 | +3 |
-| [История английского произношения и орфографии](https://ropiro.github.io/english-studies/#part-historical-spelling) | 22 | 31 | +9 |
-| [Разновидности английского и языковая норма](https://ropiro.github.io/english-studies/#part-usage) | 42 | 94 | +52 |
 | [Сопоставительная грамматика и лексика английского и русского языков](https://ropiro.github.io/english-studies/#part-contrast) | 47 | 105 | +58 |
 | [Перевод, перефразирование и краткое изложение](https://ropiro.github.io/english-studies/#part-mediation) | 19 | 31 | +12 |
-| [Смысловые связи в книге и публичной дискуссии](https://ropiro.github.io/english-studies/#part-extended-reception) | 0 | 23 | +23 |
 | [Понятия, определения и научная лексика](https://ropiro.github.io/english-studies/#part-concepts) | 30 | 43 | +13 |
 | [Синтаксис научной прозы](https://ropiro.github.io/english-studies/#part-academic) | 50 | 59 | +9 |
 | [Источники утверждений и авторская позиция в научном тексте](https://ropiro.github.io/english-studies/#part-stance) | 36 | 54 | +18 |
@@ -175,7 +175,7 @@
 | Устройство разговора и отношения между собеседниками | 79 | 87 | [Грамматика спонтанной речи](https://ropiro.github.io/english-studies/#part-spoken), [Речевые действия, структура диалога и вежливость](https://ropiro.github.io/english-studies/#part-interaction), [Восприятие диалога, публичной речи и аудиовизуальных материалов](https://ropiro.github.io/english-studies/#part-audiovisual) | Как строится реплика, где возникает очередь ответа и каким образом собеседники уточняют понятое. |
 | Связность и смысловая организация текста | 110 | 124 | [Средства связи между предложениями и абзацами](https://ropiro.github.io/english-studies/#part-discourse), [Стратегии чтения и интерпретация текста](https://ropiro.github.io/english-studies/#part-reading-strategies), [Язык инструкций, документов и справочных материалов](https://ropiro.github.io/english-studies/#part-documents), [Структура повествования и интерпретация прозы](https://ropiro.github.io/english-studies/#part-reading) | Сначала связь нескольких предложений, затем структура документа и развитие мысли на протяжении книги. |
 | Регистры речи и жанры текста | 62 | 64 | [Регистр, жанр и стиль](https://ropiro.github.io/english-studies/#part-registers), [Авторская позиция и языковые средства оценки событий](https://ropiro.github.io/english-studies/#part-public-meaning) | Форма речи, степень близости, жанр, способ называть событие и распределять ответственность. |
-| История испанского языка и его носители | — | 53 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language), [История английской грамматики и лексики](https://ropiro.github.io/english-studies/#part-change), [История английского произношения и орфографии](https://ropiro.github.io/english-studies/#part-historical-spelling) | Начальный обзор даёт сведения о языке и его носителях. Позднее объясняются конкретные изменения грамматики и написаний. |
+| История испанского языка и его носители | — | 53 | [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language), [История английской грамматики и лексики](https://ropiro.github.io/english-studies/#part-change), [История английского произношения и орфографии](https://ropiro.github.io/english-studies/#part-historical-spelling) | Происхождение английского предшествует объяснению конкретных изменений грамматики и написаний. |
 | Региональные различия и нормы употребления | 99 | 99 | [Разновидности английского и языковая норма](https://ropiro.github.io/english-studies/#part-usage), [Транскрипция, акустика и артикуляция английских звуков](https://ropiro.github.io/english-studies/#part-sounds) | Социальная и региональная вариативность, устойчивые нормы и произносительные различия. |
 | Испанский и русский языки в сопоставлении | 98 | 100 | [Сопоставительная грамматика и лексика английского и русского языков](https://ropiro.github.io/english-studies/#part-contrast), [Перевод, перефразирование и краткое изложение](https://ropiro.github.io/english-studies/#part-mediation) | Сопоставление отсылки, вида, порядка слов и способов передачи смысла между языками. |
 | Длительное чтение и понимание выступлений на слух | — | 63 | [Смысловые связи в книге и публичной дискуссии](https://ropiro.github.io/english-studies/#part-extended-reception) | Отдалённая отсылка в книге, изменения между редакциями, поправка к данным по ходу обсуждения. |

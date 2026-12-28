@@ -1,20 +1,38 @@
 [
   {
     "id": "foundations",
-    "title": "Основные понятия и единицы английского языка",
+    "title": "Слово и предложение",
     "blocks": [
       "language",
-      "units",
-      "early-grammar",
+      "units"
+    ]
+  },
+  {
+    "id": "basic-grammar",
+    "title": "Грамматика первых фраз",
+    "blocks": [
+      "early-grammar"
+    ]
+  },
+  {
+    "id": "basic-reading",
+    "title": "Первые диалоги и тексты",
+    "blocks": [
       "first-reading"
     ]
   },
   {
     "id": "speech",
-    "title": "Фонетика, фонология и восприятие речи",
+    "title": "Звуки и транскрипция",
     "blocks": [
       "pronounced",
-      "sounds",
+      "sounds"
+    ]
+  },
+  {
+    "id": "hearing",
+    "title": "Ударение, интонация и восприятие речи",
+    "blocks": [
       "rhythm",
       "prosody",
       "listening"
@@ -22,16 +40,22 @@
   },
   {
     "id": "orthography",
-    "title": "Английская графика и орфография",
+    "title": "Буквы и правила чтения",
     "blocks": [
-      "script",
+      "script"
+    ]
+  },
+  {
+    "id": "word-spelling",
+    "title": "Написание слов, основ и окончаний",
+    "blocks": [
       "spelling",
       "morphemes"
     ]
   },
   {
     "id": "vocabulary",
-    "title": "Лексикология и словообразование",
+    "title": "Значение и строение слова",
     "blocks": [
       "lexicon",
       "formation",
@@ -39,8 +63,15 @@
     ]
   },
   {
+    "id": "phrase-units",
+    "title": "Сочетаемость слов и фразеология",
+    "blocks": [
+      "phraseology"
+    ]
+  },
+  {
     "id": "nominals",
-    "title": "Состав и грамматика именной группы",
+    "title": "Морфология. Существительное, местоимение и прилагательное",
     "blocks": [
       "nouns",
       "determiners",
@@ -50,10 +81,16 @@
     ]
   },
   {
+    "id": "verb-forms",
+    "title": "Формы глагола и глагольная группа",
+    "blocks": [
+      "clause"
+    ]
+  },
+  {
     "id": "simple",
     "title": "Синтаксис простого предложения",
     "blocks": [
-      "clause",
       "sentence",
       "agreement",
       "relations",
@@ -64,7 +101,7 @@
   },
   {
     "id": "verbs",
-    "title": "Грамматика и семантика глагола",
+    "title": "Время, вид, модальность и залог",
     "blocks": [
       "time",
       "past",
@@ -77,7 +114,7 @@
   },
   {
     "id": "complex",
-    "title": "Сложное предложение и неличные конструкции",
+    "title": "Синтаксис сложного предложения",
     "blocks": [
       "structure",
       "relative",
@@ -91,17 +128,31 @@
   },
   {
     "id": "writing-system",
-    "title": "Правописание и пунктуация",
+    "title": "Дефис, апостроф и прописные буквы",
     "blocks": [
       "word-boundaries",
-      "written-forms",
+      "written-forms"
+    ]
+  },
+  {
+    "id": "punctuation-study",
+    "title": "Пунктуация и оформление цитат",
+    "blocks": [
       "punctuation-system",
       "quotation"
     ]
   },
   {
+    "id": "interpretation",
+    "title": "Порядок слов, значение и подтекст",
+    "blocks": [
+      "information-flow",
+      "meaning"
+    ]
+  },
+  {
     "id": "text-structure",
-    "title": "Связность текста и способы чтения",
+    "title": "От предложения к целому тексту",
     "blocks": [
       "discourse",
       "reading-strategies",
@@ -109,30 +160,8 @@
     ]
   },
   {
-    "id": "usage-lexicon",
-    "title": "Сочетаемость слов, фразеология и словари",
-    "blocks": [
-      "phraseology",
-      "physical",
-      "matter",
-      "environment",
-      "thought",
-      "action",
-      "society",
-      "evidence"
-    ]
-  },
-  {
-    "id": "interpretation",
-    "title": "Семантика и прагматика высказывания",
-    "blocks": [
-      "information-flow",
-      "meaning"
-    ]
-  },
-  {
     "id": "speech-dialogue",
-    "title": "Устная коммуникация и медиаречь",
+    "title": "Диалог, публичная речь и медиаматериалы",
     "blocks": [
       "spoken",
       "interaction",
@@ -141,25 +170,57 @@
   },
   {
     "id": "reading-text",
-    "title": "Анализ текста и стилистика",
+    "title": "Жанр, стиль и позиция автора",
     "blocks": [
-      "reading",
       "registers",
+      "reading",
       "public-meaning"
     ]
   },
   {
+    "id": "long-texts",
+    "title": "Книга и публичная дискуссия",
+    "blocks": [
+      "extended-reception"
+    ]
+  },
+  {
     "id": "variation",
-    "title": "История языка и современная норма",
+    "title": "Происхождение и развитие языка",
     "blocks": [
       "change",
-      "historical-spelling",
+      "historical-spelling"
+    ]
+  },
+  {
+    "id": "varieties-study",
+    "title": "Английский в мире и языковая норма",
+    "blocks": [
       "usage"
     ]
   },
   {
+    "id": "archived-themes",
+    "title": "Тематическая лексика",
+    "blocks": [
+      "physical",
+      "matter",
+      "environment",
+      "thought",
+      "action",
+      "society"
+    ]
+  },
+  {
+    "id": "usage-lexicon",
+    "title": "Словари и корпусные исследования",
+    "blocks": [
+      "evidence"
+    ]
+  },
+  {
     "id": "languages",
-    "title": "Сопоставительная грамматика и перевод",
+    "title": "Английский и русский. Пересказ и перевод",
     "blocks": [
       "contrast",
       "mediation"
@@ -167,9 +228,8 @@
   },
   {
     "id": "academic-language",
-    "title": "Язык научной аргументации",
+    "title": "Язык научного текста и аргументация",
     "blocks": [
-      "extended-reception",
       "concepts",
       "academic",
       "stance",
@@ -178,7 +238,7 @@
   },
   {
     "id": "academic-discourse",
-    "title": "Научная литература и университетская речь",
+    "title": "Статья, монография, лекция и семинар",
     "blocks": [
       "academic-reading",
       "university",
