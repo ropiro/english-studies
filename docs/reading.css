@@ -424,7 +424,7 @@
 
 /* One heading and one scroll per topic. Chapter titles remain in the menu. */
 @media screen {
-  .edition:not(.reference-book,#read-write-consonants) .essay > h2,
+  .edition:not(.reference-book,.long-lecture) .essay > h2,
   .edition:not(.reference-book) .essay > .reading-context {
     position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); overflow:hidden;
   }
@@ -476,26 +476,56 @@
 }
 
 /* Rules and worked readings share one scroll, with optional links between them. */
-#read-write-consonants .essay > h2 {font-size:clamp(1.6rem,3vw,2.25rem)}
-#read-write-consonants .essay > h2::after {display:none}
-#read-write-consonants .spelling-part > h3 {
+.long-lecture .essay > h2 {font-size:clamp(1.6rem,3vw,2.25rem)}
+.long-lecture .essay > h2::after {display:none}
+.long-lecture .spelling-part > h3 {
   border-top:4px solid var(--paper); padding-top:.7em;
   font-size:clamp(1.4rem,2.1vw,1.75rem); margin:0 0 1.1em;
 }
-#read-write-consonants .spelling-part + .spelling-part {margin-top:3rem}
-#read-write-consonants .passage + .passage:not(.spelling-part) {
+.long-lecture .spelling-part + .spelling-part {margin-top:3rem}
+.long-lecture .passage + .passage:not(.spelling-part) {
   border-top:1px solid #ccc9c4; padding-top:1.4rem; margin-top:1.5rem;
 }
-#read-write-consonants .passage > [aria-level="4"] {
+.long-lecture .passage > [aria-level="4"] {
   border:none; padding:0; font-size:1.24em; margin:0 0 1em;
 }
-#read-write-consonants .passage > [aria-level="5"] {font-size:1.1em}
-#read-write-consonants .spelling-pair {
+.long-lecture .passage > [aria-level="5"] {font-size:1.1em}
+.long-lecture .spelling-pair {
   display:inline-flex; min-height:44px; align-items:center;
   font-size:.94rem; text-decoration:underline; text-underline-offset:.2em;
 }
-#analysis-write-consonants .spelling-pair {margin:-.85rem 0 .65rem}
-#analysis-write-consonants .spelling-pair + h4 {margin-top:.7rem}
 @media print {
-  #read-write-consonants .spelling-pair {display:none}
+  .long-lecture .spelling-pair {display:none}
+}
+
+/* The text remains one scroll. The two links follow the subject being read. */
+@media screen {
+  .long-lecture :is(.essay,.chapters-nav) {max-width:46rem}
+  .long-lecture .essay {font:clamp(1.14rem,1.48vw,1.27rem)/1.56 Georgia,"Times New Roman",serif;letter-spacing:normal}
+  .long-lecture :is(h2,h3,h4,table,figure,.recap,.after-text) {font-family:Manrope,Arial,sans-serif}
+  .long-lecture .essay > h2 {font-size:clamp(1.81rem,3.55vw,3rem);margin-block:1.75rem 1.65rem;letter-spacing:-.043em}
+  .long-lecture .passage > [aria-level="4"] {font-size:clamp(1.32rem,2.1vw,1.82rem);line-height:1.24;margin:0 0 .84em}
+  .long-lecture .passage > [aria-level="5"] {font-size:1.08em;line-height:1.35;margin:1.6em 0 .74em}
+  .long-lecture .passage > [aria-level="4"] + h4 {margin-top:0}
+  .long-lecture .spelling-part:first-child > h3 {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;padding:0;margin:0}
+  .long-lecture :is(table,figure,.recap) {font-size:1rem}
+  .long-lecture .essay p {margin-bottom:.9em}
+  .long-lecture .study .play {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;font-size:.95rem}
+  .long-lecture .compare small {color:#54514f;font-size:.83rem}
+  .long-lecture .compare .spoken:has(+ .play) {margin-bottom:.1rem}
+  .long-lecture .compare .translation {margin-top:.4rem}
+  .reading-links {display:flex;align-items:center;gap:clamp(.65rem,3vw,1.5rem)}
+  .reading-links .chapter-jump {border-top:none;border-bottom:2px solid transparent;color:#595651;font-weight:400;padding-block:.85rem}
+  .reading-links .chapter-jump[aria-current] {border-bottom-color:currentColor;color:var(--ink);font-weight:700}
+}
+@media screen and (max-width:510px) {
+  .long-lecture .outline-return {font-size:0;min-width:2rem}
+  .long-lecture .outline-return::before {content:"←";font-size:1.18rem;line-height:1}
+  .long-lecture .chapters-nav {gap:.4rem}
+}
+@media screen {
+  /* Let the opening comparison follow the book title immediately. */
+  #analysis-read-consonants > .worked:first-of-type > [aria-level="4"] {
+    position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;
+  }
 }

@@ -25,13 +25,20 @@ for(const {lines} of Object.values(audioSets)){
 }
 export const tracks=[...transcripts.keys()].map(id=>id+'.mp3').concat(letterTracks).sort();
 
-function comparison(id) {
-  const {title,variants}=studies[id];
+function comparison(id,version) {
+  const {title,variants,clips}=studies[id];
+  function playback(i,line){
+    if(!clips)return '';
+    assert.equal(clips.length,variants.length,id);
+    const clip='v-'+clips[i];
+    assert.equal(transcripts.get(clip),line.replaceAll(/[\[\]]/g,''),clip);
+    return `<button type="button" class="play" data-sound="./audio/${clip}.mp3?v=${version}" aria-pressed="false" aria-label="Слушать · ${escape(transcripts.get(clip))}"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button>`;
+  }
   assert(title.trim()&&variants.length>1 && new Set(variants.map(v=>v[0])).size===variants.length,id);
   for(const v of variants)assert(v.length===4 && v.every(item=>item.trim()) && !/[\[\]]/.test(v[1].replace(/\[[^\[\]]+\]/g,'')),id);
   const buttons=variants.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="${id}-${i}" data-variant="${i}">${escape(name)}</button>`).join('');
-  const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p><p class="translation">${escape(translation)}</p><p class="explanation">${escape(detail)}</p></div>`).join('');
-  return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="false">Сравнить все</button></div><div aria-live="polite">${texts}</div></figure>`;
+  const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p>${playback(i,line)}<p class="translation">${escape(translation)}</p><p class="explanation">${prose(detail)}</p></div>`).join('');
+  return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="false">Сравнить все</button></div><div aria-live="polite">${texts}</div>${clips?'<small>Синтез речи, Flite · американское произношение</small><span class="audio-status" role="status"></span>':''}</figure>`;
 }
 function finalK(){
   const forms=[
@@ -320,7 +327,7 @@ function render(md,sections,version){
       '<div><span>Без лигатуры</span><strong lang="en" class="office-separated">office</strong></div>'+
       '<div><span>С лигатурой ffi</span><strong lang="en" class="office-joined">office</strong></div>'+
       '</div></figure>');
-    else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1]));
+    else if(l.startsWith(':::switch '))out.push(comparison(l.split(' ')[1],version));
     else if(l===':::terrain')out.push(terrain());
     else if(l.startsWith(':::signal '))out.push(signal(l.split(' ').slice(1),version));
     else if(l.startsWith(':::listen '))out.push(listen(l.split(' ')[1],version));

@@ -43,10 +43,11 @@ const reading=(()=>{
     menu.prepend(alias);
     examples.remove();
   }
-  // This chapter is read in two continuous passes. Move the original content
+  // These chapters are read in two continuous passes. Move the original content
   // (including its search targets, notes and controls) into one reading block.
-  const spelling=host.querySelector('#read-write-consonants[data-lecture]');
-  if(spelling){
+  for(const spelling of host.querySelectorAll('#read-write-consonants[data-lecture],#read-read-consonants[data-lecture]')){
+    const readingFirst=spelling.id==='read-read-consonants';
+    spelling.classList.add('long-lecture');
     const blocks=Array.from(spelling.querySelectorAll('.reading-block'));
     const first=blocks[0], next=blocks.at(-1).querySelector('.after-text');
     const examples=first.querySelector('.first-example');
@@ -70,33 +71,37 @@ const reading=(()=>{
       if(topic)link.setAttribute('aria-label',label+' · '+topic);
       return link;
     }
-    const theory=part('theory-write-consonants','Теория');
+    const theory=part('theory-'+spelling.id.slice(5),'Теория');
     const analysis=part(examples.id,'Разбор');
     examples.replaceWith(...examples.childNodes);
-    topics[0].before(jump(theory,'Теория'));
-    const analysisLinks=[jump(analysis,'Разбор')];
+    const bar=spelling.querySelector('.chapters-nav');
+    const links=document.createElement('div');
+    links.className='reading-links';
+    const order=readingFirst?[analysis,theory]:[theory,analysis];
+    for(const node of order)links.append(jump(node,node.firstChild.textContent));
+    bar.querySelector('.contents').before(links);
+    // A single list of topics follows the current part of the lecture.
+    topics.forEach(link=>link.dataset.rule=link.hash);
     blocks.forEach((block,i)=>{
       const rule=block.querySelector('.passage');
       const [worked,...more]=rule.querySelectorAll('.worked');
       const heading=rule.querySelector('h3');
       const title=heading.textContent;
       heading.setAttribute('aria-level','4');
-      heading.prepend((i+1)+'. ');
+      worked.dataset.other=rule.id;
+      rule.dataset.other=worked.id;
       for(const sub of rule.querySelectorAll('h4'))sub.setAttribute('aria-level','5');
       worked.classList.add('passage');
-      worked.prepend(heading.cloneNode(true),jump(rule,'К правилу',title));
+      worked.prepend(heading.cloneNode(true));
       worked.append(...more);
       analysis.append(worked);
       rule.append(jump(worked,'К разбору',title));
       theory.append(rule);
-      const link=topics[i].cloneNode(true);
-      link.href='#'+worked.id;
-      analysisLinks.push(link);
+      topics[i].dataset.reading='#'+worked.id;
       if(i)block.remove();
     });
-    topics.at(-1).after(...analysisLinks);
     first.querySelector('.after-text')?.remove();
-    first.append(theory,analysis);
+    first.append(...order);
     if(next)first.append(next);
     // On reload a browser can restore a pixel offset calculated before the
     // final font metrics. Long sections amplify the error on narrow screens.
@@ -151,7 +156,7 @@ const reading=(()=>{
     const prefix=part?(part===node?chapter.querySelector('h2'):part.querySelector('h3')).textContent+' · ':'';
     link.textContent=prefix+label+' →';
     position.querySelector('span').textContent=chapter===guide?'Продолжить · Алфавит':'Продолжить · Лекция';
-    position.hidden=node.id==='read-english';
+    position.hidden=node.id==='read-lexeme';
   }
   try{
     saved=localStorage.getItem(bookmark);
@@ -174,6 +179,24 @@ const reading=(()=>{
     remember(target||(active.querySelector('.reading-block')===sections[0].closest('.reading-block')?active:sections[0]));
     const prev=active.querySelector('[aria-current="location"]');
     const current=visible.findLast(el=>el.matches('.passage:not(.attached-example),[data-major]'))||sections[0];
+    if(active.classList.contains('long-lecture')){
+      const part=current.closest('.spelling-part');
+      const mode=part.id.startsWith('analysis-')?'reading':'rule';
+      if(active.dataset.mode!==mode){
+        for(const link of active.querySelectorAll('[data-rule][data-reading]'))link.setAttribute('href',link.dataset[mode]);
+        active.dataset.mode=mode;
+      }
+      for(const link of active.querySelectorAll('.reading-links a')){
+        const match=link.textContent===part.querySelector('h3').textContent;
+        if(match)link.setAttribute('aria-current','true');
+        else link.removeAttribute('aria-current');
+        // Keep the same subject when jumping from a passage to its counterpart.
+        const paired=current.dataset.other;
+        const id=paired?(match?current.id:paired):
+          link.textContent==='Теория'?'theory-'+active.id.slice(5):'analysis-'+active.id.slice(5);
+        if(link.hash!=='#'+id)link.setAttribute('href','#'+id);
+      }
+    }
     const next=current&&active.querySelector('.chapter-list a[href="#'+current.id+'"]');
     if(prev===next)return;
     prev?.removeAttribute('aria-current');
@@ -558,6 +581,7 @@ const reading=(()=>{
       box.querySelectorAll('[data-voice]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
       box.querySelectorAll('[data-accent]').forEach(x=>x.hidden=x.dataset.accent!==button.dataset.voice);
     }else if(button.hasAttribute('data-variant')){
+      if(playing&&box.contains(playing))stop();
       const all=box.querySelector('.compare-all');
       if(all){
         box.classList.remove('show-all');
@@ -620,7 +644,7 @@ const reading=(()=>{
       if(!box.closest('[hidden]'))showTrace(box);
     });
     sections=Array.from(block.querySelectorAll('.passage,.explanation-part[id],.passage h4[id]'));
-    const heading=active===guide||active===spelling?active.querySelector('h2'):block.querySelector('h3');
+    const heading=active===guide||active.classList.contains('long-lecture')?active.querySelector('h2'):block.querySelector('h3');
     document.title=heading.textContent+' · English';
     const section=target.closest('.recap[id],.letter-entry h4[id],.passage h4[id],.worked,.first-example,.explanation-part[id],.passage');
     if(section) section.scrollIntoView({block:'start'});

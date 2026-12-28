@@ -6,18 +6,6 @@
 
 ## Основы английского языка
 
-### [Введение в английский язык](https://ropiro.github.io/english-studies/#part-language) · 4 из 4
-
-**Текст** [Первая фраза и первый вопрос](https://ropiro.github.io/english-studies/#read-english)
-
-Уже показаны связка is, глагол opens и образование вопроса с does.
-
-При одном расписании Is it open at nine? даёт ответ Yes, а Does it open at nine? даёт No. Пример с need проверяет границу правила.
-
-**Что показать при разборе**
-
-В соседней ситуации сопоставить Is the room ready? и Does the room need repairs? В обоих случаях речь о состоянии. Условие выбора формы видно в устройстве сказуемого.
-
 ### [Строение слова и части речи](https://ropiro.github.io/english-studies/#part-units) · 2 из 2
 
 **Текст** [Слово и его формы](https://ropiro.github.io/english-studies/#read-lexeme)
@@ -126,7 +114,7 @@
 
 ## Графика и орфография
 
-### [Правила чтения](https://ropiro.github.io/english-studies/#part-script) · 3 из 11
+### [Правила чтения](https://ropiro.github.io/english-studies/#part-script) · 4 из 11
 
 **Текст** [Влияние морфемного состава слова на чтение](https://ropiro.github.io/english-studies/#read-morpheme)
 
@@ -694,7 +682,7 @@ She didn’t leave because she was tired допускает два чтения.
 
 **План** [Источники непонимания и способы уточнения в диалоге](https://ropiro.github.io/english-studies/#chapter-repair)
 
-В главе [«Устная и письменная речь»](https://ropiro.github.io/english-studies/#read-speech-writing) уже разобраны поправка Thursday — sorry, on Tuesday и уточнение Tuesday morning? План добавляет разные функции одного Tuesday?
+После [первого разбора устной реплики](https://ropiro.github.io/english-studies/#read-first-voice) можно сравнить явную поправку Thursday — sorry, on Tuesday и уточнение Tuesday morning? План добавляет разные функции одного Tuesday?
 
 После Let’s meet on Tuesday повтор Tuesday? может проверять услышанное. После How about Monday? то же слово может предлагать замену.
 

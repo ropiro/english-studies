@@ -1,9 +1,8 @@
 [
   {
     "id": "foundations",
-    "title": "Слово и предложение",
+    "title": "Строение слова и части речи",
     "blocks": [
-      "language",
       "units"
     ]
   },

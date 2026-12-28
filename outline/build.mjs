@@ -27,7 +27,8 @@ function verify(item, field) {
   const pinned=field==='topics' && Object.hasOwn(item,'anchor');
   if(pinned) assert(/^section-[a-z-]+-[a-z0-9]+$/.test(item.anchor), 'Invalid subsection id '+item.anchor);
   const moved=field==='topics' && Object.hasOwn(item,'anchorFrom');
-  if(moved)assert(chapters.some(c=>c.id===item.anchorFrom),'Invalid original chapter '+item.anchorFrom);
+  // The five historical topics still accept their original links.
+  if(moved)assert(item.anchorFrom==='english' || chapters.some(c=>c.id===item.anchorFrom),'Invalid original chapter '+item.anchorFrom);
   assert.deepEqual(Object.keys(item).sort(),[field,'title',...(hasId?['id']:[]),...(moved?['anchorFrom']:[]),...(pinned?['anchor']:[])].sort());
   if (hasId) {
     assert(/^[a-z][a-z-]+$/.test(item.id) && !ids.has(item.id), item.id);
@@ -354,7 +355,7 @@ if(checking){
   for(const [,key,body] of notes){
     assert(body.includes('class="copy-recap"') && body.includes('role="status"') && (body.match(/<p>/g)||[]).length>=2,key);
   }
-  for(const sub of ['english','english-history','english-varieties','write-consonants'].flatMap(id=>chapters.find(c=>c.id===id).subsections)){
+  for(const sub of ['lexeme','english-history','english-varieties','write-consonants','read-consonants'].flatMap(id=>chapters.find(c=>c.id===id).subsections)){
     assert(books[0].includes('id="recap-analysis-'+anchors.get(sub)+'-1"'),sub.title);
   }
   for(const pair of ['00','01','10','11'])assert(books[0].includes('data-pair="'+pair+'"'));
@@ -367,6 +368,14 @@ if(checking){
     for(const token of ['class="explanation-part"','class="worked"','class="recap"'])
       assert.equal(block.split(token).length,2,'A spelling topic needs one '+token);
     assert(block.includes('class="study compare"'),'A spelling topic is missing its comparison');
+  }
+  const reading=published.split('id="read-read-consonants"')[1].split('</article>')[0];
+  const topics=reading.split('<div class="reading-block">').slice(1);
+  assert.equal(topics.length,chapters.find(c=>c.id==='read-consonants').subsections.length);
+  for(const block of topics){
+    for(const key of ['explanation-part','worked','recap'])
+      assert.equal(block.split('class="'+key+'"').length,2,'Invalid reading pair: '+key);
+    assert(block.includes('class="study compare"') && block.includes('class="study audio-study"'));
   }
   const matrix=spelling.split('class="study agreement spelling-matrix"')[1].split('</figure>')[0];
   const choices=key=>Array.from(matrix.matchAll(new RegExp('data-'+key+'="([0-9]+)"','g')),m=>m[1]);
@@ -545,7 +554,8 @@ if(checking){
   assert.equal((html.match(/class="sheet"/g)||[]).length,data.length);
   assert.equal((html.match(/class="chapter"/g)||[]).length,chapters.length);
   assert.equal((html.match(/class="sub"/g)||[]).length,subs.length);
-  assert.equal(chapters[0].id,'english','The introductory chapter must come first');
+  assert.equal(chapters[0].id,'lexeme');
+  assert(!/Введение в английский язык|id="part-language"|id="read-english"/.test(published));
   const visibleUnits=divisions.filter(d=>d.blocks.some(id=>!specials.has(id)));
   const idsFor=(source,prefix)=>Array.from(source.matchAll(new RegExp(' id="'+prefix+'-([a-z-]+)"','g')),m=>m[1]);
   assert.deepEqual(idsFor(core.body,'unit'),visibleUnits.map(d=>d.id));
