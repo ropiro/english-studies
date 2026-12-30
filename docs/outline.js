@@ -43,8 +43,6 @@ function startOutline() {
   // Existing row and discipline links always open the full program.
   function showIndex(target) {
     const full=target!==byId('lectures');
-    const unit=target?.closest('.course-unit');
-    if(unit)unit.open=true;
     byId('lecture-route').hidden=full;
     byId('full-program').hidden=!full;
     for(const link of sheets.querySelectorAll('.view-links a')){
@@ -117,7 +115,7 @@ function startOutline() {
       examples.get(key).push(h);
     }
     return Array.from(programs.querySelectorAll('.program'), part => ({
-      group:byId('row-'+part.id.slice(5)).closest('.course-unit').querySelector('summary'),
+      group:byId('row-'+part.id.slice(5)).closest('.course-unit').querySelector('.discipline'),
       id:part.id, title:part.querySelector('h2').textContent,
       chapters:Array.from(part.querySelectorAll('.chapter'), chapter => ({
         id:chapter.id, title:chapter.querySelector('h3').textContent,
@@ -347,3 +345,94 @@ function startOutline() {
   }
   start();
 }
+
+;// Move only the sticky limits. Leave the document height and anchors intact.
+(()=>{
+  const root=document.documentElement;
+  const mast=document.querySelector('.mast');
+  const search=document.getElementById('search');
+  const directory=document.getElementById('directory');
+  const bars='#reading .edition:not([hidden]) .chapters-nav';
+  let away=false, pivot=0, width=root.clientWidth, restoring=true, restored;
+
+  function visibility(hide){
+    if(hide===away)return;
+    if(hide){
+      // Measure the actual rows, including wrapping on phones and larger text sizes.
+      const heights=Array.from(document.querySelectorAll(bars),el=>[el,el.offsetHeight]);
+      const top=mast?.offsetHeight||0;
+      let extra=0;
+      for(const [el,h] of heights){
+        if(!h)continue;
+        el.style.setProperty('--nav-away',(-h-1)+'px');
+        extra=Math.max(extra,h);
+      }
+      mast?.style.setProperty('--nav-away',(-top-extra-1)+'px');
+    }
+    away=hide;
+    root.classList.toggle('nav-away',hide);
+  }
+  function position(){
+    // Safari can report positions outside both ends while the page bounces.
+    return Math.max(0,Math.min(window.scrollY,root.scrollHeight-root.clientHeight));
+  }
+  function reset(){
+    restoring=true;
+    clearTimeout(restored);
+    // Native scrollbar drags and assistive scrolling need no preceding DOM input.
+    restored=setTimeout(begin,1200);
+    visibility(false);
+    pivot=position();
+  }
+  function begin(){
+    if(!restoring)return;
+    clearTimeout(restored);
+    pivot=position();
+    restoring=false;
+  }
+  function scroll(){
+    const y=position();
+    if(restoring||y<=2||(search&&!search.hidden)||
+      directory?.open||document.querySelector(bars+' .contents[open]')){
+      visibility(false);
+      pivot=y;
+      return;
+    }
+    // Accumulate small movements and ignore minor reversals during inertial scrolling.
+    if(away){
+      pivot=Math.max(pivot,y);
+      if(pivot-y>=10){visibility(false);pivot=y;}
+    }else{
+      pivot=Math.min(pivot,y);
+      if(y-pivot>=18){visibility(true);pivot=y;}
+    }
+  }
+
+  // A chapter may load asynchronously and restore a deep link long after navigation.
+  // Wait for a scrolling gesture before following movement on the new page.
+  for(const name of ['wheel','touchstart','touchmove','pointerdown']){
+    window.addEventListener(name,begin,{passive:true,capture:true});
+  }
+  window.addEventListener('keydown',event=>{
+    if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(event.key))begin();
+  },true);
+  window.addEventListener('scroll',scroll,{passive:true});
+  for(const name of ['pageshow','hashchange','popstate'])window.addEventListener(name,reset);
+  document.addEventListener('click',event=>{
+    if(event.target.closest('a[href^="#"], .chapters-nav summary'))reset();
+  },true);
+  document.addEventListener('focusin',event=>{
+    if(event.target.closest('.mast, '+bars)){
+      visibility(false);
+      pivot=position();
+    }
+  });
+  window.addEventListener('resize',()=>{
+    // Collapsing mobile browser controls change height, not reading direction.
+    if(root.clientWidth!==width){
+      width=root.clientWidth;
+      visibility(false);
+      pivot=position();
+    }
+  });
+})();

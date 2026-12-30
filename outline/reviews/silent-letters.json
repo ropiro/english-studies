@@ -1,0 +1,268 @@
+{
+  "id": "silent-letters",
+  "build": "Исходная ветка 14476fc054ef02a53e457b1f040e472924004b18. Первая сборка с версией 0c657b056782. Полная сверка структуры и маршрутов, проверка 68 MP3 и 403 границ слов.",
+  "live": "",
+  "retest": "",
+  "open": [
+    "Этап review. До повторного чтения вписать новые независимые примеры. Проверить все пункты по каждому вопросу.",
+    "Прослушать все записи с проверкой транскрипции и синхронизации, включая отличия синтеза от словарных форм.",
+    "Повторить визуальную проверку цвета, точных переходов внутри темы и возврата, клавиатуры и печати. Подтвердить действующую публикацию по SHA."
+  ],
+  "items": [
+    {
+      "section": "Чередование согласного с отсутствием звука в родственных словах",
+      "topic": "Буква c в muscle и её произношение перед u в muscular",
+      "theory": "read-section-silent-letters-1rgzvbf-1ilvyt4",
+      "analysis": "analysis-section-silent-letters-1rgzvbf-1tb4wkf",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/muscle https://dictionary.cambridge.org/pronunciation/english/muscular https://dictionary.cambridge.org/pronunciation/english/mussel",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "Сопоставление muscles и mussels сохраняет омофонию во множественном числе.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Подпись о повреждении допускает два объекта. Уточнение про ткань, закрывающую раковину, выбирает muscle. Известная запись muscular подтверждает c.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-1rgzvbf-uunwsx",
+        "analysis-section-silent-letters-1rgzvbf-1tb4wkf"
+      ]
+    },
+    {
+      "section": "Чередование согласного с отсутствием звука в родственных словах",
+      "topic": "Буква n в autumn и её произношение в autumnal",
+      "theory": "read-section-silent-letters-1rgzvbf-1sk8g49",
+      "analysis": "analysis-section-silent-letters-1rgzvbf-6mguyq",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/autumn https://dictionary.cambridge.org/pronunciation/english/autumnal",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "Осень как время съёмки и осенние краски требуют разных частей речи.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "В autumns перед /z/ нет /n/. Суффикс прилагательного даёт /mn/ в autumnal. Соседнее arrived такого эффекта не даёт.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-1rgzvbf-6mguyq"
+      ]
+    },
+    {
+      "section": "Чередование согласного с отсутствием звука в родственных словах",
+      "topic": "Буква g перед n в design и её звучание в designation",
+      "theory": "read-section-silent-letters-1rgzvbf-52zucj",
+      "analysis": "analysis-section-silent-letters-1rgzvbf-1o64guk",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/design https://dictionary.cambridge.org/pronunciation/english/designation https://dictionary.cambridge.org/pronunciation/english/designer",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "У формы designer сохраняется основа design. Обозначение относится к действию designate.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Смена маркировки и смена конструкции требуют разных существительных. Хотя за gn в designer идёт гласная буква, /ɡ/ не возвращается.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-1rgzvbf-1o64guk"
+      ]
+    },
+    {
+      "section": "Чередование согласного с отсутствием звука в родственных словах",
+      "topic": "Сохранение буквы t в производных глаголах soften и hasten",
+      "theory": "read-section-silent-letters-1rgzvbf-aixm3b",
+      "analysis": "analysis-section-silent-letters-1rgzvbf-hfhln4",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/soft https://dictionary.cambridge.org/pronunciation/english/soften https://dictionary.cambridge.org/pronunciation/english/haste https://dictionary.cambridge.org/pronunciation/english/hasten",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "В softened и hastened окончание слышно после /n/. Значение изменяет суффикс, затем прибавляется окончание.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Согласный в soft и haste подсказывает t. При образовании hasten нельзя удвоить e.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-1rgzvbf-hfhln4"
+      ]
+    },
+    {
+      "section": "Чередование согласного с отсутствием звука в родственных словах",
+      "topic": "Ограничения проверки непроизносимой согласной по родственным словам",
+      "theory": "read-section-silent-letters-1rgzvbf-u924ur",
+      "analysis": "analysis-section-silent-letters-1rgzvbf-1v1mn61",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/column https://dictionary.cambridge.org/pronunciation/english/columnist https://dictionary.cambridge.org/pronunciation/english/climb https://dictionary.cambridge.org/pronunciation/english/climber https://www.collinsdictionary.com/dictionary/english-pronunciations/columnist",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "У нового слова может измениться произношение, но сам суффикс не гарантирует возвращения согласного.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Вариант columnist без /n/ не даёт звуковой подсказки. В climber согласный /b/ не появляется.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-1rgzvbf-1v1mn61"
+      ]
+    },
+    {
+      "section": "Непроизносимые буквы в омофонах и словарных написаниях",
+      "topic": "Начальные w и k при выборе между right и write, new и knew",
+      "theory": "read-section-silent-letters-7yo1vh-1k24ttz",
+      "analysis": "analysis-section-silent-letters-7yo1vh-tqj8l",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/right https://dictionary.cambridge.org/pronunciation/english/write https://dictionary.cambridge.org/pronunciation/english/new https://dictionary.cambridge.org/pronunciation/english/knew https://dictionary.cambridge.org/grammar/british-grammar/have-to-and-must",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "Формы wrote и righted различаются. В отрицании после did исчезает прошедшая форма knew, прилагательное new сохраняется.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "После must возможны оба глагола. Адресат указывает на write. Сочетание right a wrong требует устранить несправедливость.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-7yo1vh-tqj8l",
+        "analysis-section-silent-letters-7yo1vh-1udv6ro",
+        "analysis-section-silent-letters-7yo1vh-1b92tcv"
+      ]
+    },
+    {
+      "section": "Непроизносимые буквы в омофонах и словарных написаниях",
+      "topic": "Непроизносимые w и h в парах омофонов hole и whole, hour и our",
+      "theory": "read-section-silent-letters-7yo1vh-1o6n2tu",
+      "analysis": "analysis-section-silent-letters-7yo1vh-1tqctlm",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/hole https://dictionary.cambridge.org/pronunciation/english/whole https://dictionary.cambridge.org/pronunciation/english/hour https://dictionary.cambridge.org/pronunciation/english/our",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "У hours есть окончание числа, у our его нет. Ours заменяет группу и не ставится перед существительным.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "The перед существительным не отличает hole от whole. Смысл описания рамы и наличие существительного после whole уточняют выбор.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-7yo1vh-1tqctlm",
+        "analysis-section-silent-letters-7yo1vh-1xwthdu"
+      ]
+    },
+    {
+      "section": "Непроизносимые буквы в омофонах и словарных написаниях",
+      "topic": "Буквы, различающие scent, sent и cent на письме",
+      "theory": "read-section-silent-letters-7yo1vh-vbrz7x",
+      "analysis": "analysis-section-silent-letters-7yo1vh-y85d4z",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/scent https://dictionary.cambridge.org/pronunciation/english/sent https://dictionary.cambridge.org/pronunciation/english/cent",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "Глагол sent соотносится с send. В примере с собаками scent сам выступает глаголом после can.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Числительное указывает на существительное. Отличить аромат от суммы перевода помогает указание на банковскую операцию.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-7yo1vh-y85d4z"
+      ]
+    },
+    {
+      "section": "Непроизносимые буквы в омофонах и словарных написаниях",
+      "topic": "Сохранение непроизносимой b в debt, debtor и indebted",
+      "theory": "read-section-silent-letters-7yo1vh-i1kx3h",
+      "analysis": "analysis-section-silent-letters-7yo1vh-1y17o1t",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/debt https://dictionary.cambridge.org/pronunciation/english/debtor https://dictionary.cambridge.org/pronunciation/english/indebted https://ahdictionary.com/word/search.html?q=debt",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "Суффикс -or указывает на должника, а indebted характеризует отношение к кредитору или помощнику.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "Во всей семье b сохраняется без звука. Для исходной записи нужен словарь. Финансовое обязательство и признательность различает контекст.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-7yo1vh-1y17o1t"
+      ]
+    },
+    {
+      "section": "Непроизносимые буквы в омофонах и словарных написаниях",
+      "topic": "Первая d в Wednesday и варианты произношения d в sandwich",
+      "theory": "read-section-silent-letters-7yo1vh-10l3hjw",
+      "analysis": "analysis-section-silent-letters-7yo1vh-850ue8",
+      "source": "Cambridge Dictionary · https://dictionary.cambridge.org/pronunciation/english/wednesday https://dictionary.cambridge.org/pronunciation/english/sandwich https://dictionary.cambridge.org/pronunciation/english/next https://ahdictionary.com/word/search.html?q=sandwich https://discovery.ucl.ac.uk/id/eprint/10103938/1/Connected_speech_processes_in_.pdf#page=31",
+      "fresh": "",
+      "checks": {
+        "10": "",
+        "11": "После two используется sandwiches. Окончание даёт дополнительный слог после обеих аффрикат.",
+        "01": "",
+        "02": "",
+        "03": "",
+        "04": "",
+        "05": "",
+        "06": "",
+        "07": "В Wednesday слышна вторая d. В sandwich внутренняя d зависит от варианта. В next day возможно выпадение звука на границе слов.",
+        "08": "",
+        "09": ""
+      },
+      "related": [
+        "analysis-section-silent-letters-7yo1vh-850ue8",
+        "analysis-section-silent-letters-7yo1vh-1xs9pqo"
+      ]
+    }
+  ],
+  "write": [
+    "Две независимые рукописи, по два подраздела, 10 опорных вопросов и 15 подзаголовков разбора. Сверены независимыми читателями.",
+    "Устранено необоснованное отождествление one cent с единственным вариантом без контекста. Уточнено произношение columnist. Разведены прошедшее обязательство и исполнение решения. Добавлен перенос him / hymn.",
+    "Проверена широкая вёрстка 1363 и представления 375 и 820 CSS-пикселей, смена Ткань / Моллюск, возврат, открытие МФА, подсветка фразы и выбор фрагмента. Обнаружен недостаточный контраст и переход к началу подраздела. Исправлены цвет и адреса 15 фрагментов, проверена связь с 10 целями в HTML.",
+    "Временные метки слов извлечены из синтеза Flite slt. При декодировании FFmpeg проверены длительность и непустой сигнал каждого фрагмента. Полная слуховая проверка остаётся отдельной задачей."
+  ],
+  "additional": [
+    "https://dictionary.cambridge.org/pronunciation/english/hymn",
+    "https://www.dictionary.com/browse/hymnal"
+  ]
+}

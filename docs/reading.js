@@ -45,8 +45,9 @@ const reading=(()=>{
   }
   // These chapters are read in two continuous passes. Move the original content
   // (including its search targets, notes and controls) into one reading block.
-  for(const spelling of host.querySelectorAll('#read-write-consonants[data-lecture],#read-read-consonants[data-lecture]')){
+  for(const spelling of host.querySelectorAll('.edition[data-lecture][data-part=spelling],#read-read-consonants[data-lecture],#read-vowel-spelling[data-lecture]')){
     const readingFirst=spelling.id==='read-read-consonants';
+    if([...spelling.querySelectorAll('.reading-block')].some(b=>b.querySelectorAll('.worked').length!==1))continue;
     spelling.classList.add('long-lecture');
     const blocks=Array.from(spelling.querySelectorAll('.reading-block'));
     const first=blocks[0], next=blocks.at(-1).querySelector('.after-text');
@@ -96,6 +97,7 @@ const reading=(()=>{
       worked.append(...more);
       analysis.append(worked);
       rule.append(jump(worked,'К разбору',title));
+      worked.append(jump(rule,'К теории',title));
       theory.append(rule);
       topics[i].dataset.reading='#'+worked.id;
       if(i)block.remove();
@@ -111,6 +113,23 @@ const reading=(()=>{
         if(active===spelling&&!host.hidden&&location.hash==='#'+initial.id)initial.scrollIntoView({block:'start'});
       }));
     },{once:true});
+  }
+  // A demonstration stays with its own paragraph in reading and print order.
+  for(const demo of host.querySelectorAll('.worked > .study.compare,.attached-example > .study.compare')){
+    const paragraph=demo.previousElementSibling;
+    if(!paragraph?.matches('p:not(.principle)'))continue;
+    const pair=document.createElement('div');
+    pair.className='explained-example';
+    paragraph.before(pair);
+    pair.append(paragraph,demo);
+  }
+  // A rule may have several worked examples. Remember the one last read.
+  const pairedQuestions=new Map(), latestExample=new Map();
+  for(const heading of host.querySelectorAll('h4[data-rule-heading]')){
+    const rule=document.getElementById(heading.dataset.ruleHeading);
+    if(!rule)continue;
+    pairedQuestions.set(heading,rule);
+    if(!pairedQuestions.has(rule))pairedQuestions.set(rule,heading);
   }
   const guide=document.getElementById('alphabet');
   const letters=guide?.querySelectorAll('.letter-entry')||[];
@@ -186,13 +205,17 @@ const reading=(()=>{
         for(const link of active.querySelectorAll('[data-rule][data-reading]'))link.setAttribute('href',link.dataset[mode]);
         active.dataset.mode=mode;
       }
+      const question=visible.at(-1);
+      const opposite=pairedQuestions.get(question);
+      if(opposite&&question.dataset.ruleHeading)latestExample.set(opposite,question);
       for(const link of active.querySelectorAll('.reading-links a')){
         const match=link.textContent===part.querySelector('h3').textContent;
         if(match)link.setAttribute('aria-current','true');
         else link.removeAttribute('aria-current');
         // Keep the same subject when jumping from a passage to its counterpart.
         const paired=current.dataset.other;
-        const id=paired?(match?current.id:paired):
+        const id=opposite?(match?question.id:(latestExample.get(question)||opposite).id):
+          paired?(match?current.id:paired):
           link.textContent==='Теория'?'theory-'+active.id.slice(5):'analysis-'+active.id.slice(5);
         if(link.hash!=='#'+id)link.setAttribute('href','#'+id);
       }
@@ -215,7 +238,7 @@ const reading=(()=>{
     const request=pendingGate;
     pendingGate=null;
     if(request){
-      request.button.textContent=request.label;
+      if(!request.button.matches('.ipa-piece'))request.button.textContent=request.label;
       request.button.setAttribute('aria-pressed','false');
     }
   }
@@ -225,7 +248,7 @@ const reading=(()=>{
     segment=null;
     source.onended=null;
     if(started)source.stop();
-    button.textContent=label;
+    if(!button.matches('.ipa-piece'))button.textContent=label;
     button.setAttribute('aria-pressed','false');
   }
   // 6 ms Hann window, zero padded to 512 samples at 24 kHz. Return power by bin.
@@ -412,11 +435,11 @@ const reading=(()=>{
     stop();
     if(same)return;
     const url=button.closest('.voice-row').querySelector('.play').dataset.sound;
-    const status=button.closest('figure').querySelector('.audio-status');
+    const status=button.closest('.speech-sample,figure').querySelector('.audio-status');
     const req={button,label:button.textContent};
     status.textContent='';
     pendingGate=req;
-    button.textContent='Стоп';
+    if(!button.matches('.ipa-piece'))button.textContent='Стоп';
     button.setAttribute('aria-pressed','true');
     try{
       audioContext??=new AudioContext();
@@ -481,29 +504,29 @@ const reading=(()=>{
     sequence=all;
     if(all)all.textContent='Остановить';
     playing=button;
-    const group=button.closest('figure');
+    const group=button.closest('.speech-sample,figure');
     const status=group.querySelector('.audio-status');
     status.textContent='';
     sound=new Audio(button.dataset.sound);
     const current=sound;
     const cursor=button.closest('.voice-row')?.querySelector('.pitch-now');
-    if(cursor&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-      const phrases=button.closest('.voice-row').querySelectorAll('[data-phrase-start]');
+    if((cursor||button.closest('.speech-sample'))&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const phrases=button.closest('.voice-row').querySelectorAll('[data-phrase-start],[data-ipa-start]');
       let active=-1;
       function tick(){
         if(current!==sound||current.ended)return;
         if(current.duration>0){
           if(phrases.length){
             let i=0;
-            while(i+1<phrases.length&&Number(phrases[i+1].dataset.phraseStart)<=current.currentTime*1000)i++;
+            while(i+1<phrases.length&&Number(phrases[i+1].dataset.phraseStart??phrases[i+1].dataset.ipaStart)<=current.currentTime*1000)i++;
             if(i!==active){
               phrases[active]?.classList.remove('phrase-current');
               phrases[i].classList.add('phrase-current');
               active=i;
             }
           }
-          cursor.setAttribute('transform','translate('+300*current.currentTime/current.duration+' 0)');
-          cursor.setAttribute('visibility','visible');
+          cursor?.setAttribute('transform','translate('+300*current.currentTime/current.duration+' 0)');
+          cursor?.setAttribute('visibility','visible');
         }
         pitchFrame=requestAnimationFrame(tick);
       }
@@ -533,6 +556,12 @@ const reading=(()=>{
   host.addEventListener('click',event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.matches('.ipa-toggle')){
+      const panel=button.nextElementSibling;
+      panel.hidden=!panel.hidden;
+      button.setAttribute('aria-expanded',String(!panel.hidden));
+      return;
+    }
     if(button.matches('.copy-recap')){
       const card=button.closest('.recap');
       const source=card.querySelector('.recap-body');
@@ -558,6 +587,7 @@ const reading=(()=>{
         box.querySelector('[data-work][aria-pressed=true]').dataset.work;
       box.querySelectorAll('[data-pair]').forEach(x=>x.hidden=x.dataset.pair!==key);
     }else if(button.matches('.compare-all')){
+      stop();
       const all=box.classList.toggle('show-all');
       button.setAttribute('aria-pressed',String(all));
       button.textContent=all?'Вернуться к одному':'Сравнить все';
@@ -581,7 +611,7 @@ const reading=(()=>{
       box.querySelectorAll('[data-voice]').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
       box.querySelectorAll('[data-accent]').forEach(x=>x.hidden=x.dataset.accent!==button.dataset.voice);
     }else if(button.hasAttribute('data-variant')){
-      if(playing&&box.contains(playing))stop();
+      stop();
       const all=box.querySelector('.compare-all');
       if(all){
         box.classList.remove('show-all');

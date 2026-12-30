@@ -529,3 +529,50 @@
     position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;margin:0;
   }
 }
+
+/* Pair the explanation with the example in document order. */
+.essay .study.compare {--paper:#fff1b7;background:#fffaf6;border:none;border-left:2px solid #ba5b3e;padding:1.1rem 1.25rem}
+.essay .study.compare .variation-line {gap:.4rem .8rem}
+.essay .study.compare [data-variant] {padding:.4rem;min-height:44px}
+.essay .study.compare [data-variant][aria-pressed=true] {background:var(--paper);color:#241e19;border-color:#b15c3c}
+.explained-example {margin:1.5rem auto 1.9rem}
+.explained-example > p {margin-top:0}
+.explained-example > .study.compare {margin:0;min-width:0}
+@media screen and (min-width:1040px){
+  .explained-example {
+    width:min(90vw,69rem);position:relative;left:50%;transform:translateX(-50%);
+    display:grid;grid-template-columns:1fr 1fr;gap:clamp(2rem,4vw,4.2rem);align-items:start;
+  }
+  .explained-example>p{min-width:0}
+}
+.speech-sample.voice-row {display:inline;margin:0;padding:0;border:0;font:normal .91rem/1.35 Manrope,Arial,sans-serif;letter-spacing:0}
+.essay .speech-sample .play,.speech-sample .ipa-toggle {display:inline-flex;vertical-align:middle;align-items:center;justify-content:center;min-height:2.55rem;min-width:2.55rem;margin:0 .06rem;padding:0 .25rem}
+.speech-sample .play-text {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.speech-sample .ipa-toggle {font-size:.875rem;text-decoration:underline;text-underline-offset:.2em;color:#664136}
+.speech-sample .play-icon {width:27px;height:27px;background:#ffedc1}
+.speech-sample .play[aria-pressed=true] .play-icon {background:#943e25}
+.speech-sample .ipa-panel {display:block;margin:.4rem 0 1rem;padding:.75rem .85rem;background:#fff9f3;border-left:2px solid #ba5b3e}
+.speech-sample .ipa-parts {display:flex;flex-wrap:wrap;gap:.45rem}
+.speech-sample .ipa-piece {display:grid;gap:.2rem;padding:.35rem .43rem;text-align:center;min-width:44px;min-height:44px}
+.speech-sample .ipa-piece span:last-child{font:1.15rem/1.25 Georgia,serif;color:#66362a}
+.speech-sample .ipa-piece:is(:hover,[aria-pressed=true],.phrase-current){background:#ffedac;color:#241e19}
+.speech-sample .ipa-note{display:block;color:#544b44;font-size:.88rem;margin:.5rem 0 0}
+.speech-sample .audio-status:not(:empty){display:block;color:#81340f}
+@media (pointer:coarse){
+  .essay .speech-sample .play,.speech-sample .ipa-toggle{min-width:44px;min-height:44px}
+}
+@media print{
+  .speech-sample.voice-row,.reading-links,.spelling-pair{display:none!important}
+  .explained-example,.essay .study.compare{display:block;width:auto;break-inside:auto}
+  .variation-line{display:none!important}
+  .study.compare .variant[hidden]{display:block!important}
+  .study.compare .variant{break-inside:avoid}
+}
+
+.essay .study.compare .variation-line .compare-all[aria-pressed=true]{color:#241e19;background:#fff1b7;border-color:#b15c3c}
+.essay .study.compare .variant .spoken:has(+.speech-sample){margin-bottom:.2em}
+.essay .speech-sample .ipa-piece[aria-pressed=true]{background:#ffd972;color:#241e19}
+.speech-sample .ipa-parts:before,.speech-sample .ipa-parts:after{font:1.6rem/2 Georgia,serif;color:#8f4b39}
+.speech-sample .ipa-parts:before{content:"["}
+.speech-sample .ipa-parts:after{content:"]"}
+@media print{.long-lecture .passage [aria-level="4"],.long-lecture .passage h4{break-after:avoid}}

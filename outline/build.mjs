@@ -11,13 +11,44 @@ const stages=JSON.parse(fs.readFileSync(new URL('stages.json',import.meta.url),'
 const dest = new URL('../docs/', import.meta.url);
 // Preserve the original material for editorial checks, with only academic content in Pages.
 const archiveAudio=new URL('archive/special/audio/',import.meta.url);
-const archivedTracks=fs.readdirSync(archiveAudio).sort();
+// Sparse builds receive the GitHub tree of an immutable revision. Local
+// recordings take precedence. Both build modes use identical Git blob IDs.
+const remote = process.env.COURSE_GIT_TREE ?
+  JSON.parse(fs.readFileSync(process.env.COURSE_GIT_TREE,'utf8')) : null;
+const knownAudio=new Map();
+if(remote){
+  assert(remote.truncated===false && /^[a-f0-9]{40}$/.test(remote.sha),'Use a complete, pinned Git tree');
+  for(const entry of remote.tree){
+    if(entry.type!=='blob'||! /^(?:docs|outline\/archive\/special)\/audio\//.test(entry.path))continue;
+    assert(entry.size>0 && /^[a-f0-9]{40}$/.test(entry.sha),entry.path);
+    knownAudio.set(entry.path,entry.sha);
+  }
+  console.log('Unchanged audio verified by Git tree',remote.sha,'·',knownAudio.size,'files');
+}
+function audioFiles(prefix,dir){
+  const files=new Set([...knownAudio.keys()].filter(path=>path.startsWith(prefix)).map(p=>p.slice(prefix.length)));
+  if(!remote||fs.existsSync(dir))for(const name of fs.readdirSync(dir))files.add(name);
+  return [...files].sort();
+}
+function audioHash(name){
+  const url=new URL('audio/'+name,dest);
+  if(remote&&!fs.existsSync(url)){
+    const sha=knownAudio.get('docs/audio/'+name);
+    assert(sha,'Missing local and remote recording '+name);
+    return sha;
+  }
+  const bytes=fs.readFileSync(url);
+  assert(bytes.length>0,name);
+  return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
+}
+const archivedTracks=audioFiles('outline/archive/special/audio/',archiveAudio);
 const liveTracks=tracks.filter(name=>!archivedTracks.includes(name));
 const available=new Set(fs.readdirSync(new URL('chapters/',import.meta.url)).filter(f=>f.endsWith('.md')).map(f=>f.slice(0,-3)));
 const aliases=JSON.parse(fs.readFileSync(new URL('aliases.json',import.meta.url),'utf8'));
 const digest=createHash('sha256');
-for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['gates.json','pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
-                  ...[...liveTracks.map(n=>'audio/'+n),'audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg','fonts/source-serif-4-latin-wght-normal.woff2'].map(p=>new URL(p,dest))]){
+for(const name of liveTracks)digest.update(name+'\0'+audioHash(name));
+for(const src of [import.meta.url, ...[...available].sort().flatMap(id=>[manuscript(id),analysis(id)]), ...['speech.json','gates.json','pitch.json','aliases.json','special.json','goals.json','learning.mjs','focus.json','alphabet.mjs','studies.mjs','reader.mjs','program.json','divisions.json','stages.json'].map(p=>new URL(p,import.meta.url)),
+                  ...['audio-credits.txt','reading.js','reading.css','outline.css','outline.js','mark.svg','fonts/source-serif-4-latin-wght-normal.woff2'].map(p=>new URL(p,dest))]){
   digest.update(fs.readFileSync(new URL(src)));
 }
 const version=digest.digest('hex').slice(0,12);
@@ -189,13 +220,13 @@ ${single?'':intro}
       const all=parts.flatMap(p=>p.chapters);
       const ready=all.filter(c=>available.has(c.id)).length;
       const status=!ready?'План':ready===all.length?'Лекции':`Глав с лекциями · ${ready} из ${all.length}`;
-      body.push(`<details class="course-unit"><summary class="discipline" id="unit-${group.id}"><span>${label(group.title)}</span><small>${status}</small></summary>`);
+      body.push(`<section class="course-unit"><h3 class="discipline" id="unit-${group.id}"><span>${label(group.title)}</span><small>${status}</small></h3>`);
       if(parts.length>1)index.push(`<h3 class="stage">${label(group.title)}</h3>`);
       for(const p of parts){
         body.push(sheets.get(p.id));
         index.push(`<a href="#part-${p.id}">${label(p.title)}${p.chapters.some(c=>available.has(c.id))?'':planned}</a>`);
       }
-      body.push('</details>');
+      body.push('</section>');
     }
     body.push('</div></section>');
     index.push('</details>');
@@ -327,7 +358,7 @@ if(checking){
   const files=['.nojekyll','audio','audio-credits.txt','fonts','index.html','mark.svg','outline.css','outline.js','reading.css','reading.js','special.html'];
   assert.deepEqual(fs.readdirSync(dest).sort(),files);
   assert(fs.readdirSync(new URL('fonts/',dest)).every(n=>/(?:\.woff2?|-(?:LICENSE|OFL)\.txt)$/.test(n)));
-  assert.deepEqual(fs.readdirSync(new URL('audio/',dest)).sort(),liveTracks);
+  assert.deepEqual(audioFiles('docs/audio/',new URL('audio/',dest)),liveTracks);
   assert(!/<(?:textarea|form action)\b/i.test(page(false)));
   assert.equal((book.match(/<article /g)||[]).length,2*available.size-lectures.size+1);
   assert.equal((published.match(/id="alphabet"/g)||[]).length,1);

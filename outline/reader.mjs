@@ -23,12 +23,34 @@ for(const {lines} of Object.values(audioSets)){
     transcripts.set(clip,plain);
   }
 }
+const speech=JSON.parse(fs.readFileSync(new URL('speech.json',import.meta.url),'utf8'));
+for(const [line,{clip,words}] of Object.entries(speech)){
+  assert(!transcripts.has(clip)&&/^v-[a-z0-9-]+$/.test(clip),clip);
+  assert.equal(words.map(w=>w[0]).join(' '),line);
+  let last=0;
+  for(const [text,ipa,start,end] of words){
+    assert(text&&ipa&&Number.isInteger(start)&&Number.isInteger(end)&&start>=last&&end>start,line);
+    last=end;
+  }
+  transcripts.set(clip,line);
+}
+function pronounce(line,version){
+  const item=speech[line];
+  if(!item)return '';
+  const parts=item.words.map(([word,ipa,start,end])=>
+    `<button type="button" class="ipa-piece" data-gate-start="${start}" data-gate-end="${end}" data-ipa-start="${start}" aria-pressed="false" aria-label="Повторить ${escape(word)}"><span lang="en">${escape(word)}</span><span>${escape(ipa)}</span></button>`).join('');
+  return `<span class="speech-sample voice-row"><button type="button" class="play" data-sound="./audio/${item.clip}.mp3?v=${version}" aria-pressed="false" aria-label="Слушать · ${escape(line)}"><span class="play-icon" aria-hidden="true"></span><span class="play-text">Слушать</span></button><button type="button" class="ipa-toggle" aria-expanded="false" aria-label="Транскрипция · ${escape(line)}">МФА</button><span class="ipa-panel" hidden><span class="ipa-parts" role="group" aria-label="Слова в записи">${parts}</span><span class="ipa-note">Американское произношение · синтез Flite. Нажмите на слово, чтобы повторить его в записи.</span></span><span class="audio-status" role="status"></span></span>`;
+}
+function addSpeech(html,version){
+  return html.replace(/<i lang="en">([^<>]+)<\/i>/g,(markup,line)=>markup+pronounce(line,version));
+}
+
 export const tracks=[...transcripts.keys()].map(id=>id+'.mp3').concat(letterTracks).sort();
 
 function comparison(id,version) {
   const {title,variants,clips}=studies[id];
   function playback(i,line){
-    if(!clips)return '';
+    if(!clips)return pronounce(line.replaceAll(/[\[\]]/g,''),version);
     assert.equal(clips.length,variants.length,id);
     const clip='v-'+clips[i];
     assert.equal(transcripts.get(clip),line.replaceAll(/[\[\]]/g,''),clip);
@@ -37,8 +59,9 @@ function comparison(id,version) {
   assert(title.trim()&&variants.length>1 && new Set(variants.map(v=>v[0])).size===variants.length,id);
   for(const v of variants)assert(v.length===4 && v.every(item=>item.trim()) && !/[\[\]]/.test(v[1].replace(/\[[^\[\]]+\]/g,'')),id);
   const buttons=variants.map(([name],i)=>`<button aria-pressed="${!i}" aria-controls="${id}-${i}" data-variant="${i}">${escape(name)}</button>`).join('');
-  const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p>${playback(i,line)}<p class="translation">${escape(translation)}</p><p class="explanation">${prose(detail)}</p></div>`).join('');
-  return `<figure class="study compare"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="false">Сравнить все</button></div><div aria-live="polite">${texts}</div>${clips?'<small>Синтез речи, Flite · американское произношение</small><span class="audio-status" role="status"></span>':''}</figure>`;
+  const both=id.startsWith('sl-');
+  const texts=variants.map(([name,line,translation,detail],i)=>`<div id="${id}-${i}" class="variant" data-caption="${escape(name)}" ${i&&!both?'hidden':''}><p lang="en" class="spoken">${highlight(line)}</p>${playback(i,line)}<p class="translation">${escape(translation)}</p><p class="explanation">${prose(detail)}</p></div>`).join('');
+  return `<figure class="study compare${both?' show-all':''}"><figcaption>${escape(title)}</figcaption><div class="variation-line" role="group" aria-label="${escape(title)}">${buttons}<button type="button" class="compare-all" aria-pressed="${both}">${both?'Один вариант':'Сравнить все'}</button></div><div aria-live="polite">${texts}</div>${clips?'<small>Синтез речи, Flite · американское произношение</small><span class="audio-status" role="status"></span>':''}</figure>`;
 }
 function finalK(){
   const forms=[
@@ -461,6 +484,21 @@ export function printBook(parts,version,anchors,available){
           const other=c.subsections.map(s=>({title:s.title,key:'analysis-'+anchors.get(s)}));
           assert(!sources.analysis.includes(':::aim '));
           content=pairPassages(content,render(sources.analysis,other,version),keys,other,c.id);
+        }
+        if(c.id==='silent-letters'){
+          content=addSpeech(content,version);
+          // The analysis splits some rules across two contexts.
+          const links=[[0,0,1,2,3,4],[0,0,1,1,2,3,4,4,0]];
+          for(const [i,block] of keys.entries()){
+            const heads=block.headings||[];
+            const rules=heads.filter(h=>h.id.startsWith('read-'));
+            const cases=heads.filter(h=>h.id.startsWith('analysis-'));
+            assert.equal(links[i].length,cases.length,block.title);
+            cases.forEach((head,j)=>{
+              const target=rules[links[i][j]].id;
+              content=content.replace('<h4 id="'+head.id+'"','<h4 id="'+head.id+'" data-rule-heading="'+target+'"');
+            });
+          }
         }
         function sectionLink(s){
           const links=[`<a class="section-jump" href="#${s.key}">${escape(s.title)}</a>`];

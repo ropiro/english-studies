@@ -17,7 +17,7 @@
   --cut: clamp(8px, .87vw, 14px);
   --inset: clamp(10px, .85vw, 16px);
   --display: clamp(23px, 2.16vw, 32px);
-  --body: clamp(14px, 1.15vw, 16px);
+  --body: 16px;
   --left-col: 40%;
   --gap: 3%;
   --pink: #f7d1dc;
@@ -94,17 +94,17 @@ h2:not(.discipline), .second main h1 { font-size: var(--display); line-height: 1
   font-size: clamp(17px, 1.4vw, 22px);
   letter-spacing: -.02em;
 }
-summary.discipline {
+.course-unit > .discipline {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   align-items: center;
   gap: .3em 1em;
   min-height: 48px;
-  padding: .8em 2em .8em 0;
+  padding: .8em 0;
 }
-.discipline small { font-size: .79rem; letter-spacing: 0; color: #5d5a55 }
-.course-unit[open] .discipline span { font-weight: 700 }
-.course-unit[open] .discipline { padding-bottom: .85em }
+.discipline small { font-size: .9rem; letter-spacing: 0; color: #5d5a55 }
+.course-unit .discipline span { font-weight: 700 }
+.course-unit .discipline { padding-bottom: .85em }
 .directory-group > summary { min-height: 48px; font-size: 1.05rem; padding-block: .85em; font-weight: 700 }
 :is(.course-unit,.directory-group) > summary::before, :is(.course-unit,.directory-group) > summary::after { top: 50% }
 .sheet {
@@ -258,7 +258,7 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   :root {
     --mast: 54px;
     --gutter: 4vw;
-    --body: 15px;
+    --body: 16px;
     --display: clamp(18px, 5vw, 22px);
     --cut: clamp(5px, 1.45vw, 8px);
     --inset: 10px;
@@ -268,7 +268,7 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
   .tools { margin-left: 2vw; gap: 0 }
   .course-stage, .match { display: block }
   .course-stage > h2 { max-width: none; font-size: 1.32rem; padding: .55em 0 .45em }
-  summary.discipline { font-size: 1rem; padding-block: .85em; grid-template-columns: 1fr }
+  .course-unit > .discipline { font-size: 1rem; padding-block: .85em; grid-template-columns: 1fr }
   .sheet { padding-bottom: .35em }
   .paging { display: grid; grid-template-columns: 1fr auto 1fr; gap: .75em; font-size: 13px }
   .paging a:not([rel]) { grid-column: 2 }
@@ -376,3 +376,12 @@ dialog::backdrop { background: rgb(18 14 9 / 40%) }
 .syllabus-rest summary {font-size:.92em; min-height:44px; padding-block:.8em}
 .syllabus-rest summary::before,.syllabus-rest summary::after {top:50%}
 .all-topics {display:inline-flex; align-items:center; min-height:44px; font-size:.91em; text-decoration:underline; text-underline-offset:.2em}
+
+/* Hide navigation while moving down, keep the page height and anchors stable. */
+@media screen {
+  html.nav-away .mast,html.nav-away #reading .chapters-nav{top:var(--nav-away,-100vh)}
+  html.nav-away .program-intro{top:1.6rem}
+}
+@media screen and (prefers-reduced-motion:no-preference){
+  .mast,#reading .chapters-nav,.program-intro{transition:top 160ms ease-out}
+}
